@@ -1,0 +1,1 @@
+session_code,subject_code,trial_id,timestamp_start,target_command,target_aperture,measured_aperture,completion_time_s,success,wrong_activation,rest_timeout_triggered,notes

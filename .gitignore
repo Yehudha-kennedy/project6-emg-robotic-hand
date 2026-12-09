@@ -1,0 +1,15 @@
+.DS_Store
+Thumbs.db
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+build/
+dist/
+*.log
+
+# Do not publish participant recordings or identifiable data.
+data/raw/
+data/identifiable/
+
