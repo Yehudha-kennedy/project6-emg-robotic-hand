@@ -1,13 +1,11 @@
-# entrenar_persona.py
-# Entrena y CONGELA los modelos LDA de una persona con sus grabaciones emg_dual_*.csv (OWO.py).
+# entrenar_modelo.py
+# Entrena y CONGELA los modelos LDA de un participante con sus grabaciones emg_dual_*.csv (OWO.py).
 # Despues se prueban en grabaciones nuevas con validar_modelo.py, sin volver a entrenar.
 #
-# Uso (desde la carpeta codigo):
-#   python3 entrenar_persona.py
-#     -> persona externa: usa ../datos/persona_externa/*.csv y guarda ../modelos/modelo_lda_persona_externa.json
-#   python3 entrenar_persona.py "../datos/paciente1/*.csv" --extra "../datos/persona_externa/*.csv" --salida ../modelos/modelo_lda_paciente1.json
-#     --extra: grabaciones de OTRA persona; solo se suman en la variante "crudo + otra persona" de puno vs apertura
-#   (en Windows, py en vez de python3; las comillas en "*.csv" funcionan igual en Mac y Windows)
+# Uso (desde la carpeta raiz del repositorio; en Windows, py en vez de python):
+#   python src/entrenar_modelo.py "datos/grabaciones/participante1/*.csv" \
+#          --extra "datos/grabaciones/participante2/*.csv" --salida modelos/modelo_lda_participante1.json
+#   --extra: grabaciones de OTRO participante; solo se suman en la variante "crudo + otra persona" de puno vs apertura
 # Requisitos: python3 -m pip install numpy pandas scipy scikit-learn
 #
 # Para cada tarea guarda dos variantes:
@@ -35,8 +33,7 @@ crear = lambda: make_pipeline(StandardScaler(), LinearDiscriminantAnalysis(solve
 
 carpeta = os.path.dirname(os.path.abspath(__file__))
 args = sys.argv[1:]
-modelos_dir = os.path.join(carpeta, "..", "modelos")
-salida = os.path.join(modelos_dir if os.path.isdir(modelos_dir) else carpeta, "modelo_lda_persona_externa.json")
+salida = os.path.join(carpeta, "..", "modelos", "modelo_lda.json")
 if "--salida" in args:
     i = args.index("--salida"); salida = args[i + 1]; del args[i:i + 2]
 extra = []
@@ -44,11 +41,10 @@ if "--extra" in args:
     i = args.index("--extra"); extra = args[i + 1:]; args = args[:i]
 expandir = lambda lista: [p for a in lista for p in (sorted(glob.glob(a)) or [a])]   # "*.csv" tambien en Windows
 extra = expandir(extra)
-if args:
-    propias = expandir(args)
-else:
-    propias = sorted(glob.glob(os.path.join(carpeta, "..", "datos", "persona_externa", "emg_dual_*.csv"))) or \
-              [os.path.join(carpeta, "..", f) for f in ("emg_dual_20261207_213845.csv", "emg_dual_20261207_215027.csv", "emg_dual_20261207_221121.csv")]
+propias = expandir(args)
+if not propias:
+    print(__doc__ or "Uso: python src/entrenar_modelo.py \"datos/grabaciones/participante1/*.csv\" --salida modelos/modelo.json")
+    sys.exit(1)
 
 D = pd.concat([leer(a) for a in propias], ignore_index=True)
 E = pd.concat([leer(a) for a in extra], ignore_index=True) if extra else None
@@ -114,6 +110,7 @@ resultado = {
     "rasgos": COLUMNAS, "filtro": FILTRO, "ventana_s": list(VENTANA), "fs": FS,
     "modelos": modelos,
 }
+os.makedirs(os.path.dirname(os.path.abspath(salida)), exist_ok=True)
 with open(salida, "w", encoding="utf-8") as f:
     json.dump(resultado, f, indent=1, ensure_ascii=False)
 print("\nAcierto esperado en una sesion nueva (%):")

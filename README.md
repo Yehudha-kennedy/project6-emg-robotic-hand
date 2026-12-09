@@ -1,52 +1,262 @@
-# Project 6: EMG-Controlled Robotic Hand
+# Mano robótica controlada por EMG (Proyecto 6)
 
-_Working repository for the Biomechanics of Gait course project. Initial status: planning and requirements traceability._
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![ESP32 con dos AD8232](https://img.shields.io/badge/ESP32-2%20%C3%97%20AD8232-E7352C?logo=espressif&logoColor=white)
+![Modelo LDA](https://img.shields.io/badge/modelo-LDA-6f42c1)
+![Datos](https://img.shields.io/badge/datos-2%20participantes%20%C2%B7%20336%20intentos-0a7d5a)
 
----
+Una mano robótica de cinco servos que se mueve con la actividad eléctrica de los músculos del antebrazo. Un ESP32 lee dos sensores AD8232 (flexores y extensores) a 1000 Hz. Un modelo LDA entrenado para cada persona reconoce el movimiento: puño, apertura o cada uno de los cinco dedos.
 
-## 📋 Purpose and current status
+Este repositorio reúne los datos de entrenamiento, el código, los modelos ya entrenados y un [reporte de resultados](REPORTE.md). El repo contiene señales EMG de participantes y debe mantenerse privado hasta que exista consentimiento escrito para compartirlas. En un repo privado, GitHub Actions reentrena y valida los modelos en cada `push` y muestra las tablas en el resumen de cada ejecución.
 
-The project will design, build, and evaluate a 3D-printed hand controlled by surface EMG from at least two forearm muscle sites. The repository is being rebuilt around the course rubric so that each claim can be traced to a source file, measurement, or demonstration record.
+> [!IMPORTANT]
+> Los CSV son señales de personas reales. Antes de hacer público este repositorio, confirmen que los dos participantes dieron su consentimiento por escrito para publicar sus datos. Hasta entonces, déjenlo **privado**.
 
-This is a clean local repository initialized on 8 December 2026. The user confirmed repository-only scope and reports having the STL, recordings, AI model, and Arduino code. No hardware configuration, measured result, completed build, or human test is claimed here. The KiCad sources, curated STL package, two firmware candidates, and LDA analysis scripts have been imported with provenance notes. Raw recordings and participant-specific model weights remain outside Git pending provenance and data-release review.
+## 🎯 Lo que se ha conseguido
 
-The course catalogue is the requirements source. See [rubric traceability](docs/RUBRIC_TRACEABILITY.md) for the current evidence state, [milestone plan](docs/MILESTONE_PLAN.md) for delivery gates, and [open items](docs/OPEN_ITEMS.md) for decisions awaiting the team.
+| Tarea (azar) | Participante 1 | Participante 2 |
+|---|---|---|
+| Puño vs apertura (50 %) | **97.9 %** | **87.5 %** |
+| 4 gestos (25 %) | 93.8 %\* | 74.0 % |
+| 7 movimientos (14 %) | 64.3 % | 50.0 % |
+| 5 dedos (20 %) | 61.7 % | 56.7 % |
 
-## 🧪 Project target
+Las cifras son la exactitud balanceada al probar cada modelo en una grabación que no vio: se entrena con dos grabaciones de la persona y se prueba en la tercera, rotando. \*Optimista, porque los 4 gestos se eligieron con datos del participante 1.
 
-The required control system includes proportional grip aperture from one EMG channel and two-channel open/close discrimination, with documented signal processing, anti-co-contraction logic, a rest/timeout state, and a safe stop. The required evaluation includes at least two subjects, signal-to-noise ratio, false activations during five minutes at rest, actuation success over 20 trials, and plots of raw signal, envelope, and threshold.
+- **Validación externa:** el modelo del participante 2, congelado antes de su tercera grabación, acertó en ella 87.5 % en puño vs apertura y 57.1 % en los 7 movimientos.
+- **Entre personas no funciona:** el modelo del participante 1 acierta 23–30 % en los 7 movimientos del participante 2. Cada usuario necesita su propio entrenamiento.
+- **Firmware de umbrales:** cierra la mano con todos los puños, pero abre poco (1 a 6 de 6 aperturas) y da órdenes falsas en reposo. El siguiente paso es llevar el LDA de puño vs apertura al ESP32.
+- **Rúbrica:** se evaluaron dos personas (mínimo pedido: 2), y la extensión de 4 gestos con LDA ya tiene resultados offline (74–94 %).
 
-Pattern recognition or on-device AI is an optional extension. It does not replace the required control behavior or physical validation.
+El detalle, con métodos, tablas, figuras, limitaciones y referencias en APA 7, está en **[REPORTE.md](REPORTE.md)**.
 
-## 🗂️ Repository layout
+La [trazabilidad de la rúbrica](docs/RUBRIC_TRACEABILITY.md), el [inventario de activos](docs/ASSET_INVENTORY.md), los [esquemáticos KiCad](hardware/kicad/README.md), la [procedencia de los STL](cad_stl/README.md) y la [auditoría bibliográfica](docs/REFERENCE_AUDIT.md) documentan el alcance y lo que aún falta validar.
 
-| Path | Contents |
-| --- | --- |
-| `docs/` | Course requirements, evidence matrix, protocol, and final report sources |
-| `hardware/` | Bill of materials, KiCad source schematics, and verified wiring diagrams |
-| `cad_stl/` | Curated InMoov-derived STL reference set, mesh manifest, and source notices |
-| `mechanical/` | Editable CAD and measured project print settings; parametric CAD is still open |
-| `firmware/` | ESP32 acquisition and hand-control firmware |
-| `software/` | Acquisition utilities and analysis code |
-| `data/` | Data dictionary and approved derived data; raw human recordings stay excluded |
-| `models/` | Candidate model documentation; participant-specific weights require a release review |
-| `results/` | Reproducible metric tables, plots, and demonstration records |
+## 🔄 Flujo del modelo
 
-The team contribution log template is [`docs/team_contributions_template.csv`](docs/team_contributions_template.csv). Use it with actual names and evidence links after the team confirms responsibilities. The imported [KiCad sources](hardware/kicad/README.md) are preserved as unverified references; they are not approved wiring instructions. See the [asset inventory](docs/ASSET_INVENTORY.md) before importing any other candidate code, model, or recording.
+```mermaid
+flowchart TB
+    accTitle: Flujo del modelo EMG
+    accDescr: Dos sensores AD8232 leídos por un ESP32 se graban con OWO.py. Cada grabación pasa un control de calidad, se convierte en 20 rasgos por intento y entrena un LDA por participante. El modelo se valida en grabaciones no vistas y se exporta a JSON para llevarlo al ESP32.
 
-## ⚠️ Safety gate
+    subgraph adq["1 · Adquisición"]
+        direction LR
+        sensores["💪 2 × AD8232<br/>flexores → GPIO34<br/>extensores → GPIO35"] --> esp["🔌 ESP32<br/>emg_grabar.ino · 1000 Hz"]
+        esp --> owo["🐍 OWO.py<br/>7 movimientos × 8<br/>en orden aleatorio"]
+    end
 
-Human-connected acquisition is **STOP** until the electrode-connected system is verified battery-powered and galvanically isolated, the servo supply is separate from the ESP32 logic rail, and the complete setup passes a documented electrical review. Do not use a mains-connected or charging laptop during acquisition. Stop immediately if a participant reports discomfort or skin irritation. These are project gates, not evidence that the current hardware has passed them.
+    subgraph cal["2 · Control de calidad"]
+        q["🩺 calidad_grabaciones.py<br/>saturación · 60 Hz · ruido · SNR"]
+        q -->|"verde"| ok["✅ 6 grabaciones<br/>336 intentos"]
+        q -->|"rojo"| fuera["⛔ 21:17 excluida"]
+    end
 
-## 🧭 Evidence status
+    subgraph ras["3 · Rasgos (rasgos_emg.py)"]
+        direction LR
+        filtro["Filtro 20–150 Hz<br/>+ notch 60 y 120 Hz"] --> ventana["Ventana 0.5–3 s<br/>tras el aviso"]
+        ventana --> rasgos["10 rasgos × 2 sensores<br/>RMS · WL · ZC · Hjorth · frecuencias"]
+    end
 
-Use `PASS`, `WARN`, `FAIL`, or `INSUFFICIENT_EVIDENCE` for evidence. Use `STOP` only for an operational gate that prevents an activity. Do not mark a criterion `PASS` from source code, a successful compile, or an unverified demonstration alone.
+    subgraph mod["4 · Modelo (entrenar_modelo.py)"]
+        lda["🧠 LDA con contracción Ledoit–Wolf<br/>un modelo por participante<br/>7 movimientos · 5 dedos · puño vs apertura · 4 gestos"]
+    end
 
-## 🎓 Academic integrity
+    subgraph val["5 · Validación"]
+        direction LR
+        loso["Dejar una grabación fuera<br/>(acierto esperado)"] ~~~ externa["Validación externa<br/>validar_modelo.py"] ~~~ firmware["Simulación del firmware<br/>simular_firmware.py"]
+    end
 
-The course requires original measurement data, citation and licensing for open-source assets, and disclosure of AI assistance. Reuse of a project from a previous course edition is not permitted. See [open items](docs/OPEN_ITEMS.md) and the [AI-use record](docs/AI_USAGE.md); provenance and allowed reuse must be resolved before the old sketch or mechanical assets are presented as this team's contribution.
+    json["📦 modelos/*.json<br/>media · escala · pesos · sesgo"]
+    mano["🤖 ESP32 + 5 servos<br/>(siguiente paso)"]
 
-## 📦 Reproduction and release
+    owo --> q
+    ok --> ras
+    ras --> lda
+    lda --> val
+    lda --> json --> mano
 
-Commands, tool versions, wiring, print settings, and analysis steps will be added when the actual hardware and software configuration is confirmed. The course requires a public repository at final hand-in; publication and licensing decisions remain open. No participant data or third-party asset will be published without documented permission.
+    classDef excluida fill:#fde2e1,stroke:#c0392b,color:#7b241c
+    classDef pendiente stroke-dasharray: 5 5
+    class fuera excluida
+    class mano pendiente
+```
 
+## 🤖 Entrenamiento automático con GitHub Actions
+
+En cada `push` a cualquier rama de un repositorio **privado**, el workflow [`modelo.yml`](.github/workflows/modelo.yml) revisa la calidad de las seis sesiones y la sesión excluida, reentrena los dos modelos desde `datos/grabaciones/`, comprueba que coinciden con los JSON versionados, repite la validación externa y publica tablas en el resumen de **Actions**. También se puede lanzar a mano con **Run workflow**. No se ejecuta en pull requests, para no entregar señales de participantes a código no revisado. Si el repo es público, el workflow omite el análisis y deja una nota.
+
+```mermaid
+flowchart LR
+    accTitle: Pasos del workflow de GitHub Actions
+    accDescr: Ante un push a cualquier rama en un repositorio privado o una ejecución manual, el workflow instala Python, revisa la calidad, reentrena los modelos de los dos participantes y comprueba que coinciden con los guardados. Si coinciden, publica tablas, regenera las figuras principales y guarda el resumen y las figuras como artefacto; en un repositorio público omite el análisis.
+
+    push["⬆️ push a cualquier rama<br/>o ejecución manual"] --> privado{"¿Repo privado?"}
+    privado -->|"sí"| py["🐍 Python 3.12<br/>requirements.txt"]
+    privado -->|"no"| omitido["🔒 Análisis omitido"]
+    py --> calidad["🩺 Tabla de calidad"]
+    calidad --> p1["🧠 Entrenar P1"] --> p2["🧠 Entrenar P2"]
+    p2 --> igual{"¿Igual a<br/>modelos/*.json?"}
+    igual -->|"sí"| resumen["📋 Resumen: acierto esperado<br/>y validación externa"]
+    igual -->|"no"| rojo["❌ Workflow en rojo"]
+    resumen --> figuras["📊 Figuras"] --> artefacto["📦 Artefacto<br/>resumen-y-figuras"]
+
+    classDef error fill:#fde2e1,stroke:#c0392b,color:#7b241c
+    class rojo error
+```
+
+El resumen de tablas queda visible en cada ejecución; `CI_RESULTS.md` y las figuras quedan como artefacto descargable. El workflow no sube los CSV como artefactos.
+
+## 📂 Datos
+
+Todo se grabó el 7 de diciembre de 2026 con el mismo protocolo (`OWO.py`). Cada grabación tiene 10 s de calibración en reposo y 56 intentos en orden aleatorio, cada uno con 4 s de reposo y 3 s de movimiento sostenido, y termina con 2 s de reposo. Son 7 movimientos × 8 repeticiones.
+
+| Participante | Archivo (`datos/grabaciones/`) | Hora | Intentos | Filas | SNR mediano puño / apertura |
+|---|---|---|---|---|---|
+| 1 | `participante1/emg_dual_20261207_170911.csv` | 17:09 | 56 | 406 360 | 25.1 / 11.3 dB |
+| 1 | `participante1/emg_dual_20261207_173318.csv` | 17:33 | 56 | 406 338 | 16.6 / 11.8 dB |
+| 1 | `participante1/emg_dual_20261207_174924.csv` | 17:49 | 56 | 406 199 | 21.6 / 10.5 dB |
+| 2 | `participante2/emg_dual_20261207_213845.csv` | 21:38 | 56 | 406 231 | 13.3 / 8.1 dB |
+| 2 | `participante2/emg_dual_20261207_215027.csv` | 21:50 | 56 | 406 310 | 13.7 / 10.3 dB |
+| 2 | `participante2/emg_dual_20261207_221121.csv` | 22:11 | 56 | 406 269 | 17.6 / 13.7 dB |
+| **Total** | **6 grabaciones, 2 participantes** | | **336** | **2 437 707 (40.6 min)** | |
+
+La grabación de las 21:17 del participante 2 no se incluye: su puño quedó en rojo (SNR 3.6 dB) y se sostuvo solo 0.6 s de 3.
+
+El archivo de esa sesión excluida se conserva en [`datos/excluidas/participante2/`](datos/excluidas/participante2/) para reproducir la tabla y figura de calidad. No se usa para entrenamiento ni se divide en bloques.
+
+### Los 18 bloques
+
+En [`datos/bloques/`](datos/bloques) cada grabación está partida en 3 archivos más chicos: intentos 1–19, 20–38 y 39–56. El bloque 1 lleva además la calibración y el bloque 3, el reposo final. Así salen 18 archivos con nombres como `participante1_grabacion2_bloque3.csv`, y [`indice_bloques.csv`](datos/bloques/indice_bloques.csv) dice de qué grabación sale cada uno y cuántos intentos de cada movimiento tiene. Los bloques se regeneran con `python src/partir_en_bloques.py`.
+
+> [!WARNING]
+> **Los 18 bloques no son 18 personas.** Son las mismas 2 personas, así que nunca se deben presentar como 18 pacientes. Tampoco sirven como pruebas independientes: los bloques de una misma grabación se parecen mucho entre sí, y usarlos para entrenar y probar inflaría el acierto. La prueba honesta es entrenar con unas grabaciones y probar en otra, como hace `entrenar_modelo.py`.
+
+### Columnas de los CSV
+
+| Columna | Qué es |
+|---|---|
+| `t_ms` | Tiempo del ESP32 en milisegundos (una muestra por ms) |
+| `flexores_mV` | Señal del AD8232 de flexores (GPIO34), en mV |
+| `extensores_mV` | Señal del AD8232 de extensores (GPIO35), en mV |
+| `etiqueta` | Movimiento pedido: `reposo`, `pulgar`, `indice`, `medio`, `anular`, `menique`, `puno`, `extension` |
+| `clase_id` | Número de la etiqueta, del 0 (`reposo`) al 7 (`extension`) en ese mismo orden |
+| `repeticion` | Número de intento, de 1 a 56 (0 en la calibración y el final) |
+| `fase` | `calibracion`, `reposo`, `movimiento` o `final` |
+| `tiempo_fase_ms` | Milisegundos transcurridos dentro de la fase |
+
+## 🧠 Modelo
+
+- **Rasgos** ([`src/rasgos_emg.py`](src/rasgos_emg.py)): filtro pasabanda de 20–150 Hz y notch en 60 y 120 Hz. Se usa la ventana de 0.5 a 3 s tras el aviso, y de cada sensor se sacan 10 rasgos: log RMS, RMS relativo al reposo, longitud de onda, cruces por cero, movilidad y complejidad de Hjorth, frecuencia media y mediana, potencia alta/baja y pico de la envolvente.
+- **Clasificador** ([`src/entrenar_modelo.py`](src/entrenar_modelo.py)): LDA con contracción Ledoit–Wolf (scikit-learn), un modelo por participante y por tarea.
+- **Variantes:** `crudo` es la principal y la única usable en vivo. `normalizado` usa la grabación de prueba completa y solo sirve de referencia. `crudo + otra persona` existe solo para puño vs apertura.
+- **Modelos guardados:** [`modelos/modelo_lda_participante1.json`](modelos/modelo_lda_participante1.json), [`modelos/modelo_lda_participante2.json`](modelos/modelo_lda_participante2.json) y, en `modelos/historial/`, la versión 1 del participante 2 que se usó en la validación externa.
+
+Cada JSON trae todo lo necesario para predecir sin scikit-learn, también en el ESP32:
+
+```python
+import json, sys
+import numpy as np
+sys.path.insert(0, "src")
+from rasgos_emg import leer
+
+m = json.load(open("modelos/modelo_lda_participante1.json"))
+t = m["modelos"]["puno vs apertura"]["crudo"]               # tarea y variante
+intentos = leer("ruta/emg_dual_NUEVA.csv")                   # una fila por intento, con los 20 rasgos
+z = (intentos[m["rasgos"]].to_numpy() - t["media"]) / t["escala"]
+puntaje = z @ np.array(t["pesos"]).T + t["sesgo"]
+intentos["prediccion"] = np.array(t["clases"])[puntaje.argmax(axis=1)]
+```
+
+## 📊 Resultados
+
+![Acierto por tarea y participante](docs/figuras/acierto_por_tarea.png)
+
+![Matrices de confusión del LDA](docs/figuras/matriz_confusion_lda.png)
+
+<details>
+<summary>Más figuras: calidad de señal, validación externa, comparación de clasificadores y curva de aprendizaje</summary>
+
+![Calidad de señal por grabación](docs/figuras/calidad_snr_por_grabacion.png)
+
+![Validación externa del participante 2](docs/figuras/validacion_externa_p2.png)
+
+![Comparación de clasificadores en el participante 1](docs/figuras/comparacion_clasificadores_p1.png)
+
+![Curva de aprendizaje del participante 1](docs/figuras/curva_aprendizaje_p1.png)
+
+Las dos últimas figuras vienen de análisis exploratorios cuyos scripts todavía no están en el repositorio, así que Actions no las regenera.
+
+</details>
+
+## 🚀 Cómo usarlo
+
+Desde la carpeta raíz del repositorio (en Windows, `py` en vez de `python`):
+
+```bash
+# 1. Instalar las librerías
+python -m pip install -r requirements.txt
+
+# 2. Revisar la calidad de las grabaciones
+python src/calidad_grabaciones.py "datos/grabaciones/*/*.csv"
+
+# 3. Entrenar y congelar el modelo de un participante
+python src/entrenar_modelo.py "datos/grabaciones/participante1/*.csv" \
+       --extra "datos/grabaciones/participante2/*.csv" \
+       --salida modelos/modelo_lda_participante1.json
+
+# 4. Probar un modelo congelado en una grabación nueva (no reentrena)
+python src/validar_modelo.py modelos/modelo_lda_participante2.json ruta/emg_dual_NUEVA.csv
+
+# 5. Simular el firmware de umbrales (FRAC_CIERRE y FRAC_APERTURA)
+python src/simular_firmware.py datos/grabaciones/participante1/emg_dual_20261207_170911.csv 0.5 0.6
+
+# 6. Regenerar las figuras y los 18 bloques
+python src/figuras.py
+python src/partir_en_bloques.py
+```
+
+Para grabar a una persona nueva: carguen [`emg_grabar.ino`](adquisicion/arduino/emg_grabar/emg_grabar.ino) en el ESP32, instalen [`adquisicion/python/requirements.txt`](adquisicion/python/requirements.txt) y ejecuten `python adquisicion/python/OWO.py`. Con `ver_emg.py` se ve la señal en vivo y con `revisar_calidad.py` se revisa una grabación apenas termina. Guarden cada grabación nueva en `datos/grabaciones/participanteN/`.
+
+## 🗂️ Estructura del repositorio
+
+```text
+mano-robotica-emg/
+├── README.md                  este archivo
+├── REPORTE.md                 reporte de resultados (APA 7)
+├── requirements.txt           librerías para entrenar y validar
+├── .github/workflows/
+│   └── modelo.yml             entrena y valida en cada push
+├── adquisicion/
+│   ├── arduino/emg_grabar/    firmware de grabación (ESP32, 1000 Hz)
+│   └── python/                OWO.py, ver_emg.py, revisar_calidad.py
+├── control/arduino/
+│   └── mano_abrir_cerrar/     firmware de la mano con umbrales (5 servos)
+├── datos/
+│   ├── grabaciones/           6 grabaciones completas, por participante
+│   ├── bloques/               las mismas grabaciones en 18 bloques + índice
+│   └── excluidas/             sesión fuera del entrenamiento, solo auditoría
+├── docs/
+│   ├── figuras/               figuras del README y del reporte
+│   └── prompts_chatgpt.md     prompts para hacer el banner y el resumen gráfico
+├── modelos/                   modelos LDA congelados (JSON) e historial
+├── hardware/kicad/            dos esquemáticos editables sin PCB
+├── cad_stl/                   STL seleccionados y variantes con procedencia
+└── src/                       rasgos, entrenamiento, validación, calidad, figuras
+```
+
+## ⚠️ Limitaciones
+
+- Son 2 participantes grabados en una sola tarde, con 24 intentos por movimiento cada uno. Falta validar entre días y con electrodos recolocados.
+- Los rasgos, el modelo y los 4 gestos se eligieron mirando los datos del participante 1, así que sus cifras son algo optimistas.
+- El LDA se evaluó sobre intentos ya segmentados; falta probarlo en vivo con ventanas deslizantes en el ESP32.
+- Con 2 sensores, los dedos vecinos se confunden, y más datos ayudarían poco: según la curva de aprendizaje del participante 1, unos 65 % en los 7 movimientos con 64 intentos por movimiento.
+
+## 🔒 Seguridad
+
+Solo pueden tocar a la persona equipos a batería: laptop **sin cargador** y nada conectado a la red eléctrica. Los servos van con su propia batería de 5–6 V, nunca alimentados desde el ESP32. Estas son condiciones del protocolo, no evidencia de que el montaje actual haya pasado una revisión eléctrica. El botón BOOT del firmware solo desactiva las señales de servo; no corta su alimentación y no se considera una parada de emergencia.
+
+## 👥 Equipo, licencia y uso de IA
+
+- **Equipo:** [PENDIENTE: nombres de los integrantes].
+- **Licencia:** [PENDIENTE: elegir licencia para el código y otra para los datos, según el consentimiento de los participantes].
+- **Uso de IA:** el análisis y la primera versión del reporte/código se prepararon con ayuda de Claude (Anthropic); la organización, verificación de consistencia y revisión bibliográfica del repo también recibió ayuda de OpenAI Codex. El equipo debe revisar cada archivo y es responsable del contenido final; el registro está en [`docs/AI_USAGE.md`](docs/AI_USAGE.md).

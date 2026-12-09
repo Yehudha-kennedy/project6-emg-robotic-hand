@@ -1,6 +1,5 @@
-# Data handling
+# Data location and handling
 
-Do not commit identifiable recordings, participant names, or recordings without documented authorization. Keep raw human data outside the public repository unless the team has the required approvals and redistribution rights. Document the signal schema, units, timestamps, labels, missing-data rules, and processing provenance before publishing derived data.
+The project's source recordings are under [`../datos/`](../datos/), not this English-named template directory. The six included sessions and participant-specific model JSONs are tracked in this local repository because the user requested them. Keep the repository private until written participant permission and course/institution requirements for data sharing are confirmed. `data/raw/` and `data/identifiable/` remain ignored for any later unreviewed additions.
 
-The current repository contains no participant data.
-
+File sizes, roles, and SHA-256 hashes are in [`../docs/DATA_MANIFEST.csv`](../docs/DATA_MANIFEST.csv). The report describes the protocol and processing. This note does not establish consent, ethics approval, ownership, or de-identification.

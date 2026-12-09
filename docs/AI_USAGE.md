@@ -10,7 +10,8 @@ _Working disclosure log for the course requirement in Annex B. Update this recor
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-08 | Codex assistant (exact model identifier to confirm in the app) | Parsed the provided course catalogue and drafted the repository scaffold, rubric/milestone traceability, report outline, validation plan, and empty evidence templates | `README.md`, `docs/RUBRIC_TRACEABILITY.md`, `docs/MILESTONE_PLAN.md`, `docs/FINAL_REPORT_OUTLINE.md`, `docs/OPEN_ITEMS.md`, `docs/VALIDATION_PROTOCOL.md`, `docs/ASSET_INVENTORY.md`, and empty CSV templates | Pending: students must review, correct, understand, and be able to modify every submitted line | Pending |
 | 2026-12-08 | Codex assistant (exact model identifier to confirm in the app) | Organized user-supplied KiCad and STL source assets into the new repository and recorded their provenance and limitations; source geometry and schematic files were copied without modification | `hardware/kicad/`, `cad_stl/`, `docs/THIRD_PARTY_NOTICES.md`, and `docs/ASSET_INVENTORY.md` | Pending: students must review the source, licence, file hashes, and course-edition eligibility | Pending |
-| 2026-12-08 | Codex assistant (exact model identifier to confirm in the app) | Copied the D3/V3 acquisition sketch, the user-provided hand-control sketch, and the LDA feature/training/validation scripts as candidate source files; no code logic was generated or changed | `firmware/esp32/` and `software/analysis/lda/` | Pending: students must understand, review, and be able to modify every submitted line; firmware/model integration remains unverified | Pending |
+| 2026-12-08 | Codex assistant (exact model identifier to confirm in the app) | Copied the D3/V3 acquisition sketch, the user-provided hand-control sketch, and an initial LDA script set; the initial analysis folder was later superseded by the integrated `src/` pipeline from the supplied project archive | `firmware/esp32/`, `adquisicion/`, `control/`, and `src/` | Pending: students must understand, review, and be able to modify every submitted line; firmware/model integration remains unverified | Pending |
+| 2026-12-08 | OpenAI Codex (exact model identifier to confirm in the app) | Integrated the user-provided project ZIP, organized recordings/models/firmware, reproduced LDA and quality summaries locally, added private-repository CI gating, corrected reference metadata/APA formatting, and updated the report/inventory/README | `README.md`, `REPORTE.md`, `.github/`, `datos/`, `modelos/`, `src/`, `docs/`, and `results/` | Pending: students must check data permissions, reproduce and explain every result, review code/report, and confirm bibliography | Pending |
 
 ## ✅ Before submission
 
@@ -20,5 +21,5 @@ _Working disclosure log for the course requirement in Annex B. Update this recor
 - [ ] Rewrite or edit the disclosure so it accurately describes the team's use
 - [ ] Confirm that each student can explain and modify the code they submit
 
-The log records drafting assistance only. It does not establish student authorship, technical correctness, or validation of any device behavior.
+The log records AI-assisted organization, analysis reproduction, and drafting. It does not establish student authorship, technical correctness, human-subject permissions, or validation of device behavior.
 

@@ -1,6 +1,6 @@
 # rasgos_emg.py
 # Lee grabaciones emg_dual_*.csv (OWO.py) y calcula los rasgos de cada intento.
-# Son los mismos 10 rasgos por sensor que usa entrenar_lda.py, para que entrenamiento y validacion coincidan.
+# Son los mismos 10 rasgos por sensor que usan entrenar_modelo.py y validar_modelo.py, para que entrenamiento y validacion coincidan.
 import os
 import numpy as np
 import pandas as pd

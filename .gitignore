@@ -8,6 +8,9 @@ venv/
 build/
 dist/
 *.log
+salida/
+results/CI_RESULTS.md
+validacion_*.png
 
 # Do not publish participant recordings or identifiable data.
 data/raw/

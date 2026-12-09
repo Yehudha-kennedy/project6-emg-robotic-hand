@@ -1,0 +1,90 @@
+# Reentrena y valida señales de participantes. Solo ejecutar en repositorio privado.
+name: Modelo EMG
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  omitir-si-publico:
+    if: ${{ github.event.repository.private != true }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Proteger datos de participantes
+        run: |
+          {
+            echo '## Análisis omitido'
+            echo
+            echo 'El pipeline con datos EMG solo se ejecuta en un repositorio privado. Mantén el repositorio privado hasta que exista consentimiento escrito para compartir las señales.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  entrenar-y-validar:
+    if: ${{ github.event.repository.private == true }}
+    name: Entrenar y validar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v7
+
+      - name: Instalar Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias fijadas
+        run: python -m pip install -r requirements.txt
+
+      - name: Revisar calidad de las sesiones
+        run: |
+          {
+            echo '## Calidad de las sesiones EMG'
+            echo
+            python src/calidad_grabaciones.py \
+              'datos/grabaciones/*/*.csv' \
+              'datos/excluidas/participante2/*.csv' \
+              --markdown
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Reentrenar el modelo del participante 1
+        run: >
+          python src/entrenar_modelo.py "datos/grabaciones/participante1/*.csv"
+          --extra "datos/grabaciones/participante2/*.csv"
+          --salida salida/modelo_lda_participante1.json
+
+      - name: Reentrenar el modelo del participante 2
+        run: >
+          python src/entrenar_modelo.py "datos/grabaciones/participante2/*.csv"
+          --extra "datos/grabaciones/participante1/*.csv"
+          --salida salida/modelo_lda_participante2.json
+
+      - name: Comparar modelos y publicar tablas
+        run: |
+          python src/resumen_actions.py salida modelos \
+            | tee results/CI_RESULTS.md \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Regenerar figura de validación externa
+        run: >
+          python src/validar_modelo.py
+          modelos/historial/modelo_lda_participante2_v1.json
+          datos/grabaciones/participante2/emg_dual_20261207_221121.csv
+          --figura docs/figuras/validacion_externa_p2.png
+
+      - name: Regenerar las figuras principales
+        run: >
+          python src/figuras.py
+          --excluida datos/excluidas/participante2/emg_dual_20261207_211708.csv
+
+      - name: Guardar tablas y figuras de esta ejecución
+        uses: actions/upload-artifact@v6
+        with:
+          name: emg-results
+          path: |
+            results/CI_RESULTS.md
+            docs/figuras/
+          if-no-files-found: error

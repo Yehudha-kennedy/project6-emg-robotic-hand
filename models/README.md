@@ -1,6 +1,5 @@
-# Model candidates
+# Model documentation
 
-The team reports having trained EMG models. The LDA feature/training/validation code is copied to `../software/analysis/lda/`. Candidate bundles are recorded in [the asset inventory](../docs/ASSET_INVENTORY.md), but no participant-specific weights or raw recordings are committed here.
+The canonical participant-specific LDA JSON models are in [`../modelos/`](../modelos/). The `modelos/` folder contains the two trained model files, the frozen P2 validation model, and a small `README.md` with an inference example. Model features, splitting, and limitations are documented in [`../REPORTE.md`](../REPORTE.md).
 
-Before adding weights, identify the canonical model and code version, reproduce its validation from the authorized data, and confirm that consent and data-use permissions cover retaining and publishing participant-specific parameters. Store approved model files with a model card describing features, labels, preprocessing, training split, limitations, and hash.
-
+These are derived from human EMG data. The repository has no remote and must stay private until permission to retain and share both signals and trained parameters is documented. The CI workflow only processes them in a private GitHub repository.

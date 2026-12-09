@@ -1,37 +1,41 @@
 # Project asset inventory
 
-_Local source audit for the clean repository. User-reported assets and copied files are distinguished from independently verified results._
+_Local repository inventory. Copied sources, reproduced computations, and unverified claims are kept distinct._
 
----
+## Scope
 
-## 📋 Scope
+The user requested repository work only. No physical redesign, upload, or hardware operation was performed. The contents below came from the user-provided archives or local files identified as the same session; file-level hashes are recorded in `SOURCE_ARCHIVE_MANIFEST.csv` and `DATA_MANIFEST.csv`.
 
-The user confirmed that the requested work is repository organization only; no physical redesign or hardware operation is authorized by this scope. The user reports having STL files, EMG recordings, an AI model, and Arduino code. Candidate files were located locally, but each artifact still needs course-edition, provenance, and release review before it is presented as final project evidence.
+## Included sources and data
 
-## ✅ Copied into this repository
-
-| Asset | Included path | What is confirmed | What remains open |
+| Asset | Repository path | What is verified here | Remaining limit |
 | --- | --- | --- | --- |
-| KiCad schematics | `hardware/kicad/` | Two editable `.kicad_sch` sources and the paired `.kicad_pro` settings file were copied byte-for-byte; SHA-256 values are recorded in the folder README | Source record reports 31 ERC errors and 7 warnings; the result was not rerun here. No `.kicad_pcb` or rendered wiring diagram was present. Physical connectivity and safety remain unverified. |
-| InMoov-derived mesh package | `cad_stl/` | The selected package contains 23 binary STL files plus its mesh manifest, print-reference notes, and attribution records | This is an incomplete non-parametric set. Actual printing, fit, assembly, tendon routing, and project originality still need evidence. Verify reuse eligibility for this course edition. |
-| Arduino acquisition | `firmware/esp32/acquisition/emg_grabar_v3.ino` | The D3/V3 source was copied from the prior repository; its version note specifies two channels, GPIO34/35, a 1 kHz target, and a D3 frame with CRC | The target sample rate is not measured on a connected board. The previous repository documents compile results but no upload; this copy was not rebuilt here. |
-| Arduino hand control | `firmware/esp32/hand_control/Mano_EMG_Original_LEDS.ino` | The sketch was copied byte-for-byte from the user-provided ZIP; it reads two channels and commands five servos with discrete poses | It contains a separate calibration-based classifier, not the Python LDA model. It is not physically validated and does not establish the complete rubric control chain. |
-| LDA analysis code | `software/analysis/lda/` | Feature extraction, training, and frozen-model validation scripts were copied from the candidate model bundle; their hashes are recorded in the folder README | Raw CSV recordings and model JSON weights were not copied. No training or validation command was run in this repository. |
+| KiCad | `hardware/kicad/` | Two editable `.kicad_sch` files and one `.kicad_pro`, copied byte-for-byte with source hashes | The original repository reports 31 ERC errors and 7 warnings; not rerun. No PCB or wiring export. Physical connection and safety unverified. |
+| Main STL set | `cad_stl/` | 23 curated STL meshes and the package manifest; all 23 hashes match their manifest | No parametric CAD, print/fit/assembly validation, or evidence of original redesign. |
+| Alternate STL variants | `cad_stl/variants/Mano_stl/` | Two content-distinct meshes from `Mano_stl.zip`; 13 other entries match the curated set by hash and the duplicate pulley was omitted | Treat both as alternatives; dimensions, source revision, licence, and fit require review. |
+| Training recordings | `datos/grabaciones/` | Six CSV sessions, three per pseudonymous participant; 336 movement attempts, 2,437,707 rows, approximately 40.6 min at the nominal 1 kHz | Consent, ethics, ownership, course-edition provenance, and public-release permissions are not established by file presence. |
+| Excluded recording | `datos/excluidas/participante2/` | The 21:17 source file reproduces the reported quality row: median SNR 3.6 dB, 2/8 fist attempts ≥8 dB, and 0.6 s sustained fist | It is excluded from model training and block generation; exclusion was decided after inspecting the data. |
+| Recording blocks | `datos/bloques/` | 18 consecutive partitions plus `indice_bloques.csv`; regenerating from the six included sessions reproduced all 18 CSVs and the index byte-for-byte | These are repeated partitions of the same two participants, not independent subjects or validation sessions. |
+| LDA models | `modelos/` | Two participant-specific JSON models and the earlier frozen P2 model used for external validation | Derived participant data; repository must remain private until data permissions are confirmed. |
+| Analysis pipeline | `src/` | Feature extraction, training, validation, quality, block splitting, figure generation, and offline firmware simulation | Classifier comparison and learning-curve source scripts were absent; their two supplied figures are not regenerated. No live device validation. |
+| Acquisition software | `adquisicion/` | ESP32 acquisition sketch and Python recording/visualization/quality tools from the integrated archive | No firmware upload or hardware timing bench test performed here. CSV timestamps show a nominal ~1 kHz cadence but do not characterize sub-millisecond jitter. |
+| Hand-control firmware | `control/arduino/mano_abrir_cerrar/` | The requested five-servo threshold controller is present; a second LED sketch remains under `firmware/esp32/hand_control/` as an alternative | Threshold controller does not load the LDA JSON or implement proportional aperture/MVC. No compile, upload, physical trial, or verified emergency power cut. |
+| GitHub Actions | `.github/workflows/modelo.yml` | Workflow retrains, compares model coefficients, evaluates frozen external validation, writes result tables to the Actions summary, and stores tables/figures as an artifact | Configured only for pushes to `main` in a private repository; not run on GitHub because no remote exists. |
+| Report and figures | `REPORTE.md`, `docs/figuras/` | Five numbered tables, six figures, and ten bibliographic entries are present. Core metrics and four generated figures were reproduced locally. | Report remains a draft with author, consent, safety, and team placeholders; two exploratory figures lack source code. |
+| Image prompts | `docs/prompts_chatgpt.md` | Prompts for a banner and a graphical summary are included | They are prompts only; no generated banner/infographic is claimed. |
 
-## 🗃️ Candidate source files not yet imported
+## Local reproduction performed
 
-| Asset | Local candidate source | Inventory finding | Next step |
-| --- | --- | --- | --- |
-| EMG recordings and LDA model | `Modelo_IA_EMG_entrenado.zip` | The archive README describes two participant-specific LDA JSON files and six CSV recordings. It reports 336 attempts and a held-out-recording validation design; those figures and results have not been independently reproduced. | Confirm the measurements are original to this course project and that permissions cover analysis and any public release. Keep the raw archive and participant-specific weights outside Git until reviewed. |
-| Alternative model pipeline | `Modelo_EMG_mano.zip` / `MODELOIAMANO.zip` | These archives appear to contain the same project bundle and include an LDA pipeline, a PyTorch `.pt` artifact, plots, and three recordings. | Compare hashes and select one canonical pipeline. Do not combine model variants or report README metrics as verified results. |
-| Additional Arduino sketches | Existing firmware repository, `MANO_GRABACION/`, and other Downloads archives | Multiple historical and candidate versions are available beyond the two sources copied above | Select only versions that belong to this course project. Keep superseded versions out of the main firmware path and retain their provenance separately if needed. |
-| Additional STL archive | `Mano_stl.zip` | A separate archive contains a smaller, overlapping set of mesh files and duplicated pulley names. | Use the curated `cad_stl/` package as the current reference set unless the team identifies a required newer file; compare hashes before replacing anything. |
+- The two participant LDA model coefficient sets reproduced the committed JSON values within the pipeline's comparison tolerance.
+- The frozen P2 validation reproduced 57.1% balanced accuracy for seven movements and 87.5% for fist versus opening on the third P2 session.
+- The six-session quality table and the excluded 21:17 session's quality row reproduce the report values.
+- The 18 block files and their index reproduce byte-for-byte from the six training recordings.
+- Offline threshold-controller simulation reproduces the reported counts; it is not a physical hand-actuation result.
 
-## 🔒 Data and model handling
+## Release boundary
 
-The candidate recording archive contains subject-labeled directories and raw EMG data. The new repository ignores `data/raw/`; the archive and raw recordings have not been copied or committed. Trained participant-specific model files remain outside the repository until permissions and the intended release are reviewed. This inventory does not establish consent, ethics approval, ownership, or de-identification.
+The repository contains raw EMG recordings and participant-specific model JSON files because the user requested them in the repository. The Git history is local and has no remote configured. Do not make this repository public without documented participant permission and asset/license review. This inventory does not establish consent, ethics approval, ownership, or de-identification.
 
-## 🧱 Missing mechanical source
+## Superseded candidate
 
-The current STL package does not include a parametric CAD source. A targeted search of the available project and Downloads folders found no `.f3d`, `.step`, `.stp`, `.FCStd`, `.scad`, or `.3mf` source file. The search was limited to those locations and formats; the team may provide another CAD source location.
-
+The earlier `Modelo_IA_EMG_entrenado.zip` feature/training scripts were superseded in the working tree by the integrated `src/` pipeline from `mano-robotica-emg_1.zip`; they are not a second active training path. The older acquisition D3/V3 sketch remains a separately documented firmware candidate because it uses a different serial protocol.

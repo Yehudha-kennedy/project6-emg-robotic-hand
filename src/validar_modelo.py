@@ -1,9 +1,9 @@
 # validar_modelo.py
-# Prueba un modelo CONGELADO (el JSON de entrenar_persona.py) en grabaciones nuevas, sin volver a entrenar.
+# Prueba un modelo CONGELADO (el JSON de entrenar_modelo.py) en grabaciones nuevas, sin volver a entrenar.
 #
-# Uso (desde la carpeta codigo):
-#       python3 validar_modelo.py ../modelos/modelo_lda_persona_externa.json ruta/emg_dual_NUEVA.csv [otra.csv ...]
-#       (Windows: py validar_modelo.py ...)
+# Uso (desde la carpeta raiz del repositorio; en Windows, py en vez de python):
+#   python src/validar_modelo.py modelos/modelo_lda_participante2.json ruta/emg_dual_NUEVA.csv [otra.csv ...]
+#   --figura ruta/salida.png  (opcional; una figura por grabacion si se omite)
 # Requisitos: python3 -m pip install numpy pandas scipy matplotlib   (no hace falta scikit-learn)
 #
 # Para cada grabacion nueva: acierto (exactitud balanceada) de cada tarea y variante frente al esperado,
@@ -20,6 +20,16 @@ from rasgos_emg import leer, normalizar_por_sesion, COLUMNAS
 if len(sys.argv) < 3:
     print("Uso: python3 validar_modelo.py modelo.json grabacion_nueva.csv [otra.csv ...]"); sys.exit(1)
 modelo = json.load(open(sys.argv[1], encoding="utf-8"))
+args = list(sys.argv[2:])
+figura_personalizada = None
+if "--figura" in args:
+    i = args.index("--figura")
+    if i + 1 >= len(args):
+        print("Falta la ruta después de --figura."); sys.exit(1)
+    figura_personalizada = args[i + 1]
+    del args[i:i + 2]
+if not args:
+    print("Indica al menos una grabación para validar."); sys.exit(1)
 if modelo["rasgos"] != COLUMNAS:
     print("El modelo se entreno con otros rasgos; usa el rasgos_emg.py que vino con el modelo."); sys.exit(1)
 ORD = ["pulgar", "indice", "medio", "anular", "menique", "puno", "extension"]
@@ -38,7 +48,7 @@ def exactitud_balanceada(real, pred):
 
 ya_usadas = set(modelo["entrenamiento"]) | set(modelo.get("otra_persona", []))
 todas = []
-for archivo in [p for a in sys.argv[2:] for p in (sorted(glob.glob(a)) or [a])]:   # acepta "*.csv" tambien en Windows
+for archivo in [p for a in args for p in (sorted(glob.glob(a)) or [a])]:   # acepta "*.csv" tambien en Windows
     nombre = os.path.basename(archivo)
     if nombre in ya_usadas:
         print(f"\nAVISO: {nombre} se uso para entrenar el modelo; su resultado NO es una validacion externa.")
@@ -98,9 +108,11 @@ for archivo in [p for a in sys.argv[2:] for p in (sorted(glob.glob(a)) or [a])]:
     a2.set_title("Obtenido (barra), esperado (raya negra) y azar (raya gris)", loc="left", fontsize=11, pad=18)
     fig.suptitle(f"Validación externa del modelo congelado el {modelo['congelado']}: {nombre}", x=0.01, ha="left", fontsize=12, fontweight="bold")
     fig.tight_layout()
-    fig.savefig(f"validacion_{os.path.splitext(nombre)[0]}.png", dpi=150)
+    ruta_figura = figura_personalizada or f"validacion_{os.path.splitext(nombre)[0]}.png"
+    os.makedirs(os.path.dirname(os.path.abspath(ruta_figura)), exist_ok=True)
+    fig.savefig(ruta_figura, dpi=150)
     plt.close(fig)
-    print(f"Guardado: validacion_{os.path.splitext(nombre)[0]}.png")
+    print(f"Guardado: {ruta_figura}")
 
 if len(todas) > 1:
     T = pd.concat(todas)

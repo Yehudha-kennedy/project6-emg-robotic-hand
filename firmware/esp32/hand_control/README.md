@@ -1,4 +1,4 @@
-# Hand-control candidate: Mano_EMG_Original_LEDS
+# Alternative hand-control candidate: Mano_EMG_Original_LEDS
 
 _Source: `Mano_EMG_Original_LEDS.zip`, supplied by the user. The `.ino` file was copied byte-for-byte; SHA-256: `d28c9c476f9070bd906665fd7ec45edb6613674b817f6b1bdae92ee1d356d34f`._
 
@@ -18,4 +18,6 @@ The sketch reads two configured AD8232 outputs, applies digital filtering and an
 - This copied sketch has not been compiled or tested on hardware in the new repository.
 
 Review its pin assignments against the actual board and approved wiring before any build. Do not treat the source as a validated safety design.
+
+The current repository's named hand-control source is [`control/arduino/mano_abrir_cerrar/mano_abrir_cerrar.ino`](../../../control/arduino/mano_abrir_cerrar/mano_abrir_cerrar.ino). This LED sketch remains an alternative and does not load the participant-specific LDA models either.
 

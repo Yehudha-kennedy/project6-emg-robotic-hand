@@ -31,3 +31,7 @@ At the `fiifidawson/S.A.R.R.A` public repository revision `e7af02821fb1813cdce1e
 Read cad_stl/PRINTING_GUIDE.md before slicing. It separates the selected local reference profile from upstream Hand i2 settings and machine-specific parameters. Print and check a small calibration piece and one pulley before committing material to the full set. Test fit and retention without power, force, or a person wearing electrodes.
 
 The files and their geometric estimates do not establish printability, strength, tendon routing, joint clearances, or assembly. Do not use the printed mechanism with a person until the electrical and mechanical safety path has been independently reviewed.
+
+## Alternate source package
+
+Two content-distinct meshes from the user-supplied [`Mano_stl.zip`](variants/Mano_stl/README.md) are kept under `variants/Mano_stl/`. Thirteen of that archive's other entries match existing curated meshes by SHA-256, and its second pulley filename is an exact duplicate. The variants are not silently substituted into the 23-mesh baseline; compare provenance, dimensions, and fit before selecting either.
