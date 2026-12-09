@@ -23,7 +23,7 @@ El objetivo de este reporte es dejar por escrito qué datos se tienen, cómo se 
 
 ### 2.1 Participantes y seguridad
 
-El análisis reportado corresponde a dos adultos identificados como participante 1 (P1) y participante 2 (P2), con seis grabaciones completas de dos sensores del 7 de diciembre. [PENDIENTE: describir la relación de P1 con el equipo; P2 es una persona externa.] [PENDIENTE: edad, sexo, mano dominante y brazo registrado de cada participante.] [PENDIENTE: confirmar que ambos dieron consentimiento informado por escrito, incluido el permiso para publicar sus señales, y si el curso requiere aprobación de un comité de ética.] El archivo completo conserva otras 11 grabaciones históricas de noviembre cuyo participante figura como `no indicado`; no se usan ni se cuentan en este análisis.
+El análisis principal corresponde a dos personas identificadas como participante 1 (P1) y participante 2 (P2), con seis grabaciones completas de dos sensores del 7 de diciembre. [PENDIENTE: describir la relación de P1 con el equipo; P2 es una persona externa.] [PENDIENTE: edad, sexo, mano dominante y brazo registrado de cada participante.] [PENDIENTE: confirmar el consentimiento informado y el permiso para publicar las señales de P1, P2 y P3, y si el curso requiere aprobación de un comité de ética.] Según la asignación comunicada por el equipo, las grabaciones históricas con señal de un sensor corresponden a P3 para pruebas iniciales, y la primera sesión de dos sensores del 24 de noviembre (17:41) corresponde a P1 como prueba inicial. Estas sesiones no se usan ni se cuentan en la evaluación. Las cinco entradas vacías del índice no representan grabaciones con datos.
 
 Por seguridad, el protocolo del proyecto exige que solo toquen a la persona equipos alimentados con baterías y que la laptop trabaje sin su cargador conectado. [PENDIENTE: confirmar que se cumplió en todas las grabaciones.]
 
@@ -53,7 +53,7 @@ Cada grabación se revisó con los mismos criterios del script `revisar_calidad.
 
 La grabación de las 21:17 se excluyó después de revisarla, porque su puño quedó en rojo (SNR mediano 3.6 dB, solo 2 de 8 puños con al menos 8 dB) y el puño se sostuvo apenas 0.6 s de los 3 s. Esa grabación también tuvo 2.99 % de saturación en GPIO35. Su CSV está en `datos/excluidas/participante2/` para auditar la exclusión, pero no entra al entrenamiento ni a los 18 bloques. La exclusión no estaba definida antes de grabar.
 
-Se conserva aparte el archivo completo recibido de 19 grabaciones en `datos/archivo_completo/`, con el índice y el `LEEME.md` originales. Los seis archivos de entrenamiento y el archivo de las 21:17 son copias idénticas a sus equivalentes del archivo completo. Las 12 grabaciones restantes no entran en el análisis: incluyen sesiones de un sensor, archivos vacíos o incompletos y una sesión inicial de dos sensores. El índice marca como `no indicado` al participante de las 11 grabaciones históricas de noviembre; no se cuentan como sujetos adicionales. El pipeline actual se limita a las seis sesiones completas identificadas de P1 y P2.
+El índice registra 19 archivos fuente; la copia del repositorio conserva los 14 CSV con señal y omite los cinco CSV vacíos. Los seis archivos de entrenamiento y el archivo de las 21:17 son copias idénticas a sus equivalentes del archivo fuente, y sus hashes MD5 se mantienen en el índice anotado. Las 12 entradas que no forman parte del análisis comprenden seis pruebas históricas con señal asignadas a P3 o P1, cinco registros vacíos y la sesión incompleta de P2 de las 21:37. El pipeline se limita a las seis sesiones completas de P1 y P2; las asignaciones históricas no añaden personas a la muestra evaluada.
 
 ### 2.5 Procesamiento y rasgos
 
@@ -234,7 +234,7 @@ Para la siguiente etapa se proponen cinco pasos:
 
 **Uso de inteligencia artificial.** El análisis, el código y el borrador fuente se prepararon con ayuda de Claude (Anthropic). La integración del repositorio, la reproducción local de resultados y la revisión de metadatos bibliográficos recibieron ayuda de OpenAI Codex. El equipo debe revisar cada cifra, línea de código y texto, y es responsable del contenido final; el registro está en `docs/AI_USAGE.md`.
 
-**Disponibilidad de datos y código.** Las grabaciones, los modelos y el código están en el repositorio privado de GitHub (`datos/`, `modelos/` y `src/`). El archivo completo de 19 grabaciones se conserva en `datos/archivo_completo/`; su apertura al público depende del consentimiento de los participantes.
+**Disponibilidad de datos y código.** Las grabaciones, los modelos y el código están en el repositorio privado de GitHub (`datos/`, `modelos/` y `src/`). El índice conserva los 19 registros fuente; la copia del repositorio contiene 14 CSV con señal y omite cinco archivos vacíos. El paquete fuente completo se mantiene fuera de esta copia. La apertura pública depende del consentimiento de P1, P2 y P3 y de los permisos correspondientes.
 
 ## Referencias
 

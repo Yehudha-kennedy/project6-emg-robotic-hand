@@ -1,11 +1,7 @@
-# Archivo completo de grabaciones EMG
+# Archivo histórico de grabaciones EMG
 
-Este directorio conserva **19 grabaciones EMG originales**, sin editar, junto con el índice y el `LEEME.md` entregados. El ZIP y la carpeta original coincidían byte por byte; los 19 hashes MD5 del índice también coinciden con sus archivos.
+Esta copia del repositorio conserva el índice de los **19 registros fuente** y 14 CSV que contienen datos. Los cinco CSV vacíos se omitieron de esta copia porque no contienen señal; sus filas, tamaños originales y MD5 permanecen en `indice_todos_los_csv.csv`. El paquete fuente íntegro se conserva fuera de este repositorio.
 
-El archivo reúne 1 grabación del 16 de noviembre, 10 del 24 de noviembre y 8 del 7 de diciembre de 2026. El índice indica cuáles se usaron para entrenar, se excluyeron, quedaron incompletas o vacías, y sus filas, intentos y duración.
+El índice conserva los nombres y los hashes MD5 de los CSV fuente y añade las columnas `participante` y `uso` con las asignaciones comunicadas por el equipo. Las primeras cinco filas cronológicas se asignan a P3, aunque dos correspondan a archivos vacíos. Las otras grabaciones históricas con un sensor también se asignan a P3 como pruebas iniciales; la grabación de dos sensores de las 17:41 del 24 de noviembre se asigna a P1 como prueba inicial. Ninguna de estas grabaciones entra en entrenamiento ni en los resultados reportados.
 
-Solo las seis grabaciones completas de dos sensores del 7 de diciembre se usan en el entrenamiento de este repositorio. La sesión de P2 de las 21:17 está archivada aquí y también en [`../excluidas/participante2/`](../excluidas/participante2/). Las otras doce grabaciones no se añaden al entrenamiento; entre ellas hay datos de un sensor, archivos vacíos o incompletos y la primera sesión de dos sensores.
-
-Las grabaciones históricas de noviembre tienen `participante = no indicado` en el índice. No se cuentan como sujetos adicionales ni se usan para afirmar que la evaluación abarcó más de dos personas. Los CSV de un sensor tienen un formato distinto que el pipeline actual no procesa.
-
-El workflow de Actions y los modelos siguen usando exclusivamente `datos/grabaciones/`; este archivo sirve para conservar la procedencia y el inventario completo. Los datos son señales de personas reales: el repositorio debe permanecer privado hasta confirmar los permisos correspondientes.
+Los archivos fuente de un sensor usan un formato distinto del pipeline principal. El modelo y las métricas principales se basan exclusivamente en las seis sesiones completas de dos sensores del 7 de diciembre de 2026. La asignación de participantes, el consentimiento y los permisos de publicación deben confirmarse antes de cualquier divulgación.

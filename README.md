@@ -124,11 +124,11 @@ La grabación de las 21:17 del participante 2 no se incluye: su puño quedó en 
 
 El archivo de esa sesión excluida se conserva en [`datos/excluidas/participante2/`](datos/excluidas/participante2/) para reproducir la tabla y figura de calidad. No se usa para entrenamiento ni se divide en bloques.
 
-### Archivo completo: 19 grabaciones
+### Archivo histórico y pruebas iniciales
 
-En [`datos/archivo_completo/`](datos/archivo_completo/) se conservan las **19 grabaciones originales**, sin editar, más [`indice_todos_los_csv.csv`](datos/archivo_completo/indice_todos_los_csv.csv) y el `LEEME.md` recibido. Son 1 grabación del 16 de noviembre, 10 del 24 de noviembre y 8 del 7 de diciembre. El índice distingue las seis usadas para entrenar, la excluida por calidad, las incompletas, las vacías y las grabaciones antiguas de un sensor.
+En [`datos/archivo_completo/`](datos/archivo_completo/) el índice conserva los **19 registros originales** y sus hashes. Esta copia del repositorio incluye los 14 CSV con datos; los cinco archivos vacíos se omitieron porque no contienen señal. El paquete fuente completo se conserva fuera de esta copia.
 
-Las seis sesiones de entrenamiento y la de las 21:17 coinciden byte por byte con las copias en `datos/grabaciones/` y `datos/excluidas/`. Las grabaciones históricas de noviembre tienen `participante = no indicado`; no las contamos como sujetos adicionales. Los CSV de un sensor tienen columnas distintas y el pipeline actual no los lee. El workflow sigue usando solo las seis sesiones de entrenamiento y la sesión excluida.
+Según la asignación comunicada por el equipo, las primeras cinco filas cronológicas corresponden a P3; las vacías quedan solo como metadatos. Las grabaciones históricas con señal de un sensor se marcan como pruebas iniciales de P3. La primera sesión con dos sensores, a las 17:41 del 24 de noviembre, se asigna a P1 como prueba inicial. Ninguna entra en los modelos ni en los resultados principales. El pipeline y Actions siguen usando solo las seis sesiones completas de diciembre para entrenar, junto con la sesión de P2 excluida por calidad para auditar esa decisión.
 
 ### Los 18 bloques
 
@@ -253,7 +253,7 @@ mano-robotica-emg/
 
 ## ⚠️ Limitaciones
 
-- Los modelos se evaluaron en 2 participantes grabados en una sola tarde, con 24 intentos por movimiento cada uno. Las 11 grabaciones históricas de noviembre no tienen participante indicado y no se cuentan como sujetos adicionales. Falta validar entre días y con electrodos recolocados.
+- Los modelos se evaluaron en P1 y P2, grabados en una sola tarde, con 24 intentos por movimiento cada uno. P3 y la sesión inicial de P1 quedan archivados como pruebas previas, sin entrar en la evaluación del modelo. Falta validar entre días y con electrodos recolocados.
 - Los rasgos, el modelo y los 4 gestos se eligieron mirando los datos del participante 1, así que sus cifras son algo optimistas.
 - El LDA se evaluó sobre intentos ya segmentados; falta probarlo en vivo con ventanas deslizantes en el ESP32.
 - Con 2 sensores, los dedos vecinos se confunden, y más datos ayudarían poco: según la curva de aprendizaje del participante 1, unos 65 % en los 7 movimientos con 64 intentos por movimiento.

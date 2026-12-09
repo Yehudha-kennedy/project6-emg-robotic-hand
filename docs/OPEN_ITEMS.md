@@ -12,9 +12,10 @@ The repository now contains the requested data, models, code, report, diagrams, 
 
 ## Human data and release
 
-- [ ] Verify written consent and provenance for all recordings and represented people, including P1/P2 and anyone represented in the historical files; confirm any required institutional approval.
+- [ ] Verify written consent and provenance for all recordings and represented people (P1, P2, and P3); confirm any required institutional approval.
 - [ ] Confirm whether consent covers GitHub-hosted processing in Actions as well as local analysis. The first run processed the six training sessions and excluded session on a private GitHub runner; the workflow does not run on pull requests.
-- [ ] Resolve participant identities/permissions for the 11 historical November recordings whose index says `no indicado`; do not count them as additional subjects unless verified.
+- [x] Document the team-provided mapping for the November sessions: early one-sensor recordings to P3 and the 17:41 two-sensor test to P1. These are initial tests and do not enter model results.
+- [ ] Confirm the historical participant assignments and release permissions with the team before any public release.
 - [ ] Confirm participant codes are non-identifying and review raw signals/metadata for indirect identifiers before any public release.
 - [ ] Keep the repository private until data permissions, asset rights, and course requirements are approved.
 - [ ] Decide data/model access conditions and document them in the report; do not assign a data licence by default.
@@ -22,7 +23,7 @@ The repository now contains the requested data, models, code, report, diagrams, 
 ## Methods and validation
 
 - [x] Six included recordings, 336 attempts, 18 blocks, and the block index were locally checked; block files regenerate byte-for-byte.
-- [x] All 19 source CSVs were copied into `datos/archivo_completo/`; the folder and ZIP match byte-for-byte and all 19 index MD5 checks pass. Six training recordings and the 21:17 exclusion match their existing copies exactly.
+- [x] The 19-row index and all 19 source-file MD5 values were checked against the preserved source folder. The GitHub copy contains 14 non-empty CSVs; five empty CSVs were omitted from this copy only. The six training recordings and the 21:17 exclusion match their archive copies exactly.
 - [x] LDA coefficients and frozen P2 validation reproduce from the included data in the current local environment.
 - [ ] Predefine the next validation's exclusion rule and success criteria before acquisition; the 21:17 session in this dataset was excluded post hoc.
 - [ ] Complete the required five-minute rest false-activation measurement and 20-trial physical actuation evaluation; current threshold results are offline simulations over 2.8 min of rest.
