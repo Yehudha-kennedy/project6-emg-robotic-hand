@@ -255,8 +255,3 @@ mano-robotica-emg/
 
 Solo pueden tocar a la persona equipos a batería: laptop **sin cargador** y nada conectado a la red eléctrica. Los servos van con su propia batería de 5–6 V, nunca alimentados desde el ESP32. Estas son condiciones del protocolo, no evidencia de que el montaje actual haya pasado una revisión eléctrica. El botón BOOT del firmware solo desactiva las señales de servo; no corta su alimentación y no se considera una parada de emergencia.
 
-## 👥 Equipo, licencia y uso de IA
-
-- **Equipo:** [PENDIENTE: nombres de los integrantes].
-- **Licencia:** [PENDIENTE: elegir licencia para el código y otra para los datos, según el consentimiento de los participantes].
-- **Uso de IA:** el análisis y la primera versión del reporte/código se prepararon con ayuda de Claude (Anthropic); la organización, verificación de consistencia y revisión bibliográfica del repo también recibió ayuda de OpenAI Codex. El equipo debe revisar cada archivo y es responsable del contenido final; el registro está en [`docs/AI_USAGE.md`](docs/AI_USAGE.md).
