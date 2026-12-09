@@ -8,7 +8,7 @@ _Working repository for the Biomechanics of Gait course project. Initial status:
 
 The project will design, build, and evaluate a 3D-printed hand controlled by surface EMG from at least two forearm muscle sites. The repository is being rebuilt around the course rubric so that each claim can be traced to a source file, measurement, or demonstration record.
 
-This is a clean local repository initialized on 8 December 2026. No hardware configuration, measured result, completed build, or human test is claimed here. The existing repository and `Mano_EMG_Original_LEDS.zip` remain reference inputs until the team confirms what should be reused.
+This is a clean local repository initialized on 8 December 2026. The user confirmed repository-only scope and reports having the STL, recordings, AI model, and Arduino code. No hardware configuration, measured result, completed build, or human test is claimed here. The KiCad sources and curated STL package have been imported with provenance notes; other code, model, and recording candidates remain catalogued pending selection and data-release review.
 
 The course catalogue is the requirements source. See [rubric traceability](docs/RUBRIC_TRACEABILITY.md) for the current evidence state, [milestone plan](docs/MILESTONE_PLAN.md) for delivery gates, and [open items](docs/OPEN_ITEMS.md) for decisions awaiting the team.
 
@@ -23,14 +23,16 @@ Pattern recognition or on-device AI is an optional extension. It does not replac
 | Path | Contents |
 | --- | --- |
 | `docs/` | Course requirements, evidence matrix, protocol, and final report sources |
-| `hardware/` | Bill of materials and wiring diagrams |
-| `mechanical/` | Editable CAD, released STL files, and measured print settings |
+| `hardware/` | Bill of materials, KiCad source schematics, and verified wiring diagrams |
+| `cad_stl/` | Curated InMoov-derived STL reference set, mesh manifest, and source notices |
+| `mechanical/` | Editable CAD and measured project print settings; parametric CAD is still open |
 | `firmware/` | ESP32 acquisition and hand-control firmware |
 | `software/` | Acquisition utilities and analysis code |
 | `data/` | Data dictionary and approved derived data; raw human recordings stay excluded |
+| `models/` | Candidate model documentation; participant-specific weights require a release review |
 | `results/` | Reproducible metric tables, plots, and demonstration records |
 
-The team contribution log template is [`docs/team_contributions_template.csv`](docs/team_contributions_template.csv). Use it with actual names and evidence links after the team confirms responsibilities.
+The team contribution log template is [`docs/team_contributions_template.csv`](docs/team_contributions_template.csv). Use it with actual names and evidence links after the team confirms responsibilities. The imported [KiCad sources](hardware/kicad/README.md) are preserved as unverified references; they are not approved wiring instructions. See the [asset inventory](docs/ASSET_INVENTORY.md) before importing any other candidate code, model, or recording.
 
 ## ⚠️ Safety gate
 

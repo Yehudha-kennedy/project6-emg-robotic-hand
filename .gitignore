@@ -13,3 +13,6 @@ dist/
 data/raw/
 data/identifiable/
 
+# Participant-specific trained weights stay local until their release is approved.
+models/private/
+

@@ -1,0 +1,43 @@
+# Guía de impresión y montaje — i2Hand derecha / SG90
+
+Perfil vigente: PLA, 20 % de relleno en todas las piezas. Material: PLA. Unidades: milímetros. Escala XYZ: 100 %. Boquilla de referencia: 0,4 mm; ancho de línea estimado 0,42 mm. Filamento nominal 1,75 mm. Valores iniciales de impresión, no una certificación mecánica.
+
+## Perfil de impresión recomendado
+
+| Grupo | Capa (mm) | Perímetros | Relleno | Superior/inferior |
+|---|---:|---:|---:|---|
+| Mano, dedos y cubiertas | 0,20 | 4 | 20 % giroide | >=0,8 mm |
+| Adaptador 1109MG | 0,20 | 5 | 20 % giroide | >=0,8 mm |
+| 5 poleas SG90 y piezas de transmisión i2 | 0,16 | 5 | 20 % giroide | >=0,8 mm |
+| Carcasa antebrazo V4 | 0,20 | 4 | 20 % giroide | >=0,8 mm |
+| RotaWrist1/2/3 reforzada | 0,16 | 5 | 20 % giroide | >=0,8 mm |
+
+El 20 % es el perfil solicitado para todas las piezas, no una certificación de resistencia. En poleas, engranajes, pernos y orejetas, comprobar ajuste, retención y resistencia sin carga. Si se necesita refuerzo sólido local o más relleno, recalcular masa en laminador y volver a ensayar. Orientar RotaWrist3 para evitar apertura interlaminar. Temperatura de boquilla inicial 200–215 °C y cama 50–60 °C, ajustar a fabricante y calibración. Velocidad inicial moderada (30–50 mm/s; paredes externas y piezas de precisión más lentas según impresora). Usar soportes solo donde sea necesario y no llenar sin revisar los alojamientos, dientes, agujeros y pestañas. Revisar pre-soportes integrados de las piezas originales antes de retirar. Verificar primera capa, flujo, expansión horizontal y contracción con prueba dimensional. No cambiar escala para compensar agujeros.
+
+## Orden de impresión y montaje
+
+1. Dividir en objetos en el laminador el STL final de cinco poleas circulares de 5,1 mm. Imprimir UNA de las cinco y comprobar que acopla, retiene y transmite par sin deslizamiento. Sólo entonces imprimir las cuatro restantes. La circular no tiene estriado; no utilizarla sin mecanismo de transmisión de par probado.
+2. Imprimir RotaWrist3 reforzada y el engranaje i2 principal si falta. Probar unión con la palma i2 existente y el perno M8 sin forzar. Verificar acceso de tornillo, espesor y holgura de la muñeca. El M8 y M3 × 12 mm son referencias de manual; medir profundidad y fijaciones físicas. No se suministra tornillería metálica.
+3. Preparar la mano: imprimir palma estructural, cubierta, conjunto de dedos, puntas y cubiertas de dedos. Los archivos multicuerpo son juegos; imprimir una vez por archivo y no multiplicar por cinco. Retirar únicamente pre-soportes indicados por fabricante. Instalar los SG90 y sus poleas sin bloquear articulaciones. Enrutar los tendones de nylon y el cableado evitando roces. Probar sin carga, calibrar posiciones y límites antes de alimentar.
+4. Preparar transmisión: imprimir una sola vez el engranaje principal y los seis cuerpos restantes de 02. Los cuerpos adicionales están preservados del conjunto i2, aunque algunos pueden no requerirse en una muñeca pasiva. Consultar manual i2 para identificar su función, retención y orientación. No asumir que la variante SG90 proporciona giro de muñeca motorizado.
+5. Ensamblar las mitades de carcasa: RobPart2 + RobPart5, RobPart3 + RobPart4. Presentar RobCap3. Retirar el pre-soporte original de RotaWrist1. Presentar RotaWrist1 sobre extremo distal del antebrazo y verificar cierre y orificios antes de pegar. Mantener tapa y acceso de mantenimiento desmontables.
+6. Presentar RotaWrist2 y el engranaje principal i2; conectar a RotaWrist3 según guía original (fijación M3 × 12 mm). Alinear orejetas de la palma con la RotaWrist3 reforzada y usar perno M8/retención compatible. Comprobar retención axial, libertad de flexión y paso de cables. Si la muñeca no es motorizada, verificar bloqueo o retención adecuados para impedir giro libre bajo carga. No se añade motor adicional.
+7. Ensayo en banco: ajuste en seco, comprobación de cada dedo sin alimentación, giro de servos sin carga, después ensayos graduales con fuente externa y límites de corriente. No usar en personas ni bajo carga antes de verificar resistencia, holguras y retención. En caso de que un SG90 zumbe, se atasque o caliente, detener alimentación y revisar acople y tendones.
+
+## Cómo confirmar consumo en el laminador
+
+- Crear proyecto nuevo con impresora y PLA reales. Importar las carpetas 01 a 04 únicamente. Eliminar las partes que ya están impresas si sólo se quieren repuestos.
+- Usar únicamente el juego de cinco poleas circulares de 5,1 mm incluido y los siete STL de transmisión de 02. No importar piezas de otras versiones.
+- Aplicar perfil de impresión y orientación/soportes adecuados. Dividir entre placas según volumen disponible y comprobar colisiones entre objetos.
+- Laminar todas las placas y sumar gramos, incluyendo soportes y adherencia. Registrar filamento, densidad, temperatura, relleno, perfiles de pared, versiones y número de placa.
+- Comparar con 580 g declarados por el usuario y con la estimación geométrica actual del README de 632.25 g al 20 % (sin soportes añadidos ni purgas). El cálculo definitivo del filamento depende de este laminado.
+
+## Referencia visual
+
+`Inventario_visual_STL.png` muestra todas las mallas de impresión en su forma real, no posiciones de ensamblaje verificadas. Los pesos del render corresponden al perfil del 20 %. No utilizar el render como plano dimensional ni como prueba de encaje mecánico.
+
+## Resumen de material
+
+PLA estimado al 20 %: 632.25 g; mano y transmisión 291.09 g; antebrazo y muñeca 341.15 g. Con reserva del 10–15 %: 695.47–727.08 g. Se aconseja una bobina de 1 kg. Los valores son estimaciones geométricas, no resultados de laminado.
+
+Consultar las reglas de seguridad, medidas y limitaciones de la Fase III resumidas en README.txt. El único perfil vigente es PLA al 20 %.
