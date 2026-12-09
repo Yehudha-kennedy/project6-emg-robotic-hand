@@ -23,7 +23,7 @@ El objetivo de este reporte es dejar por escrito qué datos se tienen, cómo se 
 
 ### 2.1 Participantes y seguridad
 
-Participaron dos adultos. El participante 1 (P1) [PENDIENTE: describir, por ejemplo integrante del equipo] y el participante 2 (P2), una persona externa al equipo. [PENDIENTE: edad, sexo, mano dominante y brazo registrado de cada participante.] [PENDIENTE: confirmar que ambos dieron consentimiento informado por escrito, incluido el permiso para publicar sus señales, y si el curso requiere aprobación de un comité de ética.]
+El análisis reportado corresponde a dos adultos identificados como participante 1 (P1) y participante 2 (P2), con seis grabaciones completas de dos sensores del 7 de diciembre. [PENDIENTE: describir la relación de P1 con el equipo; P2 es una persona externa.] [PENDIENTE: edad, sexo, mano dominante y brazo registrado de cada participante.] [PENDIENTE: confirmar que ambos dieron consentimiento informado por escrito, incluido el permiso para publicar sus señales, y si el curso requiere aprobación de un comité de ética.] El archivo completo conserva otras 11 grabaciones históricas de noviembre cuyo participante figura como `no indicado`; no se usan ni se cuentan en este análisis.
 
 Por seguridad, el protocolo del proyecto exige que solo toquen a la persona equipos alimentados con baterías y que la laptop trabaje sin su cargador conectado. [PENDIENTE: confirmar que se cumplió en todas las grabaciones.]
 
@@ -53,6 +53,8 @@ Cada grabación se revisó con los mismos criterios del script `revisar_calidad.
 
 La grabación de las 21:17 se excluyó después de revisarla, porque su puño quedó en rojo (SNR mediano 3.6 dB, solo 2 de 8 puños con al menos 8 dB) y el puño se sostuvo apenas 0.6 s de los 3 s. Esa grabación también tuvo 2.99 % de saturación en GPIO35. Su CSV está en `datos/excluidas/participante2/` para auditar la exclusión, pero no entra al entrenamiento ni a los 18 bloques. La exclusión no estaba definida antes de grabar.
 
+Se conserva aparte el archivo completo recibido de 19 grabaciones en `datos/archivo_completo/`, con el índice y el `LEEME.md` originales. Los seis archivos de entrenamiento y el archivo de las 21:17 son copias idénticas a sus equivalentes del archivo completo. Las 12 grabaciones restantes no entran en el análisis: incluyen sesiones de un sensor, archivos vacíos o incompletos y una sesión inicial de dos sensores. El índice marca como `no indicado` al participante de las 11 grabaciones históricas de noviembre; no se cuentan como sujetos adicionales. El pipeline actual se limita a las seis sesiones completas identificadas de P1 y P2.
+
 ### 2.5 Procesamiento y rasgos
 
 Cada canal se filtró con un pasabanda Butterworth de orden 4 entre 20 y 150 Hz, aplicado en ambos sentidos para no desfasar la señal, y con filtros de muesca en 60 y 120 Hz (Q = 30). La frecuencia de corte inferior de 20 Hz sigue la recomendación de De Luca et al. (2010) para atenuar los artefactos de movimiento. De cada intento se usó la ventana de 0.5 a 3.0 s después del aviso, para dejar fuera el arranque del movimiento.
@@ -81,7 +83,7 @@ Por último, la lógica de umbrales del firmware `mano_abrir_cerrar.ino` se simu
 
 ### 2.8 Reproducibilidad
 
-El workflow de GitHub Actions usa Python 3.12 y corre en cada `push` a cualquier rama solo si el repositorio es privado; no procesa pull requests. Reentrena los dos modelos desde `datos/grabaciones/`, compara sus coeficientes con `modelos/` (tolerancia relativa 10⁻⁵), repite la validación externa, publica tablas en el resumen de Actions y regenera cuatro figuras: calidad, acierto por tarea, matrices de confusión y validación externa. El equivalente local se ejecutó con Python 3.11.9; las dos matrices de coeficientes reproducidas coinciden con los JSON versionados. No se ha ejecutado una instancia alojada en GitHub porque este repositorio no tiene remoto. La comparación de clasificadores y la curva de aprendizaje se hicieron con scripts que no venían en el paquete, por lo que esas dos figuras se conservan como resultados exploratorios sin regeneración automática.
+El workflow de GitHub Actions usa Python 3.12 y corre en cada `push` a cualquier rama solo si el repositorio es privado; no procesa pull requests. Reentrena los dos modelos desde `datos/grabaciones/`, compara sus coeficientes con `modelos/` (tolerancia relativa 10⁻⁵), repite la validación externa, publica tablas en el resumen de Actions y regenera cuatro figuras: calidad, acierto por tarea, matrices de confusión y validación externa. La primera ejecución alojada en GitHub terminó correctamente en 1 min 33 s para el commit `4126bbd`; el artefacto `emg-results` contiene las tablas y figuras. La reproducción local con Python 3.11.9 también coincidió con los JSON versionados. La comparación de clasificadores y la curva de aprendizaje se hicieron con scripts que no venían en el paquete, por lo que esas dos figuras se conservan como resultados exploratorios sin regeneración automática.
 
 ## 3. Resultados
 
@@ -232,7 +234,7 @@ Para la siguiente etapa se proponen cinco pasos:
 
 **Uso de inteligencia artificial.** El análisis, el código y el borrador fuente se prepararon con ayuda de Claude (Anthropic). La integración del repositorio, la reproducción local de resultados y la revisión de metadatos bibliográficos recibieron ayuda de OpenAI Codex. El equipo debe revisar cada cifra, línea de código y texto, y es responsable del contenido final; el registro está en `docs/AI_USAGE.md`.
 
-**Disponibilidad de datos y código.** Las grabaciones, los modelos y el código están en este repositorio (`datos/`, `modelos/` y `src/`). Su publicación depende del consentimiento de los participantes.
+**Disponibilidad de datos y código.** Las grabaciones, los modelos y el código están en el repositorio privado de GitHub (`datos/`, `modelos/` y `src/`). El archivo completo de 19 grabaciones se conserva en `datos/archivo_completo/`; su apertura al público depende del consentimiento de los participantes.
 
 ## Referencias
 

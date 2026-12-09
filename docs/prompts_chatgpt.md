@@ -17,5 +17,5 @@ Crea un resumen gráfico horizontal de 1600 x 900 píxeles, estilo infografía c
 3) "Rasgos" — una ventana de señal con 20 pequeñas barras.
 4) "Modelo LDA" — dos nubes de puntos de colores separadas por una línea recta.
 5) "Mano robótica" — mano robótica de cinco dedos con servos.
-Debajo, una franja con estos dos textos EXACTOS: "Puño vs apertura: 97.9 % y 87.5 %" y "2 participantes · 336 intentos". No agregues otros números, palabras ni logotipos.
+Debajo, una franja con estos dos textos EXACTOS: "Puño vs apertura: 97.9 % y 87.5 %" y "2 participantes analizados · 336 intentos". No agregues otros números, palabras ni logotipos.
 ```

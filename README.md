@@ -3,7 +3,7 @@
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![ESP32 con dos AD8232](https://img.shields.io/badge/ESP32-2%20%C3%97%20AD8232-E7352C?logo=espressif&logoColor=white)
 ![Modelo LDA](https://img.shields.io/badge/modelo-LDA-6f42c1)
-![Datos](https://img.shields.io/badge/datos-2%20participantes%20%C2%B7%20336%20intentos-0a7d5a)
+![Datos](https://img.shields.io/badge/datos-2%20participantes%20analizados%20%C2%B7%20336%20intentos-0a7d5a)
 
 Una mano robótica de cinco servos que se mueve con la actividad eléctrica de los músculos del antebrazo. Un ESP32 lee dos sensores AD8232 (flexores y extensores) a 1000 Hz. Un modelo LDA entrenado para cada persona reconoce el movimiento: puño, apertura o cada uno de los cinco dedos.
 
@@ -124,12 +124,18 @@ La grabación de las 21:17 del participante 2 no se incluye: su puño quedó en 
 
 El archivo de esa sesión excluida se conserva en [`datos/excluidas/participante2/`](datos/excluidas/participante2/) para reproducir la tabla y figura de calidad. No se usa para entrenamiento ni se divide en bloques.
 
+### Archivo completo: 19 grabaciones
+
+En [`datos/archivo_completo/`](datos/archivo_completo/) se conservan las **19 grabaciones originales**, sin editar, más [`indice_todos_los_csv.csv`](datos/archivo_completo/indice_todos_los_csv.csv) y el `LEEME.md` recibido. Son 1 grabación del 16 de noviembre, 10 del 24 de noviembre y 8 del 7 de diciembre. El índice distingue las seis usadas para entrenar, la excluida por calidad, las incompletas, las vacías y las grabaciones antiguas de un sensor.
+
+Las seis sesiones de entrenamiento y la de las 21:17 coinciden byte por byte con las copias en `datos/grabaciones/` y `datos/excluidas/`. Las grabaciones históricas de noviembre tienen `participante = no indicado`; no las contamos como sujetos adicionales. Los CSV de un sensor tienen columnas distintas y el pipeline actual no los lee. El workflow sigue usando solo las seis sesiones de entrenamiento y la sesión excluida.
+
 ### Los 18 bloques
 
 En [`datos/bloques/`](datos/bloques) cada grabación está partida en 3 archivos más chicos: intentos 1–19, 20–38 y 39–56. El bloque 1 lleva además la calibración y el bloque 3, el reposo final. Así salen 18 archivos con nombres como `participante1_grabacion2_bloque3.csv`, y [`indice_bloques.csv`](datos/bloques/indice_bloques.csv) dice de qué grabación sale cada uno y cuántos intentos de cada movimiento tiene. Los bloques se regeneran con `python src/partir_en_bloques.py`.
 
 > [!WARNING]
-> **Los 18 bloques no son 18 personas.** Son las mismas 2 personas, así que nunca se deben presentar como 18 pacientes. Tampoco sirven como pruebas independientes: los bloques de una misma grabación se parecen mucho entre sí, y usarlos para entrenar y probar inflaría el acierto. La prueba honesta es entrenar con unas grabaciones y probar en otra, como hace `entrenar_modelo.py`.
+> **Los 18 bloques no son 18 personas.** Son particiones de las grabaciones de P1 y P2, así que no se deben presentar como 18 sujetos. Tampoco sirven como pruebas independientes: los bloques de una misma grabación se parecen mucho entre sí, y usarlos para entrenar y probar inflaría el acierto. La prueba honesta es entrenar con unas grabaciones y probar en otra, como hace `entrenar_modelo.py`.
 
 ### Columnas de los CSV
 
@@ -234,7 +240,8 @@ mano-robotica-emg/
 ├── datos/
 │   ├── grabaciones/           6 grabaciones completas, por participante
 │   ├── bloques/               las mismas grabaciones en 18 bloques + índice
-│   └── excluidas/             sesión fuera del entrenamiento, solo auditoría
+│   ├── excluidas/             sesión fuera del entrenamiento, solo auditoría
+│   └── archivo_completo/      19 fuentes EMG originales + índice; no se entrena
 ├── docs/
 │   ├── figuras/               figuras del README y del reporte
 │   └── prompts_chatgpt.md     prompts para hacer el banner y el resumen gráfico
@@ -246,7 +253,7 @@ mano-robotica-emg/
 
 ## ⚠️ Limitaciones
 
-- Son 2 participantes grabados en una sola tarde, con 24 intentos por movimiento cada uno. Falta validar entre días y con electrodos recolocados.
+- Los modelos se evaluaron en 2 participantes grabados en una sola tarde, con 24 intentos por movimiento cada uno. Las 11 grabaciones históricas de noviembre no tienen participante indicado y no se cuentan como sujetos adicionales. Falta validar entre días y con electrodos recolocados.
 - Los rasgos, el modelo y los 4 gestos se eligieron mirando los datos del participante 1, así que sus cifras son algo optimistas.
 - El LDA se evaluó sobre intentos ya segmentados; falta probarlo en vivo con ventanas deslizantes en el ESP32.
 - Con 2 sensores, los dedos vecinos se confunden, y más datos ayudarían poco: según la curva de aprendizaje del participante 1, unos 65 % en los 7 movimientos con 64 intentos por movimiento.
