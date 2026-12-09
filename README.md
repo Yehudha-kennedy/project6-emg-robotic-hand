@@ -8,7 +8,7 @@ _Working repository for the Biomechanics of Gait course project. Initial status:
 
 The project will design, build, and evaluate a 3D-printed hand controlled by surface EMG from at least two forearm muscle sites. The repository is being rebuilt around the course rubric so that each claim can be traced to a source file, measurement, or demonstration record.
 
-This is a clean local repository initialized on 8 December 2026. The user confirmed repository-only scope and reports having the STL, recordings, AI model, and Arduino code. No hardware configuration, measured result, completed build, or human test is claimed here. The KiCad sources and curated STL package have been imported with provenance notes; other code, model, and recording candidates remain catalogued pending selection and data-release review.
+This is a clean local repository initialized on 8 December 2026. The user confirmed repository-only scope and reports having the STL, recordings, AI model, and Arduino code. No hardware configuration, measured result, completed build, or human test is claimed here. The KiCad sources, curated STL package, two firmware candidates, and LDA analysis scripts have been imported with provenance notes. Raw recordings and participant-specific model weights remain outside Git pending provenance and data-release review.
 
 The course catalogue is the requirements source. See [rubric traceability](docs/RUBRIC_TRACEABILITY.md) for the current evidence state, [milestone plan](docs/MILESTONE_PLAN.md) for delivery gates, and [open items](docs/OPEN_ITEMS.md) for decisions awaiting the team.
 
