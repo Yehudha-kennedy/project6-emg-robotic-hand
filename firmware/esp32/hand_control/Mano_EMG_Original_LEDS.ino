@@ -6,7 +6,7 @@
 const int PIN_EMG[2]={34,35}, PIN_SERVO[5]={23,22,21,19,18};
 const int ANG_ABIERTO[5]={150,30,30,30,30};
 const int ANG_CERRADO[5]={30,150,150,150,150};
-const int PIN_BOTON=0, ASIGNACION=0;
+const int PIN_BOTON=0, ASIGNACION=0; // Entrada GPIO0 solo para parada/aborto; el inicio es automatico.
 // Indicadores independientes: reposo, puno, abrir, medio, pulgar.
 const int PIN_LEDS[5]={32,33,26,27,14};
 const uint32_t ESPERA_INICIAL_MS=10000;

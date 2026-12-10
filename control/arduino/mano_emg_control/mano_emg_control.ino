@@ -34,7 +34,7 @@
 const int PIN_EMG[2] = {34, 35};          // OUTPUT de los dos AD8232 (flexores, extensores)
 const int PIN_LOP[2] = {32, 25};          // LO+ de cada modulo (electrodo suelto)
 const int PIN_LOM[2] = {33, 26};          // LO- de cada modulo
-const int PIN_BOTON  = 0;                 // boton BOOT
+const int PIN_BOTON  = 0;                 // BOOT/GPIO0 opcional para parar; la calibracion inicia automaticamente
 const int N_SERVOS = 5;
 const int PIN_SERVO[N_SERVOS]   = {23, 22, 21, 19, 18};       // pulgar, indice, medio, anular, menique
 const int ANG_ABIERTO[N_SERVOS] = {30, 30, 30, 30, 30};       // angulo de cada dedo estirado (ajustalo a tu mano)

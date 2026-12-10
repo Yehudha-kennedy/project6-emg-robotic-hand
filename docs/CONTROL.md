@@ -5,7 +5,7 @@ Este documento describe el control de la mano robótica y cómo se verificó. Cu
 Toda la lógica está en un solo archivo de C++, [`control_emg.h`](../control/arduino/mano_emg_control/control_emg.h), sin dependencias de Arduino. El firmware [`mano_emg_control.ino`](../control/arduino/mano_emg_control/mano_emg_control.ino) usa ese archivo en el ESP32, y las pruebas de [`control/pruebas`](../control/pruebas) usan exactamente el mismo en la PC. Así, lo que se verifica es el código que corre en la mano.
 
 > [!IMPORTANT]
-> Todo se verificó en simulación: con señales sintéticas, con un ESP32 simulado y con las grabaciones reales pasadas muestra por muestra por el control. Falta compilarlo en el Arduino IDE y probarlo con la mano real y el protocolo de la rúbrica (5 min de reposo y 20 intentos por persona).
+> El controlador nuevo de esta carpeta se verificó en simulación: con señales sintéticas, con un ESP32 simulado y con las grabaciones reales pasadas muestra por muestra por el control. El equipo confirma que el firmware LED histórico sí movió los dedos durante la adquisición; esa operación no es una prueba del controlador nuevo. Falta compilar este sketch en el Arduino IDE y probarlo con la mano real y el protocolo de la rúbrica (5 min de reposo y 20 intentos por persona).
 
 ## 🔗 Cadena de procesamiento
 
@@ -20,7 +20,7 @@ flowchart LR
     norm --> umbral["Umbral adaptativo<br/>base + 4 DE del reposo<br/>≥ 15 % de la MVC"]
     umbral --> estados["🧠 Máquina de estados<br/>cada 10 ms"]
     estados --> mano["🤖 5 servos<br/>con límite de velocidad"]
-    seguridad["🛑 Vigilancia: botón, electrodo suelto,<br/>señal en el tope o plana, muestreo atrasado"] --> estados
+    seguridad["🛑 Vigilancia: Serial 's' / BOOT opcional,<br/>electrodo suelto, señal no válida o muestreo atrasado"] --> estados
 ```
 
 | Etapa | Valor por defecto | Por qué |
@@ -67,7 +67,7 @@ Las flechas punteadas vuelven a Reposo: al relajar, tras 1 s de reposo (timeout)
 | Reposo | Si los dos sensores están bajo el umbral (con histéresis de 0.7), la mano se queda quieta. Tras 1 s de reposo, la línea base y su desviación se actualizan solas (τ = 20 s): ese es el umbral adaptativo |
 | Apertura proporcional con un canal | Modo `PROPORCIONAL` (orden `m`): el cierre sigue al flexor, de 0 en el umbral a 1 con el 60 % de la MVC. Si hay segundo sensor, el extensor solo veta: con patrón de apertura la mano no se cierra, y con cocontracción se congela |
 | Timeout | 15 s de actividad continua congelan la mano. Se sale relajando 1 s |
-| Parada segura | Botón BOOT, orden `s`, electrodo suelto 0.3 s, señal en el tope 1.5 s (neto), señal plana (unos 5 s), muestreo atrasado más de 50 ms o calibración no válida. La mano se abre (≤ 0.5 s) y a 1 s se sueltan los servos. Solo se reanuda si las condiciones son seguras, y la primera orden exige reposo. Es una parada por software: deja de mandar señal a los servos, pero no corta su alimentación, así que no reemplaza un interruptor de emergencia en la batería de los servos |
+| Parada segura | Orden Serial `s`; también entrada BOOT por GPIO0 si la placa incluye pulsador. No hace falta ningún botón para iniciar: el `setup()` comienza la calibración automáticamente. Electrodo suelto 0.3 s, señal en el tope 1.5 s (neto), señal plana (unos 5 s), muestreo atrasado más de 50 ms o calibración no válida también detienen. La mano se abre (≤ 0.5 s) y a 1 s se sueltan los servos. Solo se reanuda si las condiciones son seguras, y la primera orden exige reposo. Es una parada por software: deja de mandar señal a los servos, pero no corta su alimentación, así que no reemplaza un interruptor de emergencia en la batería de los servos |
 | Sensores cruzados | La calibración decide sola qué sensor cierra: el que más sube con el puño que con la apertura |
 
 Todos los valores están en `struct Config` de `control_emg.h`, con un comentario cada uno.
@@ -91,7 +91,7 @@ Todos los valores están en `struct Config` de `control_emg.h`, con un comentari
 | Refractario | El rebote del extensor a los 0.2 s del puño no abre la mano; una apertura 1.5 s después sí |
 | Una orden por contracción | Un puño de 2.8 s con 6 caídas breves da 1 orden |
 | Timeout | Entra a los 15.01 s; la mano queda quieta; sale tras 1 s de reposo y vuelve a obedecer |
-| Parada por botón | Abre en 0.50 s, suelta los servos a 0.99 s, ignora puños, se reanuda y exige reposo antes de obedecer |
+| Parada por entrada BOOT en el simulador | Abre en 0.50 s, suelta los servos a 0.99 s, ignora puños, se reanuda y exige reposo antes de obedecer. Esto verifica la lógica del pin simulado, no confirma que la mano real tenga un pulsador accesible |
 | Parada por electrodo suelto | Un corte de 0.2 s no la activa; uno de 0.4 s sí; no se reanuda con el electrodo suelto |
 | Parada por señal en el tope | Cinco toques de 0.3 s no la activan; con la señal fija en el tope se activa a los 1.49 s |
 | Parada por señal plana | Con la señal fija (sensor apagado) se activa a los 5.6 s |
@@ -103,7 +103,7 @@ Todos los valores están en `struct Config` de `control_emg.h`, con un comentari
 
 ### 2. El sketch completo con un ESP32 simulado: 7 de 7 pasan
 
-[`simulador_esp32/prueba_sketch.cpp`](../control/pruebas/simulador_esp32/prueba_sketch.cpp) compila `mano_emg_control.ino` en la PC con un Arduino falso: reloj simulado, ADC, botón, pines LO y servos que registran cada ángulo. Una persona sintética lee lo que imprime el sketch y obedece. Así se comprobó la calibración guiada (62 s), que el puño cierra los 5 dedos y abrir los abre, el botón BOOT (abre, suelta y reanuda), el aviso de electrodo suelto, el cambio al modo proporcional con `m` y que se mueve un dedo por ciclo de 10 ms.
+[`simulador_esp32/prueba_sketch.cpp`](../control/pruebas/simulador_esp32/prueba_sketch.cpp) compila `mano_emg_control.ino` en la PC con un Arduino falso: reloj simulado, ADC, entrada BOOT simulada, pines LO y servos que registran cada ángulo. Una persona sintética lee lo que imprime el sketch y obedece. Así se comprobó la calibración guiada (62 s), que el puño cierra los 5 dedos y abrir los abre, la parada a través de la entrada BOOT simulada (abre, suelta y reanuda), el aviso de electrodo suelto, el cambio al modo proporcional con `m` y que se mueve un dedo por ciclo de 10 ms. El equipo confirma que el prototipo histórico iniciaba la lectura EMG y el control LED sin un botón de inicio; eso no es una prueba física del nuevo firmware.
 
 ### 3. Las grabaciones reales pasadas por el mismo control
 
@@ -156,8 +156,8 @@ En la grabación de las 22:11, el primer puño salió mal y la primera calibraci
 
 1. Copia la carpeta `control/arduino/mano_emg_control` completa, con sus dos archivos.
 2. Ábrela en el Arduino IDE (librería ESP32Servo) y carga el sketch.
-3. Sigue la calibración en el Monitor Serie a 115200 baudios.
-4. Órdenes: `c` recalibra, `m` cambia de modo, `s` para, `r` reanuda, `p` muestra la calibración y `g` activa o desactiva las líneas para el Serial Plotter.
+3. Al iniciar, el sketch comienza la calibración automáticamente; no requiere un botón de inicio. Sigue la calibración en el Monitor Serie a 115200 baudios.
+4. Órdenes: `c` recalibra, `m` cambia de modo, `s` para, `r` reanuda, `p` muestra la calibración y `g` activa o desactiva las líneas para el Serial Plotter. GPIO0/BOOT es una entrada opcional si tu placa tiene pulsador.
 
 **En la PC (hace falta g++ o clang++):**
 

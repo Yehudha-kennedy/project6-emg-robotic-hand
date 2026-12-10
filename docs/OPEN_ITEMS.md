@@ -26,7 +26,7 @@ The repository now contains the requested data, models, code, report, diagrams, 
 - [x] The 19-row index and all 19 source-file MD5 values were checked against the preserved source folder. The GitHub copy contains 14 non-empty CSVs; five empty CSVs were omitted from this copy only. The six training recordings and the 21:17 exclusion match their archive copies exactly.
 - [x] LDA coefficients and frozen P2 validation reproduce from the included data in the current local environment.
 - [ ] Predefine the next validation's exclusion rule and success criteria before acquisition; the 21:17 session in this dataset was excluded post hoc.
-- [ ] Complete the required five-minute rest false-activation measurement and 20-trial physical actuation evaluation; current threshold results are offline simulations over 2.8 min of rest.
+- [ ] Complete the required five-minute rest false-activation measurement and 20-trial physical actuation evaluation. The team reports live finger movement during earlier EMG capture under the historical LED firmware, but the CSVs have no synchronized servo-state log; the new controller results remain offline simulations over 2.8 min of rest.
 - [x] Implement the criterion-3 controller (`control/arduino/mano_emg_control`) and verify it offline: 21/21 synthetic requirement tests, 7/7 simulated-ESP32 sketch tests, and replay of the six sessions through the same code (`control/pruebas/evaluar_control.py`, [CONTROL.md](CONTROL.md)).
 - [x] Add the controller simulation evaluation to `.github/workflows/modelo.yml`; the new hosted run is pending confirmation that participant consent/data-use terms cover GitHub Actions processing.
 - [ ] Compile `mano_emg_control.ino` in the Arduino IDE, record the ESP32 core and ESP32Servo versions, upload it, and confirm the 1 kHz loop runs without `muestreo atrasado` stops.
@@ -38,12 +38,13 @@ The repository now contains the requested data, models, code, report, diagrams, 
 
 ## Hardware, mechanics, and costing
 
-- [ ] Record exact ESP32 board/core version, AD8232 modules/electrodes, servo models, servo power supply, printer, filament, and slicer settings.
+- [ ] Record exact ESP32 board/core version, AD8232 modules/electrodes, servo models, servo supply model/current rating, printer, filament, and slicer settings. The team reports 5 V at the servo supply; supply type, isolation and current capacity remain unverified.
 - [ ] Resolve the reported KiCad ERC errors/warnings, check the schematic against physical wiring, and produce a readable verified wiring diagram.
-- [ ] Confirm BOM sources and real USD costs.
+- [x] Record the team's reported $0 cash outlay because the Biomechanics Laboratory supplied the parts; add current Ecuadorian market replacement-price references in `hardware/BOM.csv` and `REPORTE.md`.
 - [x] Add the 23-file SHA-256 cross-check against the cited EthanGL1 revision and document its geometry-preparation record; see `REPORTE.md` §3.9 and `docs/THIRD_PARTY_NOTICES.md`.
 - [ ] Measure the prototype's mechanical DoF and angular range joint by joint; record tendon routes, effective pulley radii/lever arms, and measured tendon force before estimating actuator torque.
-- [ ] Choose final STL variants and document source/licence; locate parametric CAD or document a substantial original redesign. If the hand has been printed, add photos of the parts and assembly plus actual slicer settings (material, layer height, walls, infill, supports, orientation) and evidence of fit/tolerances.
+- [x] Record the team's confirmation that the prototype has been printed and reserve photo slots in `REPORTE.md` §3.11.
+- [ ] Add photos of the printed parts and assembly plus actual slicer settings (material, layer height, walls, infill, supports, orientation) and evidence of fit/tolerances; choose final STL variants and document source/licence, and locate parametric CAD or a substantial original redesign.
 - [ ] Independently review mechanical/electrical safety; code and offline simulations do not validate a human-connected device.
 
 ## Team, report, and software release

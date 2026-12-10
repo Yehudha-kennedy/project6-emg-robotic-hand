@@ -25,14 +25,15 @@ Las cifras son la exactitud balanceada al probar cada modelo en una grabación q
 
 - **Validación externa:** el modelo del participante 2, congelado antes de su tercera grabación, acertó en ella 87.5 % en puño vs apertura y 57.1 % en los 7 movimientos.
 - **Entre personas no funciona:** el modelo del participante 1 acierta 23–30 % en los 7 movimientos del participante 2. Cada usuario necesita su propio entrenamiento.
-- **Control de la mano completo** ([`mano_emg_control.ino`](control/arduino/mano_emg_control/mano_emg_control.ino)): envolvente RMS de 100 ms, línea base y MVC, umbral adaptativo, apertura proporcional con un canal, abrir/cerrar con dos canales, anti-cocontracción, reposo, timeout y parada segura. Pasa 21/21 pruebas de requisitos y 7/7 del sketch con un ESP32 simulado. Con las grabaciones reales, 30/36 puños cierran, 30/36 aperturas abren y hay 0.35 órdenes por minuto en reposo. Detalle en [docs/CONTROL.md](docs/CONTROL.md).
+- **Control de la mano completo** ([`mano_emg_control.ino`](control/arduino/mano_emg_control/mano_emg_control.ino)): envolvente RMS de 100 ms, línea base y MVC, umbral adaptativo, apertura proporcional con un canal, abrir/cerrar con dos canales, anti-cocontracción, reposo, timeout y parada segura. Pasa 21/21 pruebas de requisitos y 7/7 del sketch con un ESP32 simulado. En reproducción offline de las grabaciones reales, 30/36 puños cierran, 30/36 aperturas abren y hay 0.35 órdenes por minuto en reposo. Detalle en [docs/CONTROL.md](docs/CONTROL.md).
+- **Movimiento físico anterior:** el equipo confirma que el control EMG con LEDs movió los dedos mientras se grababa la señal. Esa evidencia es cualitativa y corresponde al firmware LED histórico; los CSV no registran la posición del servo. El controlador nuevo de criterio 3 sigue pendiente de compilarlo y probarlo en la mano.
 - **Rúbrica:** se evaluaron dos personas (mínimo pedido: 2), y la extensión de 4 gestos con LDA ya tiene resultados offline (74–94 %).
 
 El detalle, con métodos, tablas, figuras, limitaciones y referencias en APA 7, está en **[REPORTE.md](REPORTE.md)**.
 
-El apartado 3.9 añade un análisis biomecánico parcial: documenta la procedencia y preparación geométrica de los STL, y compara el prototipo con rangos articulares humanos publicados. El recorrido, los grados de libertad y el torque de esta mano siguen sin medirse.
+El apartado 3.9 añade un análisis biomecánico parcial: documenta la procedencia y preparación geométrica de los STL, y compara el prototipo con rangos articulares humanos publicados. Los apartados 3.10–3.11 registran costos de reposición, gasto reportado por el equipo y espacios reservados para fotos de la mano impresa. El recorrido, los grados de libertad y el torque de esta mano siguen sin medirse.
 
-La [trazabilidad de la rúbrica](docs/RUBRIC_TRACEABILITY.md), el [inventario de activos](docs/ASSET_INVENTORY.md), los [esquemáticos KiCad](hardware/kicad/README.md), la [procedencia de los STL](cad_stl/README.md) y la [auditoría bibliográfica](docs/REFERENCE_AUDIT.md) documentan el alcance y lo que aún falta validar.
+La [trazabilidad de la rúbrica](docs/RUBRIC_TRACEABILITY.md), el [inventario de activos](docs/ASSET_INVENTORY.md), la [BOM con precios de referencia](hardware/BOM.csv), los [esquemáticos KiCad](hardware/kicad/README.md), la [procedencia de los STL](cad_stl/README.md) y la [auditoría bibliográfica](docs/REFERENCE_AUDIT.md) documentan el alcance y lo que aún falta validar.
 
 ## 🔄 Flujo del modelo
 
@@ -69,7 +70,7 @@ flowchart TB
     end
 
     json["📦 modelos/*.json<br/>media · escala · pesos · sesgo"]
-    mano["🤖 ESP32 + 5 servos<br/>(siguiente paso)"]
+    mano["🤖 ESP32 + 5 servos<br/>movimiento con firmware LED histórico<br/>control criterio 3 aún en simulación"]
 
     owo --> q
     ok --> ras
@@ -187,11 +188,11 @@ El firmware [`mano_emg_control.ino`](control/arduino/mano_emg_control/mano_emg_c
 | Proporcional con un canal | Modo `m`: el cierre sigue al flexor, de 0 en el umbral a 1 con el 60 % de la MVC |
 | Abrir/cerrar con dos canales | Puño cierra y apertura abre según el patrón entre los dos sensores, con antirrebote, refractario y una orden por contracción |
 | Anti-cocontracción y reposo | Patrón ambiguo con los dos sensores activos: no da órdenes. En reposo, la mano se queda quieta |
-| Timeout y parada segura | 15 s de actividad continua congelan la mano. BOOT, electrodo suelto, señal en el tope o plana y muestreo atrasado abren la mano y sueltan los servos (parada por software: no corta la alimentación de los servos) |
+| Timeout y parada segura | 15 s de actividad continua congelan la mano. En el controlador nuevo, la parada se activa por Serial (`s`), por GPIO0/BOOT si la placa tiene pulsador, electrodo suelto, señal en el tope o plana y muestreo atrasado. No hace falta pulsar nada para iniciar: el sketch calibra al arrancar. La parada por software no corta la alimentación de los servos. |
 
 ![Señal cruda, envolvente con umbrales y posición de la mano](docs/figuras/control_senal_envolvente_umbral.png)
 
-Todo se verificó en simulación. Falta compilarlo en el Arduino IDE y probarlo con la mano y el protocolo de la rúbrica (5 min de reposo y 20 intentos por persona). Diseño, pruebas y limitaciones en **[docs/CONTROL.md](docs/CONTROL.md)**.
+El controlador nuevo se verificó en simulación. El equipo confirma que el firmware histórico de LEDs movió los dedos durante la adquisición; falta compilar y probar el controlador nuevo con la mano y el protocolo de la rúbrica (5 min de reposo y 20 intentos por persona). Diseño, pruebas y limitaciones en **[docs/CONTROL.md](docs/CONTROL.md)**.
 
 ## 📊 Resultados
 
@@ -285,10 +286,10 @@ mano-robotica-emg/
 - Los modelos se evaluaron en P1 y P2, grabados en una sola tarde, con 24 intentos por movimiento cada uno. P3 y la sesión inicial de P1 quedan archivados como pruebas previas, sin entrar en la evaluación del modelo. Falta validar entre días y con electrodos recolocados.
 - Los rasgos, el modelo y los 4 gestos se eligieron mirando los datos del participante 1, así que sus cifras son algo optimistas.
 - El LDA se evaluó sobre intentos ya segmentados; falta probarlo en vivo con ventanas deslizantes en el ESP32.
-- El control de la mano se verificó en simulación; falta compilarlo en el Arduino IDE y probarlo con la mano real.
+- El control EMG con LEDs del firmware histórico movió los dedos durante las grabaciones, según confirma el equipo. El controlador nuevo se verificó en simulación; falta compilarlo en el Arduino IDE y probarlo con la mano real.
 - Con 2 sensores, los dedos vecinos se confunden, y más datos ayudarían poco: según la curva de aprendizaje del participante 1, unos 65 % en los 7 movimientos con 64 intentos por movimiento.
 
 ## 🔒 Seguridad
 
-Solo pueden tocar a la persona equipos a batería: laptop **sin cargador** y nada conectado a la red eléctrica. Los servos van con su propia batería de 5–6 V, nunca alimentados desde el ESP32. Estas son condiciones del protocolo, no evidencia de que el montaje actual haya pasado una revisión eléctrica. El botón BOOT del firmware solo desactiva las señales de servo; no corta su alimentación y no se considera una parada de emergencia.
+Solo pueden tocar a la persona equipos a batería: laptop **sin cargador** y nada conectado a la red eléctrica. El equipo informa una fuente de 5 V para los servos, pero su tipo/corriente y el aislamiento eléctrico no se han verificado. Las condiciones del protocolo no prueban que el montaje actual haya pasado una revisión eléctrica. GPIO0/BOOT es una entrada opcional de parada por software en el sketch nuevo; no es requisito de inicio ni corta la alimentación de los servos.
 
