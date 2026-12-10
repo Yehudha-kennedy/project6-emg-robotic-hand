@@ -42,7 +42,8 @@ The repository now contains the requested data, models, code, report, diagrams, 
 - [ ] Resolve the reported KiCad ERC errors/warnings, check the schematic against physical wiring, and produce a readable verified wiring diagram.
 - [x] Record the team's reported $0 cash outlay because the Biomechanics Laboratory supplied the parts; add current Ecuadorian market replacement-price references in `hardware/BOM.csv` and `REPORTE.md`.
 - [x] Add the 23-file SHA-256 cross-check against the cited EthanGL1 revision and document its geometry-preparation record; see `REPORTE.md` §3.9 and `docs/THIRD_PARTY_NOTICES.md`.
-- [ ] Measure the prototype's mechanical DoF and angular range joint by joint; record tendon routes, effective pulley radii/lever arms, and measured tendon force before estimating actuator torque.
+- [x] Incorporate the team's reported finger/tendon lengths, the supplied STL cross-section image, and conditional stroke/tension estimates into `REPORTE.md` §3.9; label projected axis distances as geometry, not measured moment arms.
+- [ ] Measure the prototype's mechanical DoF and angular range joint by joint; measure the effective spool radius, tendon path/lever arms, tendon tension and grasp force. The 5 mm radius and 35.30 N ideal differential are assumptions/estimates, not physical measurements.
 - [x] Record the team's confirmation that the prototype has been printed and reserve photo slots in `REPORTE.md` §3.11.
 - [ ] Add photos of the printed parts and assembly plus actual slicer settings (material, layer height, walls, infill, supports, orientation) and evidence of fit/tolerances; choose final STL variants and document source/licence, and locate parametric CAD or a substantial original redesign.
 - [ ] Independently review mechanical/electrical safety; code and offline simulations do not validate a human-connected device.

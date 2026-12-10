@@ -235,9 +235,19 @@ En modo proporcional con un canal, los puños cerraron la mano del todo en 29 de
 
 *Figura 7.* Reproducción offline del controlador nuevo con la grabación de P1 de las 17:09: señal cruda, envolvente normalizada a la MVC con los umbrales y posición simulada de la mano con sus órdenes.
 
-### 3.9 Análisis biomecánico de referencia
+### 3.9 Análisis biomecánico y geometría del prototipo
 
 Los 23 STL del conjunto principal tienen hashes SHA-256 idénticos a los 23 STL de la revisión consultada del [repositorio de EthanGL1](https://github.com/EthanGL1/EMG-Robotic-Hand-ESP32/tree/77aea8fb8432b895d8aaeba9d59a5145c8784bc6). Su documentación registra cinco cavidades circulares nominales de 5.10 mm para poleas SG90, la extracción y traslación al origen de un engranaje de 29 mm, la separación de seis cuerpos del conjunto de transmisión y una variante reforzada de muñeca. El equipo confirma que el prototipo sí está impreso; el cotejo de hashes por sí solo documenta geometría, no impresión, ajuste local ni recorrido articular.
+
+Según la descripción del equipo, la mano tiene cinco dedos articulados accionados por servomotores SG90 y tendones de nylon alojados en canales internos de las falanges. La finalidad de esa ruta es proteger los tendones de interferencias externas y mantener el conjunto compacto; esa ventaja funcional no se ha medido. Las longitudes físicas reportadas para pulgar, índice, medio, anular y meñique son 65, 80, 78, 75 y 70 mm, respectivamente. También se reportó una longitud de tendón de 100 mm y un recorrido nominal del actuador de 180°; no se han medido el recorrido efectivo del cable ni la rotación de las articulaciones.
+
+El análisis de cortes a mitad de longitud de los STL estima canales estrechos de aproximadamente 2.1 mm. Las separaciones verticales proyectadas entre la altura de los ejes articulares y la del conducto quedan entre 3.46 y 5.45 mm en los cortes revisados. Son distancias geométricas en una sección 2D: no son brazos de momento ni distancias perpendiculares verificadas entre la línea de tracción y el eje durante el movimiento. La Figura 8 ilustra dos cortes: la familia larga (50.14 mm) con una separación dibujada de 4.44 mm y la familia corta (39.10 mm) con 3.46 mm. Estas etiquetas describen los grupos geométricos de la figura, no las longitudes totales de los dedos reportadas arriba.
+
+Con un radio de enrollamiento **supuesto** de 5 mm y media vuelta nominal (π rad), el desplazamiento lineal ideal es Δx = rθ = 5 mm × π = **15.71 mm**. Para la tensión diferencial ideal de bloqueo se reportó **35.30 N**, lo que implica un par de bloqueo de eje de τ = Fr = 0.1765 N·m (aprox. 1.8 kgf·cm). El radio efectivo, el par del servo instalado y la tensión no se midieron; por tanto, 35.30 N es una estimación condicional, no una fuerza de prensión ni una carga observada. El [SG90 usado como referencia comercial de costo](https://bowtech-ecuador.com/producto/micro-servo-sg90/) publica cifras de torque que no verifican el par asumido; el equipo identifica los servos como SG90, pero la variante y su torque efectivo siguen sin comprobarse.
+
+![Figura 8. Cortes transversales de STL y separaciones geométricas proyectadas a la altura de los ejes](docs/figuras/cortes_transversales_stl.png)
+
+*Figura 8.* Imagen del análisis de cortes transversales aportada por el equipo. El área verde indica el conducto estrecho del tendón (aprox. 2.1 mm); las bandas naranjas representan alturas proyectadas de los ejes articulares. Las flechas ilustran separaciones geométricas, no brazos de momento reales.
 
 Como referencia anatómica, la Tabla 7 resume la extensión (o hiperextensión del pulgar) y flexión medias ± desviación estándar reportadas por Ngeo et al. (2014, Tabla 2) para diez personas sanas. Sirven para contextualizar una futura comparación, no como límites universales ni como objetivos que el prototipo ya haya alcanzado.
 
@@ -263,7 +273,7 @@ Como referencia anatómica, la Tabla 7 resume la extensión (o hiperextensión d
 
 CMC: carpometacarpiana; MCP: metacarpofalángica; PIP: interfalángica proximal; DIP: interfalángica distal. La publicación midió el movimiento de cada dedo en el plano de flexión-extensión; no mide esta mano robótica.
 
-En el prototipo todavía no se han medido los grados de libertad mecánicos ni el recorrido de cada articulación. Los ángulos enviados por `Servo.write` son órdenes del servo, no ángulos de las falanges. Los cinco canales de servo tampoco demuestran cinco grados de libertad independientes. Falta documentar el recorrido de cada tendón, sus radios efectivos y las palancas articulares, y medir tensión/fuerza. Sin el modelo exacto del servo, su curva de torque, la geometría de poleas y tendones, la fricción, la alimentación bajo carga y la carga objetivo no se puede respaldar un cálculo numérico de torque.
+En el prototipo todavía no se han medido los grados de libertad mecánicos, el recorrido angular de cada articulación, los brazos de momento efectivos ni las fuerzas de prensión. Los ángulos enviados por `Servo.write` son órdenes del servo, no ángulos de las falanges. Los cinco canales de servo tampoco demuestran cinco grados de libertad independientes. Falta caracterizar el recorrido real del tendón y su radio de enrollamiento bajo carga. Sin el modelo exacto del servo, una curva de torque verificable, la geometría efectiva de poleas/tendones, la fricción y la carga objetivo no se puede estimar el torque articular ni validar una fuerza de prensión.
 
 ### 3.10 Costos del prototipo
 

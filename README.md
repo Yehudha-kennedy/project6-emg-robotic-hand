@@ -31,7 +31,7 @@ Las cifras son la exactitud balanceada al probar cada modelo en una grabación q
 
 El detalle, con métodos, tablas, figuras, limitaciones y referencias en APA 7, está en **[REPORTE.md](REPORTE.md)**.
 
-El apartado 3.9 añade un análisis biomecánico parcial: documenta la procedencia y preparación geométrica de los STL, y compara el prototipo con rangos articulares humanos publicados. Los apartados 3.10–3.11 registran costos de reposición, gasto reportado por el equipo y espacios reservados para fotos de la mano impresa. El recorrido, los grados de libertad y el torque de esta mano siguen sin medirse.
+El apartado 3.9 añade un análisis biomecánico parcial: documenta la procedencia y los cortes geométricos de los STL, las longitudes de dedos/tendón reportadas, y el desplazamiento y tensión ideales bajo supuestos explícitos. También compara el prototipo con rangos articulares humanos publicados. La nueva Figura 8 muestra las secciones del STL. Los grados de libertad, recorridos articulares, brazos de momento y fuerzas de prensión siguen pendientes de medición física. Los apartados 3.10–3.11 registran costos de reposición, gasto reportado por el equipo y espacios reservados para fotos de la mano impresa.
 
 La [trazabilidad de la rúbrica](docs/RUBRIC_TRACEABILITY.md), el [inventario de activos](docs/ASSET_INVENTORY.md), la [BOM con precios de referencia](hardware/BOM.csv), los [esquemáticos KiCad](hardware/kicad/README.md), la [procedencia de los STL](cad_stl/README.md) y la [auditoría bibliográfica](docs/REFERENCE_AUDIT.md) documentan el alcance y lo que aún falta validar.
 
