@@ -1,17 +1,17 @@
 # Reconocimiento de movimientos de la mano con dos sensores EMG de bajo costo y LDA: reporte de avance del Proyecto 6
 
 > [!NOTE]
-> Borrador del 9 de diciembre de 2026, preparado para revisión del equipo. Los resultados principales de clasificación se recalcularon localmente con las 24 submuestras y validación agrupada por las seis grabaciones fuente. La calidad y la simulación del firmware se calcularon sobre las fuentes completas archivadas. Dos figuras exploratorias conservadas del paquete fuente no tienen aquí su script de generación. Lo marcado como **[PENDIENTE]** debe completarlo el equipo antes de entregar.
+> Borrador del 9 de diciembre de 2026, preparado para revisión del equipo. Los resultados principales de clasificación se recalcularon localmente con las Muestras 1–24 y validación agrupada por las seis grabaciones fuente. La calidad y la simulación del firmware se calcularon sobre las fuentes completas archivadas. Dos figuras exploratorias conservadas del paquete fuente no tienen aquí su script de generación. Lo marcado como **[PENDIENTE]** debe completarlo el equipo antes de entregar.
 
 ## Resumen ejecutivo
 
-Este reporte documenta el Proyecto 6, una mano robótica controlada por electromiografía de superficie (EMG). El sistema usa un ESP32 que lee dos módulos AD8232 a 1000 muestras por segundo: uno sobre los flexores del antebrazo (GPIO34) y otro sobre los extensores (GPIO35). El 7 de diciembre se grabaron dos participantes con un protocolo de siete movimientos. Para el entrenamiento principal se usan 24 submuestras equilibradas de esas seis grabaciones completas: cuatro cortes por fuente R, 12 por participante, 336 intentos y 39.2 minutos nominales. Las seis grabaciones completas (40.6 min) se conservan archivadas para el análisis de calidad y la simulación del firmware. Una séptima grabación de P2 se excluyó por mala calidad.
+Este reporte documenta el Proyecto 6, una mano robótica controlada por electromiografía de superficie (EMG). El sistema usa un ESP32 que lee dos módulos AD8232 a 1000 muestras por segundo: uno sobre los flexores del antebrazo (GPIO34) y otro sobre los extensores (GPIO35). El 7 de diciembre se grabaron dos participantes con un protocolo de siete movimientos. Para el entrenamiento principal se usan las Muestras 1–24, asociadas con seis grabaciones completas: cuatro muestras por fuente R, 12 por participante, 336 intentos y 39.2 minutos nominales. Las seis grabaciones completas (40.6 min) se conservan archivadas para el análisis de calidad y la simulación del firmware. Una séptima grabación de P2 se excluyó por mala calidad.
 
-Con un clasificador lineal (LDA con contracción de Ledoit–Wolf) y validación cruzada que deja fuera juntos los cuatro cortes de una fuente, distinguir el puño de la apertura acertó el 97.9 % en P1 y el 87.5 % en P2 (azar: 50 %). Reconocer los siete movimientos acertó el 61.9 % y 50.6 % (azar: 14.3 %), y los cinco dedos, 60.0 % y 59.2 % (azar: 20 %). En validación externa, el modelo P2 v2 entrenado solo con R04 y R05 acertó en la grabación completa R06 el 87.5 % en puño contra apertura y el 53.6 % en los siete movimientos.
+Con un clasificador lineal (LDA con contracción de Ledoit–Wolf) y validación cruzada agrupada por fuente R, que mantiene juntas las cuatro muestras asociadas con cada fuente, distinguir el puño de la apertura acertó el 97.9 % en P1 y el 87.5 % en P2 (azar: 50 %). Reconocer los siete movimientos acertó el 61.9 % y 50.6 % (azar: 14.3 %), y los cinco dedos, 60.0 % y 59.2 % (azar: 20 %). En validación externa, el modelo P2 v2 entrenado solo con R04 y R05 acertó en la grabación completa R06 el 87.5 % en puño contra apertura y el 53.6 % en los siete movimientos.
 
 La transferencia entre personas fue baja: el modelo P1 aplicado a los grupos fuente de P2 acertó 25.0–26.8 % en los siete movimientos, por lo que cada usuario necesita su propio entrenamiento. La regla de umbrales del firmware anterior cerraba la mano con todos los puños, pero abría de forma poco fiable (entre 1 y 6 de 6 aperturas según la grabación) y generaba órdenes falsas en reposo. Por eso se completó un controlador nuevo con toda la cadena que pide la rúbrica: envolvente RMS de 100 ms, línea base y MVC, umbral adaptativo, apertura proporcional con un canal, abrir y cerrar con dos canales, anti-cocontracción, reposo, timeout y parada segura. Pasado muestra por muestra por las seis grabaciones completas, cerró la mano con 30 de 36 puños, la abrió con 30 de 36 aperturas y dio 0.35 órdenes por minuto en reposo. Ese resultado es una reproducción offline; falta compilar y evaluar este controlador nuevo con la mano.
 
-La evidencia es preliminar: hay dos participantes, tres grabaciones fuente por persona y todas se adquirieron el mismo día. Las 24 submuestras no son sujetos nuevos; los cuatro recortes de cada R se mantienen juntos en la evaluación. El subconjunto de cuatro gestos se eligió mirando los datos de P1, así que su resultado es optimista.
+La evidencia es preliminar: hay dos participantes y tres grabaciones fuente por persona. Las Muestras 1–24 se asocian con seis fuentes; cada grupo de cuatro se mantiene junto durante la evaluación y no representa participantes nuevos. El subconjunto de cuatro gestos se eligió mirando los datos de P1, así que su resultado es optimista.
 
 ## 1. Contexto y objetivo
 
@@ -63,7 +63,7 @@ En cada canal se calcularon diez rasgos, en total veinte por intento. Los rasgos
 
 ### 2.6 Clasificador
 
-Se entrenó un análisis discriminante lineal (LDA) por participante, con la covarianza regularizada por contracción de Ledoit–Wolf (Ledoit y Wolf, 2004) mediante scikit-learn (Pedregosa et al., 2011; `solver="lsqr"`, `shrinkage="auto"`). Los modelos principales se ajustaron con las 12 submuestras de cada persona. Antes de clasificar, cada rasgo se estandariza con la media y la escala del entrenamiento. El LDA es un clasificador habitual en el control mioeléctrico por su sencillez y su bajo costo de cálculo (Englehart y Hudgins, 2003; Scheme y Englehart, 2011). Además, al ser lineal, se lleva fácilmente a un microcontrolador.
+Se entrenó un análisis discriminante lineal (LDA) por participante, con la covarianza regularizada por contracción de Ledoit–Wolf (Ledoit y Wolf, 2004) mediante scikit-learn (Pedregosa et al., 2011; `solver="lsqr"`, `shrinkage="auto"`). Los modelos principales se ajustaron con las 12 muestras de cada persona. Antes de clasificar, cada rasgo se estandariza con la media y la escala del entrenamiento. El LDA es un clasificador habitual en el control mioeléctrico por su sencillez y su bajo costo de cálculo (Englehart y Hudgins, 2003; Scheme y Englehart, 2011). Además, al ser lineal, se lleva fácilmente a un microcontrolador.
 
 Hay un modelo para cada una de cuatro tareas: los siete movimientos, los cinco dedos, puño contra apertura y cuatro gestos (puño, apertura, pulgar y anular). El subconjunto de cuatro gestos se eligió con los resultados de P1, así que su acierto en P1 es optimista.
 
@@ -73,9 +73,9 @@ Cada modelo se exporta a JSON con su media, escala, pesos `W` y sesgos `b`. Una 
 
 ### 2.7 Validación
 
-La métrica es la exactitud balanceada, es decir, el promedio del acierto de cada clase (Brodersen et al., 2010). El acierto esperado se estima por validación cruzada dejando fuera un grupo fuente R: los cuatro recortes hermanos se agregan, se entrena con las otras dos fuentes de esa persona y se evalúa en los 56 intentos de la fuente omitida. Así hay tres pliegues por participante, no doce pliegues de muestras independientes.
+La métrica es la exactitud balanceada, es decir, el promedio del acierto de cada clase (Brodersen et al., 2010). El acierto esperado se estima por validación cruzada dejando fuera un grupo fuente R: las cuatro muestras asociadas con ese registro se agrupan, se entrena con las otras dos fuentes de esa persona y se evalúa en los 56 intentos de la fuente omitida. Así hay tres pliegues por participante y la validación se agrupa por fuente R.
 
-La validación externa de P2 usa un modelo congelado v2 entrenado con los ocho recortes de R04 y R05 (M13–M20). Después se evaluó una sola vez en la grabación completa archivada R06 de las 22:11. Ninguno de los cortes M21–M24 de R06 entra en ese entrenamiento. El modelo final de P2, distinto del modelo externo congelado, se reentrenó con sus tres fuentes para los pesos de uso general.
+La validación externa de P2 usa un modelo congelado v2 entrenado con las ocho muestras de R04 y R05 (M13–M20). Después se evaluó una sola vez en la grabación completa archivada R06 de las 22:11. Las Muestras 21–24 (R06) no entran en ese entrenamiento. El modelo final de P2, distinto del modelo externo congelado, se reentrenó con sus tres fuentes para los pesos de uso general.
 
 La significancia del acierto dentro de cada grabación se evaluó con pruebas de permutación de etiquetas (Ojala y Garriga, 2010). Con 200 permutaciones, el menor valor p posible es 0.005. Como análisis exploratorios, en P1 se comparó el LDA con regresión logística, KNN, SVM y random forest, y se estimó una curva de aprendizaje. La diferencia entre LDA y regresión logística se acotó con bootstrap pareado sobre los 168 intentos.
 
@@ -91,13 +91,13 @@ La lógica está en un archivo de C++ sin dependencias de Arduino, que se verifi
 
 ### 2.9 Reproducibilidad
 
-El workflow de GitHub Actions usa Python 3.12 y corre en cada `push` a cualquier rama solo si el repositorio es privado; no procesa pull requests. Reentrena los dos modelos principales con las 24 submuestras, agrupadas por fuente, crea el modelo externo P2 v2 con R04–R05, calcula calidad en las seis fuentes completas archivadas, valida v2 en R06, prueba el controlador sobre las fuentes completas y publica tablas en el resumen de Actions. La primera ejecución alojada ocurrió antes de añadir las 24 muestras; el workflow actualizado no se ha ejecutado mientras se confirma el permiso para procesar señales en GitHub Actions. La reproducción local de los modelos y figuras principales se hizo el 9 de diciembre de 2026. La comparación de clasificadores y la curva de aprendizaje proceden de un análisis exploratorio anterior sobre las fuentes completas; sus scripts no están incluidos, así que no se regeneraron con las nuevas entradas principales.
+El workflow de GitHub Actions usa Python 3.12 y corre en cada `push` a cualquier rama solo si el repositorio es privado; no procesa pull requests. Reentrena los dos modelos principales con las Muestras 1–24, agrupadas por fuente, crea el modelo externo P2 v2 con R04–R05, calcula calidad en las seis fuentes completas archivadas, valida v2 en R06, prueba el controlador sobre las fuentes completas y publica tablas en el resumen de Actions. La primera ejecución alojada ocurrió antes de añadir las 24 muestras; el workflow actualizado no se ha ejecutado mientras se confirma el permiso para procesar señales en GitHub Actions. La reproducción local de los modelos y figuras principales se hizo el 9 de diciembre de 2026. La comparación de clasificadores y la curva de aprendizaje proceden de un análisis exploratorio anterior sobre las fuentes completas; sus scripts no están incluidos, así que no se regeneraron con las nuevas entradas principales.
 
 ## 3. Resultados
 
 ### 3.1 Datos y calidad de señal
 
-La Tabla 1 y la Figura 1 muestran calidad calculada sobre las seis grabaciones completas archivadas, no sobre los CSV de recorte. Cada original tiene 56 intentos y 406 199–406 360 filas (2 437 707 en total); el conjunto primario de 24 recortes suma 2 352 000 filas y conserva los mismos 336 intentos, con tiempos no contiguos entre cortes. El SNR mediano fue de al menos 8 dB en puño y apertura. El zumbido de 60 Hz quedó muy por debajo del límite en todas (máximo 14.2 mV). Las grabaciones de P2 saturaron más, sobre todo la de las 22:11 (0.91 % en GPIO35). En P2 la apertura tuvo menos SNR que el puño: solo 4 o 5 de 8 aperturas superaron 8 dB en dos de tres grabaciones. En P1, la envolvente mediana del puño bajó de 54.6 a 40.6 y a 27.2 mV a lo largo de la tarde, compatible con cansancio.
+La Tabla 1 y la Figura 1 muestran calidad calculada sobre las seis grabaciones completas archivadas, no sobre las Muestras 1–24 del conjunto de entrenamiento. Cada original tiene 56 intentos y 406 199–406 360 filas (2 437 707 en total); las Muestras 1–24 suman 2 352 000 filas y conservan los mismos 336 intentos; los registros preservan sus marcas de tiempo originales. El SNR mediano fue de al menos 8 dB en puño y apertura. El zumbido de 60 Hz quedó muy por debajo del límite en todas (máximo 14.2 mV). Las grabaciones de P2 saturaron más, sobre todo la de las 22:11 (0.91 % en GPIO35). En P2 la apertura tuvo menos SNR que el puño: solo 4 o 5 de 8 aperturas superaron 8 dB en dos de tres grabaciones. Al comparar las tres grabaciones de P1, la envolvente mediana del puño bajó de 54.6 a 40.6 y a 27.2 mV, un patrón compatible con cansancio.
 
 **Tabla 1.** Calidad de las seis grabaciones fuente completas archivadas (GPIO34 = flexores, GPIO35 = extensores). La última fila es la grabación excluida.
 
@@ -134,17 +134,17 @@ La Tabla 2 resume la exactitud balanceada al dejar fuera cada una de las tres fu
 
 *Figura 2.* Acierto esperado por tarea y participante. Los rombos marcan la validación externa de P2 y la línea punteada, el azar.
 
-Las matrices de confusión (Figura 3) agregan predicciones de tres pliegues por participante; cada pliegue deja fuera los cuatro recortes hermanos. Se muestran como porcentajes por clase para comparar patrones de error sin tratar los cortes como sujetos.
+Las matrices de confusión (Figura 3) agregan predicciones de tres pliegues por participante; cada pliegue deja fuera juntas las cuatro muestras asociadas con la fuente. Se muestran como porcentajes por clase para comparar patrones de error sin tratar las muestras como sujetos.
 
 ![Figura 3. Matrices de confusión del LDA para los siete movimientos](docs/figuras/matriz_confusion_lda.png)
 
-*Figura 3.* Matrices de confusión del LDA (siete movimientos), agrupadas por fuente: cuatro submuestras y 56 intentos por pliegue.
+*Figura 3.* Matrices de confusión del LDA (siete movimientos), agrupadas por fuente: cuatro muestras asociadas con la fuente y 56 intentos por pliegue.
 
 Un análisis exploratorio anterior con las grabaciones completas aplicó validación cruzada y pruebas de permutación por sesión. Sus valores no se recalcularon con el conjunto primario equilibrado y no se usan para las conclusiones de la Tabla 2; los scripts de esas pruebas no están incluidos.
 
 ### 3.3 Validación externa del participante 2
 
-El modelo congelado P2 v2 se entrenó con los cortes M13–M20 de R04 y R05 y se probó en la grabación completa R06 de las 22:11, sin incorporar M21–M24 al entrenamiento. Acierta 53.6 % en siete movimientos, 55.0 % en cinco dedos, 87.5 % en puño contra apertura y 68.8 % en cuatro gestos (Tabla 3, Figura 4). La prueba contiene 56 intentos; por el tamaño reducido, las diferencias respecto a lo esperado son descriptivas y no concluyentes.
+El modelo congelado P2 v2 se entrenó con las Muestras 13–20 (R04 y R05) y se probó en la grabación completa R06 de las 22:11, sin incorporar M21–M24 al entrenamiento. Acierta 53.6 % en siete movimientos, 55.0 % en cinco dedos, 87.5 % en puño contra apertura y 68.8 % en cuatro gestos (Tabla 3, Figura 4). La prueba contiene 56 intentos; por el tamaño reducido, las diferencias respecto a lo esperado son descriptivas y no concluyentes.
 
 **Tabla 3.** Validación externa del modelo P2 v2 (entrenado con R04–R05) en la fuente completa R06.
 
@@ -165,7 +165,7 @@ Aplicado a las tres fuentes de P2, el modelo P1 obtuvo 25.0 %, 25.0 % y 26.8 % e
 
 ### 3.5 Comparación de clasificadores en P1 (exploratoria)
 
-La Tabla 4 y la Figura 5 son resultados exploratorios previos, calculados sobre las seis grabaciones completas antes de adoptar las 24 submuestras como entrada principal. Se conservan como antecedente, no como comparación del modelo actual; sus scripts de generación no están en el repositorio. En ese análisis el LDA superó a la regresión logística por 4.8 puntos, con un intervalo del 95 % de 0.0 a 10.1 puntos, diferencia no concluyente. K-means agrupó las clases con 54 % en el mejor emparejamiento por grabación. Aumentar datos con copias de fuerza variada redujo el LDA crudo de 64.3 % a 61.5 %.
+La Tabla 4 y la Figura 5 son resultados exploratorios previos, calculados sobre las seis grabaciones completas antes de adoptar las Muestras 1–24 como entrada principal. Se conservan como antecedente, no como comparación del modelo actual; sus scripts de generación no están en el repositorio. En ese análisis el LDA superó a la regresión logística por 4.8 puntos, con un intervalo del 95 % de 0.0 a 10.1 puntos, diferencia no concluyente. K-means agrupó las clases con 54 % en el mejor emparejamiento por grabación. Aumentar datos con copias de fuerza variada redujo el LDA crudo de 64.3 % a 61.5 %.
 
 **Tabla 4.** Comparación de clasificadores en P1 (exactitud balanceada al dejar una grabación fuera).
 
@@ -313,11 +313,11 @@ La comparación con el firmware no es directa. El LDA clasifica intentos ya segm
 
 ### 4.1 Limitaciones
 
-La muestra es pequeña: dos participantes y tres fuentes de grabación por persona, todas de una sola tarde. Las 24 submuestras no aumentan el número de personas ni de fuentes independientes; por eso los cuatro recortes de cada R se mantienen juntos en validación. No se mide variación entre días ni recolocación de electrodos, fuentes conocidas de pérdida de robustez (Scheme y Englehart, 2011). Los rasgos, el clasificador y los cuatro gestos se eligieron mirando datos de P1, lo que introduce optimismo. La exclusión de las 21:17 fue post hoc. Las comparaciones previas de clasificadores son exploratorias y no se corrigieron por comparaciones múltiples. El equipo informa que el firmware LED histórico movió los dedos durante la adquisición, pero no hay estados sincronizados de servo ni protocolo de rúbrica (5 min de reposo y 20 intentos). La simulación offline del controlador nuevo usa el protocolo OWO.py; falta compilar y evaluar con la mano. P1 mostró signos de cansancio y no se normalizó la señal a una contracción voluntaria máxima.
+La muestra es pequeña: dos participantes y tres fuentes de grabación por persona. Las Muestras 1–24 no aumentan el número de participantes ni de fuentes independientes; por eso las cuatro muestras asociadas con cada R se mantienen juntas en validación. No se ha establecido la variación entre jornadas ni tras recolocar electrodos, condiciones conocidas de pérdida de robustez (Scheme y Englehart, 2011). Los rasgos, el clasificador y los cuatro gestos se eligieron mirando datos de P1, lo que introduce optimismo. La exclusión de las 21:17 fue post hoc. Las comparaciones previas de clasificadores son exploratorias y no se corrigieron por comparaciones múltiples. El equipo informa que el firmware LED histórico movió los dedos durante la adquisición, pero no hay estados sincronizados de servo ni protocolo de rúbrica (5 min de reposo y 20 intentos). La simulación offline del controlador nuevo usa el protocolo OWO.py; falta compilar y evaluar con la mano. P1 mostró signos de cansancio y no se normalizó la señal a una contracción voluntaria máxima.
 
 ## 5. Conclusiones y próximos pasos
 
-El sistema reconoce puño contra apertura con 87.5 % en P2 y 97.9 % en P1 al dejar fuera una fuente R; los siete movimientos y los dedos superan el azar, pero aún no permiten un control fiable de cada dedo. Los recortes aumentan la organización y el equilibrio de los archivos, no el número de participantes o fuentes; el modelo se valida agrupando por su origen.
+El sistema reconoce puño contra apertura con 87.5 % en P2 y 97.9 % en P1 al dejar fuera una fuente R; los siete movimientos y los dedos superan el azar, pero aún no permiten un control fiable de cada dedo. La organización en 24 muestras facilita el análisis equilibrado, pero no aumenta el número de participantes o fuentes; el modelo se valida agrupándolas por su origen.
 
 Para la siguiente etapa se proponen cinco pasos:
 
@@ -337,7 +337,7 @@ Para la siguiente etapa se proponen cinco pasos:
 
 **Uso de inteligencia artificial.** El análisis, el código y el borrador fuente se prepararon con ayuda de Claude (Anthropic). La integración del repositorio, la reproducción local de resultados y la revisión de metadatos bibliográficos recibieron ayuda de OpenAI Codex. El equipo debe revisar cada cifra, línea de código y texto, y es responsable del contenido final; el registro está en `docs/AI_USAGE.md`.
 
-**Disponibilidad de datos y código.** Las 24 submuestras principales están en `datos/grabaciones/` (M01–M12 asignadas a P1 y M13–M24 a P2); los modelos y el código están en `modelos/` y `src/`. Los manifiestos recibidos y la relación de cada corte con las filas de origen están en `datos/submuestras_equilibradas/`. Las seis grabaciones completas, utilizadas para calidad, bloques y reproducción del controlador, se preservan en `datos/archivo_completo/2026-12-07_dos_sensores/`. Los 24 archivos derivan de seis fuentes; no representan 24 personas. El índice conserva los 19 registros de origen; la copia incluye 14 CSV con señal y omite cinco archivos vacíos. La apertura pública depende del consentimiento de P1, P2 y P3 y de los permisos correspondientes.
+**Disponibilidad de datos y código.** Las Muestras 1–24 están en `datos/grabaciones/` (Muestras 1–12 asignadas a P1 y Muestras 13–24 a P2); los modelos y el código están en `modelos/` y `src/`. Los manifiestos recibidos y la relación de cada muestra con las filas de origen están en `datos/submuestras_equilibradas/`. Las seis grabaciones completas, utilizadas para calidad, bloques y reproducción del controlador, se preservan en `datos/archivo_completo/2026-12-07_dos_sensores/`. Los 24 archivos derivan de seis fuentes; no representan 24 personas. El índice conserva los 19 registros de origen; la copia incluye 14 CSV con señal y omite cinco archivos vacíos. La apertura pública depende del consentimiento de P1, P2 y P3 y de los permisos correspondientes.
 
 ## Referencias
 

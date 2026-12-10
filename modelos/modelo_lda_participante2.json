@@ -54,7 +54,7 @@
   "R05",
   "R06"
  ],
- "esperado_como": "media de validacion dejando fuera un registro fuente R; los cuatro recortes hermanos quedan juntos en prueba",
+ "esperado_como": "media de validacion dejando fuera un registro fuente R; las cuatro muestras asociadas con un mismo R quedan juntas en prueba",
  "rasgos": [
   "flex_log_rms",
   "flex_log_rms_rel",

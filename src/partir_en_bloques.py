@@ -16,7 +16,7 @@ raiz = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 entrada = os.path.join(raiz, "datos", "archivo_completo", "2026-12-07_dos_sensores")
 salida = os.path.join(raiz, "datos", "bloques")
 os.makedirs(salida, exist_ok=True)
-CORTES = (19, 38)                      # ultimo intento del bloque 1 y del bloque 2
+LIMITES_BLOQUE = (19, 38)                # ultimo intento del bloque 1 y del bloque 2
 
 FUENTES = {
     "participante1": ("emg_dual_20261207_170911.csv", "emg_dual_20261207_173318.csv", "emg_dual_20261207_174924.csv"),
@@ -30,7 +30,7 @@ for participante, nombres in FUENTES.items():
         r = d.repeticion.to_numpy()
         # la calibracion inicial (repeticion 0, fase calibracion) va al bloque 1; el reposo final, al bloque 3
         bloque = np.where(r == 0, np.where(d.fase.to_numpy() == "final", 3, 1),
-                          np.where(r <= CORTES[0], 1, np.where(r <= CORTES[1], 2, 3)))
+                          np.where(r <= LIMITES_BLOQUE[0], 1, np.where(r <= LIMITES_BLOQUE[1], 2, 3)))
         for b in (1, 2, 3):
             parte = d[bloque == b]
             nombre = f"{participante}_grabacion{g}_bloque{b}.csv"

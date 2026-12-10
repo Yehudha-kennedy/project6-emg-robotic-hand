@@ -55,9 +55,9 @@ def tabla(df):
 
 def etiqueta(nombre):
     import re
-    corte = re.fullmatch(r"(M\d+)_(R\d+)", nombre)
-    if corte:
-        return f"{corte.group(2)} · {corte.group(1)}"
+    coincidencia = re.fullmatch(r"(M\d+)_(R\d+)", nombre)
+    if coincidencia:
+        return f"{coincidencia.group(2)} · {coincidencia.group(1)}"
     hora = nombre.split("_")[-1][:4]
     return f"{hora[:2]}:{hora[2:]}"
 

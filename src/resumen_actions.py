@@ -44,7 +44,7 @@ for ruta in sorted(glob.glob(os.path.join(nuevos, "modelo_lda_*.json"))):
     ok &= iguales
 
 print("\n## Acierto esperado por fuente R\n")
-print("Validación agrupada: los cuatro recortes de cada R quedan juntos en el pliegue de prueba (variante cruda; entre paréntesis, normalizada).\n")
+print("Validación agrupada: las cuatro muestras asociadas con cada R quedan juntas en el pliegue de prueba (variante cruda; entre paréntesis, normalizada).\n")
 principales = {n:m for n,m in modelos.items() if n in ("modelo_lda_participante1.json", "modelo_lda_participante2.json")}
 cab = [n.replace("modelo_lda_", "").replace(".json", "").replace("participante", "Participante ") for n in principales]
 print("| Tarea (azar) | " + " | ".join(cab) + " |\n|---|" + "---|" * len(cab))
@@ -57,7 +57,7 @@ fuente_r06 = os.path.join(RAIZ, "datos", "archivo_completo", "2026-12-07_dos_sen
 if v2 and os.path.exists(fuente_r06):
     D = leer(fuente_r06)
     print("\n## Validación externa congelada P2 v2\n")
-    print(f"Entrenado con {', '.join(v2['entrenamiento'])}; probado una vez en la fuente completa R06 (`{os.path.basename(fuente_r06)}`). Los cortes M21–M24 no entraron en entrenamiento.\n")
+    print(f"Entrenado con {', '.join(v2['entrenamiento'])}; probado una vez en la fuente completa R06 (`{os.path.basename(fuente_r06)}`). Las Muestras 21–24 no entraron en entrenamiento.\n")
     print("| Tarea (azar) | Obtenido | Esperado |\n|---|---|---|")
     for t in TAREAS:
         m = v2["modelos"][t]["crudo"]; T = D[D.clase.isin(m["clases"])]

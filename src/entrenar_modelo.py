@@ -1,5 +1,5 @@
 # entrenar_modelo.py
-# Entrena modelos LDA con las submuestras principales. Los cuatro cortes Mxx de cada R se validan juntos.
+# Entrena modelos LDA con las Muestras 1–24. Las cuatro muestras Mxx asociadas con cada R se validan juntas.
 # Despues se prueban en grabaciones nuevas con validar_modelo.py, sin volver a entrenar.
 #
 # Uso (desde la carpeta raiz del repositorio; en Windows, py en vez de python):
@@ -11,7 +11,7 @@
 # Para cada tarea guarda dos variantes:
 #   crudo        -> rasgos tal cual (es la variante principal: funciona en vivo)
 #   normalizado  -> cada sesion se normaliza con sus propios datos (necesita la sesion completa; mas optimista)
-# y estima el acierto dejando fuera una grabacion fuente (los cuatro cortes asociados).
+# y estima el acierto dejando fuera una grabacion fuente (las cuatro muestras asociadas).
 
 import sys, os, glob, json, datetime, warnings
 import numpy as np
@@ -107,7 +107,7 @@ resultado = {
     "otra_persona": [os.path.basename(a) for a in extra],
     "esperado_pct": esperado,
     "grupos_fuente": SES,
-    "esperado_como": "media de validacion dejando fuera un registro fuente R; los cuatro recortes hermanos quedan juntos en prueba",
+    "esperado_como": "media de validacion dejando fuera un registro fuente R; las cuatro muestras asociadas con un mismo R quedan juntas en prueba",
     "rasgos": COLUMNAS, "filtro": FILTRO, "ventana_s": list(VENTANA), "fs": FS,
     "modelos": modelos,
 }

@@ -22,9 +22,9 @@ The repository now contains the requested data, models, code, report, diagrams, 
 
 ## Methods and validation
 
-- [x] Replace the six primary CSVs with the 24 balanced cuts, 12 per participant; retain the six complete originals in the source archive and the 18 historical blocks.
-- [x] Confirm the six source hashes and all 672 indexed phase segments against the full recordings; the 24 cuts derive from those six sources and are not additional people.
-- [x] Update feature extraction and validation to group all four cuts by source R; retrain primary LDA models and external P2 v2 locally.
+- [x] Use the 24 balanced samples as the primary CSVs (Muestras 1–24), 12 per participant; retain the six complete originals in the source archive and the 18 historical blocks.
+- [x] Confirm the six source hashes and all 672 indexed phase segments against the full recordings; Muestras 1–24 derive from those six sources and are not additional people.
+- [x] Update feature extraction and validation to group the four samples associated with each source R; retrain primary LDA models and external P2 v2 locally.
 - [x] The 19-row index and all 19 source-file MD5 values were checked against the preserved source folder. The GitHub copy contains 14 non-empty CSVs; five empty CSVs were omitted from this copy only. The six training recordings and the 21:17 exclusion match their archive copies exactly.
 - [x] Primary P1/P2 LDA models, source-grouped metrics, external P2 v2 validation on full R06, and main classification figures were regenerated locally.
 - [ ] Predefine the next validation's exclusion rule and success criteria before acquisition; the 21:17 session in this dataset was excluded post hoc.
@@ -56,5 +56,5 @@ The repository now contains the requested data, models, code, report, diagrams, 
 - [ ] Review every submitted line and be prepared to explain/modify the firmware, models, metrics, and report.
 - [ ] Review the eleven report references and their in-text support; `docs/REFERENCE_AUDIT.md` verifies bibliographic metadata only. The AI-use log cites one additional procedural resource separately.
 - [ ] Choose a code/documentation licence only after source-code provenance is confirmed; decide data and CAD terms separately.
-- [x] First hosted GitHub Actions run passed on commit `4126bbd` and produced artifact `emg-results`; that run predates the new primary cuts. The updated workflow now trains from the 24 cuts and uses full sources for quality/control replay.
+- [x] First hosted GitHub Actions run passed on commit `4126bbd` and produced artifact `emg-results`; that run predates Muestras 1–24. The updated workflow now trains from Muestras 1–24 and uses full sources for quality/control replay.
 - [ ] Run the updated hosted workflow after resolving the pending consent/data-use review for GitHub Actions.

@@ -75,7 +75,7 @@ fig.tight_layout(rect=(0, 0.04, 1, 0.93)); fig.savefig(os.path.join(FIG, "calida
 M1 = json.load(open(os.path.join(RAIZ, "modelos", "modelo_lda_participante1.json"), encoding="utf-8"))
 M2 = json.load(open(os.path.join(RAIZ, "modelos", "modelo_lda_participante2.json"), encoding="utf-8"))
 V2 = json.load(open(os.path.join(RAIZ, "modelos", "historial", "modelo_lda_participante2_v2.json"), encoding="utf-8"))
-tercera = FUENTES["participante2"][2]  # R06 completa: no se usaron sus cuatro cortes M21-M24 al entrenar V2
+tercera = FUENTES["participante2"][2]  # R06 completa: no se usaron las Muestras 21–24 al entrenar V2
 Dval = leer(tercera)
 def predecir(m, X):
     z = (X - np.array(m["media"])) / np.array(m["escala"])
@@ -91,8 +91,8 @@ for t in TAREAS:
 fig, ax = plt.subplots(figsize=(11.5, 4.9))
 x = np.arange(len(TAREAS))
 b1 = [M1["esperado_pct"][t]["crudo"] for t in TAREAS]; b2 = [M2["esperado_pct"][t]["crudo"] for t in TAREAS]
-ax.bar(x - 0.2, b1, width=0.38, color=C1, label="P1 (12 cortes; 3 fuentes)")
-ax.bar(x + 0.2, b2, width=0.38, color=C2, label="P2 (12 cortes; 3 fuentes)")
+ax.bar(x - 0.2, b1, width=0.38, color=C1, label="P1 (12 muestras; 3 fuentes)")
+ax.bar(x + 0.2, b2, width=0.38, color=C2, label="P2 (12 muestras; 3 fuentes)")
 for xi, v in zip(x - 0.2, b1): ax.text(xi, v + 1.5, f"{v:.0f} %", ha="center", fontsize=9.5, color=INK, fontweight="bold")
 for xi, v in zip(x + 0.2, b2): ax.text(xi, v - 7, f"{v:.0f} %", ha="center", fontsize=9.5, color=INK, fontweight="bold")
 ax.scatter(x + 0.45, [val[t] for t in TAREAS], marker="D", s=46, color=INK, zorder=4,
@@ -105,8 +105,8 @@ for sp in ("top", "right"): ax.spines[sp].set_visible(False)
 ax.legend(frameon=False, fontsize=8.8, loc="upper left", ncol=1)
 fig.suptitle("Resultados del LDA con validación agrupada por grabación fuente",
              x=0.01, ha="left", fontsize=12, fontweight="bold", color=INK)
-fig.text(0.01, 0.01, "Barras: media de dejar fuera una fuente (los cuatro cortes se mantienen juntos). Rombo: R06 completa, nunca usada en V2. "
-         "Línea punteada: azar. Los 4 gestos se eligieron con datos de P1.", fontsize=8.5, color=MUTED)
+fig.text(0.01, 0.01, "Validación por fuente R; las cuatro muestras asociadas se mantienen juntas. R06 es externa; línea punteada = azar.",
+         fontsize=8.5, color=MUTED)
 fig.tight_layout(rect=(0, 0.04, 1, 0.93)); fig.savefig(os.path.join(FIG, "acierto_por_tarea.png"), dpi=180); plt.close(fig)
 
 # ---------- 3) Matrices de confusion (LDA, 7 movimientos, dejando una grabacion fuera) ----------
@@ -128,7 +128,7 @@ for ax, (p, etiqueta) in zip(axs, (("participante1", "Participante 1"), ("partic
                 ax.text(j, i, f"{Mx[i, j]:.0f}", ha="center", va="center", fontsize=9.5,
                         color="white" if Mx[i, j] >= 55 else INK, fontweight="bold" if i == j else "normal")
     ax.set_title(f"{etiqueta}: {np.mean(acc):.1f} %", loc="left", fontsize=11.5, color=INK, fontweight="bold", pad=22)
-    ax.text(0, 1.025, "Cuatro cortes del mismo R juntos; 56 intentos por fuente", transform=ax.transAxes, fontsize=8.0, color=MUTED)
+    ax.text(0, 1.025, "Cuatro muestras asociadas con el mismo R; 56 intentos por fuente", transform=ax.transAxes, fontsize=8.0, color=MUTED)
     ax.set_xlabel("Lo que predijo el modelo"); ax.set_ylabel("Movimiento real (% de cada fila)")
     for sp in ax.spines.values(): sp.set_visible(False)
 fig.suptitle("Matrices de confusión con validación cruzada por grabación fuente",

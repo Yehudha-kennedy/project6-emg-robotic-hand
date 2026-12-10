@@ -21,9 +21,9 @@ Este repositorio reúne los datos de entrenamiento, el código, los modelos ya e
 | 7 movimientos (14 %) | 61.9 % | 50.6 % |
 | 5 dedos (20 %) | 60.0 % | 59.2 % |
 
-Las cifras son exactitudes balanceadas de validación cruzada agrupada por registro fuente R: en cada pliegue se dejan fuera juntos los cuatro cortes Mxx de una misma grabación (56 intentos). Cada participante aporta tres fuentes, no doce sesiones independientes. \*Optimista, porque los 4 gestos se eligieron con datos del participante 1.
+Las cifras son exactitudes balanceadas de validación cruzada agrupada por registro fuente R: en cada pliegue se dejan juntas las cuatro muestras Mxx asociadas con una misma grabación (56 intentos). Cada participante aporta tres fuentes, no doce sesiones independientes. \*Optimista, porque los 4 gestos se eligieron con datos del participante 1.
 
-- **Validación externa:** el modelo P2 v2 se entrenó solo con los cortes de R04 y R05 y se probó en la grabación completa R06, no vista: 87.5 % en puño vs apertura y 53.6 % en los 7 movimientos.
+- **Validación externa:** el modelo P2 v2 se entrenó solo con las muestras de R04 y R05 y se probó en la grabación completa R06, no vista: 87.5 % en puño vs apertura y 53.6 % en los 7 movimientos.
 - **Transferencia entre personas:** aplicado a los tres grupos fuente de P2, el modelo P1 logra 25.0–26.8 % en los 7 movimientos y 56.2–81.2 % en puño vs apertura; los modelos siguen siendo específicos por participante.
 - **Control de la mano completo** ([`mano_emg_control.ino`](control/arduino/mano_emg_control/mano_emg_control.ino)): envolvente RMS de 100 ms, línea base y MVC, umbral adaptativo, apertura proporcional con un canal, abrir/cerrar con dos canales, anti-cocontracción, reposo, timeout y parada segura. Pasa 21/21 pruebas de requisitos y 7/7 del sketch con un ESP32 simulado. En reproducción offline de las seis fuentes completas archivadas, 30/36 puños cierran, 30/36 aperturas abren y hay 0.35 órdenes por minuto en reposo. Detalle en [docs/CONTROL.md](docs/CONTROL.md).
 - **Movimiento físico anterior:** el equipo confirma que el control EMG con LEDs movió los dedos mientras se grababa la señal. Esa evidencia es cualitativa y corresponde al firmware LED histórico; los CSV no registran la posición del servo. El controlador nuevo de criterio 3 sigue pendiente de compilarlo y probarlo en la mano.
@@ -52,7 +52,7 @@ flowchart TB
         q["🩺 calidad_grabaciones.py<br/>saturación · 60 Hz · ruido · SNR"]
         q -->|"verde"| ok["✅ 6 fuentes completas<br/>336 intentos"]
         q -->|"rojo"| fuera["⛔ 21:17 excluida"]
-        cortes["📂 24 recortes M01–M24<br/>4 por fuente R"]
+        muestras["📂 Muestras 1–24 · M01–M24<br/>4 por fuente R"]
     end
 
     subgraph ras["3 · Rasgos (rasgos_emg.py)"]
@@ -67,14 +67,14 @@ flowchart TB
 
     subgraph val["5 · Validación"]
         direction LR
-        loso["Dejar R fuera<br/>(4 cortes hermanos juntos)"] ~~~ externa["Validación externa<br/>R04–R05 → fuente R06"] ~~~ firmware["Simulación del firmware<br/>con fuente completa"]
+        loso["Dejar R fuera<br/>(4 muestras del mismo R juntas)"] ~~~ externa["Validación externa<br/>R04–R05 → fuente R06"] ~~~ firmware["Simulación del firmware<br/>con fuente completa"]
     end
 
     json["📦 modelos/*.json<br/>media · escala · pesos · sesgo"]
     mano["🤖 ESP32 + 5 servos<br/>movimiento con firmware LED histórico<br/>control criterio 3 aún en simulación"]
 
     owo --> q
-    ok --> cortes --> ras
+    ok --> muestras --> ras
     ras --> lda
     lda --> val
     lda --> json --> mano
@@ -112,15 +112,15 @@ El resumen de tablas queda visible en cada ejecución; `CI_RESULTS.md` y las fig
 
 ## 📂 Datos
 
-Los datos primarios de entrenamiento son los 24 recortes equilibrados del paquete del equipo. Cada muestra tiene 98 000 filas y 14 intentos (dos por cada uno de siete movimientos). En conjunto son 336 intentos, 2 352 000 filas y 39.2 min nominales a 1000 Hz. Los recortes proceden de seis grabaciones completas (tres por participante); cada fuente R se divide en cuatro M y aporta 56 intentos.
+Los datos primarios de entrenamiento son las Muestras 1–24 del paquete equilibrado del equipo. Cada muestra tiene 98 000 filas y 14 intentos (dos por cada uno de siete movimientos). En conjunto son 336 intentos, 2 352 000 filas y 39.2 min nominales a 1000 Hz. Las muestras se asocian con seis grabaciones completas (tres por participante); cada fuente R aporta cuatro muestras y 56 intentos.
 
 | Participante | Muestras principales | Fuentes originales | Intentos | Filas | Duración nominal |
 |---|---|---|---:|---:|---:|
 | P1 | `M01–M12` | `R01–R03` | 168 | 1 176 000 | 19.6 min |
 | P2 | `M13–M24` | `R04–R06` | 168 | 1 176 000 | 19.6 min |
-| **Total** | **24 recortes de 6 fuentes** | **2 participantes** | **336** | **2 352 000** | **39.2 min** |
+| **Total** | **24 muestras de 6 fuentes** | **2 participantes** | **336** | **2 352 000** | **39.2 min** |
 
-| Fuente | Participante | Cuatro recortes | Grabación original completa |
+| Fuente | Participante | Muestras asociadas | Grabación original completa |
 |---|---|---|---|
 | R01 | P1 | M01–M04 | 17:09 |
 | R02 | P1 | M05–M08 | 17:33 |
@@ -128,6 +128,35 @@ Los datos primarios de entrenamiento son los 24 recortes equilibrados del paquet
 | R04 | P2 | M13–M16 | 21:38 |
 | R05 | P2 | M17–M20 | 21:50 |
 | R06 | P2 | M21–M24 | 22:11 |
+
+**Identificación de las Muestras 1–24** (el identificador Mxx coincide con el nombre del archivo):
+
+| Muestra | Archivo | Participante | Fuente |
+|---|---|---|---|
+| Muestra 1 | [M01_R01.csv](datos/grabaciones/participante1/M01_R01.csv) | P1 | R01 |
+| Muestra 2 | [M02_R01.csv](datos/grabaciones/participante1/M02_R01.csv) | P1 | R01 |
+| Muestra 3 | [M03_R01.csv](datos/grabaciones/participante1/M03_R01.csv) | P1 | R01 |
+| Muestra 4 | [M04_R01.csv](datos/grabaciones/participante1/M04_R01.csv) | P1 | R01 |
+| Muestra 5 | [M05_R02.csv](datos/grabaciones/participante1/M05_R02.csv) | P1 | R02 |
+| Muestra 6 | [M06_R02.csv](datos/grabaciones/participante1/M06_R02.csv) | P1 | R02 |
+| Muestra 7 | [M07_R02.csv](datos/grabaciones/participante1/M07_R02.csv) | P1 | R02 |
+| Muestra 8 | [M08_R02.csv](datos/grabaciones/participante1/M08_R02.csv) | P1 | R02 |
+| Muestra 9 | [M09_R03.csv](datos/grabaciones/participante1/M09_R03.csv) | P1 | R03 |
+| Muestra 10 | [M10_R03.csv](datos/grabaciones/participante1/M10_R03.csv) | P1 | R03 |
+| Muestra 11 | [M11_R03.csv](datos/grabaciones/participante1/M11_R03.csv) | P1 | R03 |
+| Muestra 12 | [M12_R03.csv](datos/grabaciones/participante1/M12_R03.csv) | P1 | R03 |
+| Muestra 13 | [M13_R04.csv](datos/grabaciones/participante2/M13_R04.csv) | P2 | R04 |
+| Muestra 14 | [M14_R04.csv](datos/grabaciones/participante2/M14_R04.csv) | P2 | R04 |
+| Muestra 15 | [M15_R04.csv](datos/grabaciones/participante2/M15_R04.csv) | P2 | R04 |
+| Muestra 16 | [M16_R04.csv](datos/grabaciones/participante2/M16_R04.csv) | P2 | R04 |
+| Muestra 17 | [M17_R05.csv](datos/grabaciones/participante2/M17_R05.csv) | P2 | R05 |
+| Muestra 18 | [M18_R05.csv](datos/grabaciones/participante2/M18_R05.csv) | P2 | R05 |
+| Muestra 19 | [M19_R05.csv](datos/grabaciones/participante2/M19_R05.csv) | P2 | R05 |
+| Muestra 20 | [M20_R05.csv](datos/grabaciones/participante2/M20_R05.csv) | P2 | R05 |
+| Muestra 21 | [M21_R06.csv](datos/grabaciones/participante2/M21_R06.csv) | P2 | R06 |
+| Muestra 22 | [M22_R06.csv](datos/grabaciones/participante2/M22_R06.csv) | P2 | R06 |
+| Muestra 23 | [M23_R06.csv](datos/grabaciones/participante2/M23_R06.csv) | P2 | R06 |
+| Muestra 24 | [M24_R06.csv](datos/grabaciones/participante2/M24_R06.csv) | P2 | R06 |
 
 Las grabaciones completas originales permanecen en [`datos/archivo_completo/2026-12-07_dos_sensores/`](datos/archivo_completo/2026-12-07_dos_sensores/). Se usan para las tablas de calidad y la reproducción offline del firmware; no son entradas principales de entrenamiento.
 
@@ -146,13 +175,13 @@ Según la asignación comunicada por el equipo, las primeras cinco filas cronol�
 En [`datos/bloques/`](datos/bloques) cada grabación está partida en 3 archivos más chicos: intentos 1–19, 20–38 y 39–56. El bloque 1 lleva además la calibración y el bloque 3, el reposo final. Así salen 18 archivos con nombres como `participante1_grabacion2_bloque3.csv`, y [`indice_bloques.csv`](datos/bloques/indice_bloques.csv) dice de qué grabación sale cada uno y cuántos intentos de cada movimiento tiene. Los bloques se regeneran con `python src/partir_en_bloques.py`.
 
 > [!WARNING]
-> **Los 18 bloques no son 18 personas.** Son particiones de seis fuentes completas archivadas. Tampoco son pruebas independientes: los bloques de una misma grabación se parecen mucho entre sí. La evaluación principal deja fuera juntos los cuatro recortes de cada R.
+> **Los 18 bloques no son 18 personas.** Son particiones de seis fuentes completas archivadas. Tampoco son pruebas independientes: los bloques de una misma grabación se parecen mucho entre sí. La evaluación principal deja juntas las cuatro muestras asociadas con cada R.
 
-### Origen y validación de los recortes
+### Identificación y validación de las muestras
 
-En [`datos/grabaciones/`](datos/grabaciones/) están los **24 recortes principales**, no 24 pacientes: cuatro por cada uno de los seis registros fuente R01–R06. Cada archivo tiene 98 000 filas y 14 ensayos. El paquete recibido, sus manifiestos y el índice de segmentos se conservan en [`datos/submuestras_equilibradas/`](datos/submuestras_equilibradas/); los seis hashes fuente coinciden con las grabaciones completas del archivo.
+En [`datos/grabaciones/`](datos/grabaciones/) están las **Muestras 1–24**: cuatro archivos asociados con cada uno de los seis registros fuente R01–R06. Las muestras no representan 24 pacientes. Cada archivo tiene 98 000 filas y 14 ensayos. El paquete recibido, sus manifiestos y el índice de muestras se conservan en [`datos/submuestras_equilibradas/`](datos/submuestras_equilibradas/); los seis hashes fuente coinciden con las grabaciones completas del archivo.
 
-Las cuatro partes de un mismo R pueden no ser contiguas; no se crean ventanas que crucen sus límites. En entrenamiento y validación se agrupan por R. Los cuatro cortes hermanos quedan todos en el mismo pliegue de prueba. El [README del conjunto](datos/submuestras_equilibradas/README.md) documenta el cruce de origen y sus límites.
+Los ensayos asociados con un mismo R pueden no ser contiguos en el tiempo; las ventanas de análisis no cruzan límites entre muestras. En entrenamiento y validación se agrupan por R. Las cuatro muestras asociadas con un mismo R quedan en el mismo pliegue de prueba. El [README del conjunto](datos/submuestras_equilibradas/README.md) documenta el cruce de origen y sus límites.
 
 ### Columnas de los CSV
 
@@ -163,7 +192,7 @@ Las cuatro partes de un mismo R pueden no ser contiguas; no se crean ventanas qu
 | `extensores_mV` | Señal del AD8232 de extensores (GPIO35), en mV |
 | `etiqueta` | Movimiento pedido: `reposo`, `pulgar`, `indice`, `medio`, `anular`, `menique`, `puno`, `extension` |
 | `clase_id` | Número de la etiqueta, del 0 (`reposo`) al 7 (`extension`) en ese mismo orden |
-| `repeticion` | Número de intento dentro del recorte, de 1 a 14 |
+| `repeticion` | Número de intento dentro de la muestra, de 1 a 14 |
 | `fase` | `calibracion`, `reposo`, `movimiento` o `final` |
 | `tiempo_fase_ms` | Milisegundos transcurridos dentro de la fase |
 
@@ -172,7 +201,7 @@ Las cuatro partes de un mismo R pueden no ser contiguas; no se crean ventanas qu
 - **Rasgos** ([`src/rasgos_emg.py`](src/rasgos_emg.py)): filtro pasabanda de 20–150 Hz y notch en 60 y 120 Hz. Se usa la ventana de 0.5 a 3 s tras el aviso, y de cada sensor se sacan 10 rasgos: log RMS, RMS relativo al reposo, longitud de onda, cruces por cero, movilidad y complejidad de Hjorth, frecuencia media y mediana, potencia alta/baja y pico de la envolvente.
 - **Clasificador** ([`src/entrenar_modelo.py`](src/entrenar_modelo.py)): LDA con contracción Ledoit–Wolf (scikit-learn), un modelo por participante y por tarea.
 - **Variantes:** `crudo` es la principal y la única usable en vivo. `normalizado` usa la grabación de prueba completa y solo sirve de referencia. `crudo + otra persona` existe solo para puño vs apertura.
-- **Validación:** deja fuera un registro fuente R cada vez; sus cuatro recortes se agrupan como una unidad.
+- **Validación:** deja fuera un registro fuente R cada vez; sus cuatro muestras se agrupan como una unidad.
 - **Modelos guardados:** [`modelos/modelo_lda_participante1.json`](modelos/modelo_lda_participante1.json), [`modelos/modelo_lda_participante2.json`](modelos/modelo_lda_participante2.json) y el modelo P2 v2 congelado en `modelos/historial/`, usado para evaluar R06 completa.
 
 Cada JSON trae todo lo necesario para predecir sin scikit-learn, también en el ESP32:
@@ -248,7 +277,7 @@ python src/calidad_grabaciones.py \
   datos/archivo_completo/2026-12-07_dos_sensores/participante2/emg_dual_20261207_221121.csv
 
 # 3. Entrenar y congelar el modelo de un participante
-# Entrenar con las 12 muestras principales de P1; los cortes R se agrupan al validar
+# Entrenar con las 12 muestras principales de P1; los grupos R se mantienen al validar
 python src/entrenar_modelo.py "datos/grabaciones/participante1/*.csv" \
        --extra "datos/grabaciones/participante2/*.csv" \
        --salida modelos/modelo_lda_participante1.json
@@ -269,7 +298,7 @@ python src/partir_en_bloques.py
 python control/pruebas/evaluar_control.py
 ```
 
-Para grabar a una persona nueva: carguen [`emg_grabar.ino`](adquisicion/arduino/emg_grabar/emg_grabar.ino) en el ESP32, instalen [`adquisicion/python/requirements.txt`](adquisicion/python/requirements.txt) y ejecuten `python adquisicion/python/OWO.py`. Con `ver_emg.py` se ve la señal en vivo y con `revisar_calidad.py` se revisa una grabación apenas termina. Conserven la grabación completa fuera de `datos/grabaciones/` hasta asignarle un R y generar sus recortes; no mezclen una fuente completa con sus cortes en pliegues distintos.
+Para grabar a una persona nueva: carguen [`emg_grabar.ino`](adquisicion/arduino/emg_grabar/emg_grabar.ino) en el ESP32, instalen [`adquisicion/python/requirements.txt`](adquisicion/python/requirements.txt) y ejecuten `python adquisicion/python/OWO.py`. Con `ver_emg.py` se ve la señal en vivo y con `revisar_calidad.py` se revisa una grabación apenas termina. Conserven la grabación completa fuera de `datos/grabaciones/` hasta asignarle un R y preparar sus muestras equilibradas; mantengan juntas las muestras de un mismo R durante la validación.
 
 Para mover la mano, carguen la carpeta [`control/arduino/mano_emg_control`](control/arduino/mano_emg_control) completa (`.ino` y `control_emg.h`) y sigan la calibración en el Monitor Serie. Las órdenes son `c` (recalibrar), `m` (modo), `s` (parada), `r` (reanudar), `p` (calibración) y `g` (Serial Plotter).
 
@@ -291,9 +320,9 @@ mano-robotica-emg/
 │   │   └── mano_abrir_cerrar/ versión anterior, con umbrales fijos
 │   └── pruebas/               pruebas del control: sintéticas, ESP32 simulado y grabaciones
 ├── datos/
-│   ├── grabaciones/           24 recortes principales (12 por participante)
+│   ├── grabaciones/           24 muestras principales (12 por participante)
 │   ├── bloques/               18 particiones de las 6 fuentes completas + índice
-│   ├── submuestras_equilibradas/ manifiestos del paquete y trazabilidad de recortes
+│   ├── submuestras_equilibradas/ manifiestos del paquete y trazabilidad de las muestras
 │   ├── excluidas/             sesión fuera del entrenamiento, solo auditoría
 │   └── archivo_completo/      19 fuentes EMG originales + índice; no se entrena
 ├── docs/
@@ -308,7 +337,7 @@ mano-robotica-emg/
 
 ## ⚠️ Limitaciones
 
-- Los modelos se evaluaron en P1 y P2, grabados en una sola tarde, con tres fuentes por persona. Los 24 CSV son recortes de seis fuentes, no 24 pacientes ni observaciones independientes; la validación deja juntas las cuatro partes de cada fuente. Falta validar entre días y con electrodos recolocados.
+- Los modelos se evaluaron en P1 y P2, con tres grabaciones fuente por persona. Las Muestras 1–24 se asocian con seis fuentes y no representan 24 pacientes ni observaciones independientes; la validación mantiene juntas las cuatro muestras de cada fuente. Falta evaluar la generalización a otras jornadas y con electrodos recolocados.
 - Los rasgos, el modelo y los 4 gestos se eligieron mirando los datos del participante 1, así que sus cifras son algo optimistas.
 - El LDA se evaluó sobre intentos ya segmentados; falta probarlo en vivo con ventanas deslizantes en el ESP32.
 - El control EMG con LEDs del firmware histórico movió los dedos durante las grabaciones, según confirma el equipo. El controlador nuevo se verificó en simulación; falta compilarlo en el Arduino IDE y probarlo con la mano real.

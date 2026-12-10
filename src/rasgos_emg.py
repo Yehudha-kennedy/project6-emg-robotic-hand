@@ -61,8 +61,8 @@ def leer(archivo):
             continue
         w = slice(mi[0] + int(VENTANA[0] * FS), mi[0] + int(VENTANA[1] * FS))
         base = os.path.basename(archivo)
-        corte = re.fullmatch(r"M\d+_(R\d+)\.csv", base)
-        sesion = corte.group(1) if corte else base
+        coincidencia = re.fullmatch(r"M\d+_(R\d+)\.csv", base)
+        sesion = coincidencia.group(1) if coincidencia else base
         fila = {"sesion": sesion, "intento": int(r), "clase": et[mi[0]]}
         for c, pref in SENSORES.items():
             rr = np.sqrt(np.mean(Y[c][qi[0] + 500:qi[-1] + 1] ** 2))

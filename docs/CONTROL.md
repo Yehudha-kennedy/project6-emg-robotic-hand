@@ -92,7 +92,7 @@ Todos los valores están en `struct Config` de `control_emg.h`, con un comentari
 | Una orden por contracción | Un puño de 2.8 s con 6 caídas breves da 1 orden |
 | Timeout | Entra a los 15.01 s; la mano queda quieta; sale tras 1 s de reposo y vuelve a obedecer |
 | Parada por entrada BOOT en el simulador | Abre en 0.50 s, suelta los servos a 0.99 s, ignora puños, se reanuda y exige reposo antes de obedecer. Esto verifica la lógica del pin simulado, no confirma que la mano real tenga un pulsador accesible |
-| Parada por electrodo suelto | Un corte de 0.2 s no la activa; uno de 0.4 s sí; no se reanuda con el electrodo suelto |
+| Parada por electrodo suelto | Un intervalo de 0.2 s sin señal no la activa; uno de 0.4 s sí; no se reanuda con el electrodo suelto |
 | Parada por señal en el tope | Cinco toques de 0.3 s no la activan; con la señal fija en el tope se activa a los 1.49 s |
 | Parada por señal plana | Con la señal fija (sensor apagado) se activa a los 5.6 s |
 | Watchdog | Un atraso de 30 ms se tolera; uno de 80 ms para la mano |
