@@ -2,6 +2,7 @@
 # Lee grabaciones emg_dual_*.csv (OWO.py) y calcula los rasgos de cada intento.
 # Son los mismos 10 rasgos por sensor que usan entrenar_modelo.py y validar_modelo.py, para que entrenamiento y validacion coincidan.
 import os
+import re
 import numpy as np
 import pandas as pd
 from scipy import signal
@@ -43,7 +44,7 @@ def rasgos(seg, env, rms_reposo):
 
 
 def leer(archivo):
-    """Una fila por intento: sesion (nombre del archivo), intento, clase y los 20 rasgos."""
+    """Una fila por intento; las cuatro muestras de un mismo origen comparten sesion."""
     df = pd.read_csv(archivo)
     faltan = set(SENSORES) | {"repeticion", "fase", "etiqueta"}
     faltan -= set(df.columns)
@@ -59,7 +60,10 @@ def leer(archivo):
         if len(qi) < 1000 or len(mi) < int(VENTANA[1] * FS):
             continue
         w = slice(mi[0] + int(VENTANA[0] * FS), mi[0] + int(VENTANA[1] * FS))
-        fila = {"sesion": os.path.basename(archivo), "intento": int(r), "clase": et[mi[0]]}
+        base = os.path.basename(archivo)
+        corte = re.fullmatch(r"M\d+_(R\d+)\.csv", base)
+        sesion = corte.group(1) if corte else base
+        fila = {"sesion": sesion, "intento": int(r), "clase": et[mi[0]]}
         for c, pref in SENSORES.items():
             rr = np.sqrt(np.mean(Y[c][qi[0] + 500:qi[-1] + 1] ** 2))
             for k, v in zip(RASGOS, rasgos(Y[c][w], ENV[c][w], rr)):

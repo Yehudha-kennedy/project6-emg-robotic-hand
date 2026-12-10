@@ -106,7 +106,8 @@ for archivo in [p for a in args for p in (sorted(glob.glob(a)) or [a])]:   # ace
     for sp in ("top", "right"):
         a2.spines[sp].set_visible(False)
     a2.set_title("Obtenido (barra), esperado (raya negra) y azar (raya gris)", loc="left", fontsize=11, pad=18)
-    fig.suptitle(f"Validación externa del modelo congelado el {modelo['congelado']}: {nombre}", x=0.01, ha="left", fontsize=12, fontweight="bold")
+    fuentes = "–".join(modelo.get("grupos_fuente", [])) or "origen no registrado"
+    fig.suptitle(f"Validación externa · modelo congelado ({fuentes}): {nombre}", x=0.01, ha="left", fontsize=12, fontweight="bold")
     fig.tight_layout()
     ruta_figura = figura_personalizada or f"validacion_{os.path.splitext(nombre)[0]}.png"
     os.makedirs(os.path.dirname(os.path.abspath(ruta_figura)), exist_ok=True)

@@ -54,6 +54,10 @@ def tabla(df):
 
 
 def etiqueta(nombre):
+    import re
+    corte = re.fullmatch(r"(M\d+)_(R\d+)", nombre)
+    if corte:
+        return f"{corte.group(2)} · {corte.group(1)}"
     hora = nombre.split("_")[-1][:4]
     return f"{hora[:2]}:{hora[2:]}"
 
@@ -138,7 +142,12 @@ def figuras(archivo_p1):
 
 def main():
     compilar()
-    archivos = sorted(glob.glob(os.path.join(RAIZ, "datos", "grabaciones", "*", "*.csv")))
+    carpeta_fuentes = os.path.join(RAIZ, "datos", "archivo_completo", "2026-12-07_dos_sensores")
+    nombres_fuentes = (
+        "emg_dual_20261207_170911.csv", "emg_dual_20261207_173318.csv", "emg_dual_20261207_174924.csv",
+        "emg_dual_20261207_213845.csv", "emg_dual_20261207_215027.csv", "emg_dual_20261207_221121.csv",
+    )
+    archivos = [os.path.join(carpeta_fuentes, "participante1" if n[18:20] < "20" else "participante2", n) for n in nombres_fuentes]
     if "--extra" in sys.argv:
         for patron in sys.argv[sys.argv.index("--extra") + 1:]:
             if patron.startswith("--"):

@@ -45,7 +45,12 @@ jobs:
             echo '## Calidad de las sesiones EMG'
             echo
             python src/calidad_grabaciones.py \
-              'datos/grabaciones/*/*.csv' \
+              datos/archivo_completo/2026-12-07_dos_sensores/participante1/emg_dual_20261207_170911.csv \
+              datos/archivo_completo/2026-12-07_dos_sensores/participante1/emg_dual_20261207_173318.csv \
+              datos/archivo_completo/2026-12-07_dos_sensores/participante1/emg_dual_20261207_174924.csv \
+              datos/archivo_completo/2026-12-07_dos_sensores/participante2/emg_dual_20261207_213845.csv \
+              datos/archivo_completo/2026-12-07_dos_sensores/participante2/emg_dual_20261207_215027.csv \
+              datos/archivo_completo/2026-12-07_dos_sensores/participante2/emg_dual_20261207_221121.csv \
               'datos/excluidas/participante2/*.csv' \
               --markdown
           } >> "$GITHUB_STEP_SUMMARY"
@@ -61,6 +66,14 @@ jobs:
           python src/entrenar_modelo.py "datos/grabaciones/participante2/*.csv"
           --extra "datos/grabaciones/participante1/*.csv"
           --salida salida/modelo_lda_participante2.json
+
+      - name: Congelar modelo P2 v2 para validación externa
+        run: >
+          python src/entrenar_modelo.py
+          "datos/grabaciones/participante2/M1[3-6]_R04.csv"
+          "datos/grabaciones/participante2/M1[7-9]_R05.csv"
+          "datos/grabaciones/participante2/M20_R05.csv"
+          --salida salida/modelo_lda_participante2_v2.json
 
       - name: Comparar modelos y publicar tablas
         run: |
@@ -79,8 +92,8 @@ jobs:
       - name: Regenerar figura de validación externa
         run: >
           python src/validar_modelo.py
-          modelos/historial/modelo_lda_participante2_v1.json
-          datos/grabaciones/participante2/emg_dual_20261207_221121.csv
+          salida/modelo_lda_participante2_v2.json
+          datos/archivo_completo/2026-12-07_dos_sensores/participante2/emg_dual_20261207_221121.csv
           --figura docs/figuras/validacion_externa_p2.png
 
       - name: Regenerar las figuras principales

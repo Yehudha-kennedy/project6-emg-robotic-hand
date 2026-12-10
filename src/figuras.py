@@ -22,6 +22,11 @@ warnings.filterwarnings("ignore")
 RAIZ = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 FIG = os.path.join(RAIZ, "docs", "figuras"); os.makedirs(FIG, exist_ok=True)
 GRAB = {p: sorted(glob.glob(os.path.join(RAIZ, "datos", "grabaciones", p, "*.csv"))) for p in ("participante1", "participante2")}
+ARCH = os.path.join(RAIZ, "datos", "archivo_completo", "2026-12-07_dos_sensores")
+FUENTES = {
+    "participante1": [os.path.join(ARCH, "participante1", f"emg_dual_20261207_{h}.csv") for h in ("170911", "173318", "174924")],
+    "participante2": [os.path.join(ARCH, "participante2", f"emg_dual_20261207_{h}.csv") for h in ("213845", "215027", "221121")],
+}
 INK, INK2, MUTED, GRID = "#1b1b1b", "#52514e", "#898781", "#e6e5df"
 C1, C2, MALA = "#2a78d6", "#9fc3ee", "#d98c8c"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "axes.edgecolor": "#c3c2b7", "xtick.color": INK2, "ytick.color": INK2})
@@ -41,10 +46,10 @@ def snr_por_intento(archivo):
 
 
 # ---------- 1) Calidad: SNR por intento en cada grabacion ----------
-filas = [("P1 " + hora(f), f, C1) for f in GRAB["participante1"]]
+filas = [("P1 " + hora(f), f, C1) for f in FUENTES["participante1"]]
 if "--excluida" in sys.argv:
     f = sys.argv[sys.argv.index("--excluida") + 1]; filas.append(("P2 " + hora(f) + "\n(excluida)", f, MALA))
-filas += [("P2 " + hora(f), f, C2) for f in GRAB["participante2"]]
+filas += [("P2 " + hora(f), f, C2) for f in FUENTES["participante2"]]
 S = [(n, snr_por_intento(f), c) for n, f, c in filas]
 fig, axs = plt.subplots(1, 2, figsize=(12.5, 4.8), sharey=True)
 for ax, mov, tit in ((axs[0], "puno", "Puño en GPIO34 (flexores)"), (axs[1], "extension", "Apertura en GPIO35 (extensores)")):
@@ -60,7 +65,7 @@ for ax, mov, tit in ((axs[0], "puno", "Puño en GPIO34 (flexores)"), (axs[1], "e
     ax.set_title(tit, loc="left", fontsize=10.5, color=INK); ax.grid(axis="y", color=GRID); ax.set_axisbelow(True)
     for sp in ("top", "right"): ax.spines[sp].set_visible(False)
 axs[0].set_ylabel("SNR por intento, 65–150 Hz (dB)")
-fig.suptitle("Las 6 grabaciones usadas tienen SNR mediano de 8 dB o más; la de las 21:17 se excluyó", x=0.01, ha="left",
+fig.suptitle("Calidad de las seis grabaciones fuente completas", x=0.01, ha="left",
              fontsize=12, fontweight="bold", color=INK)
 fig.text(0.01, 0.01, "Cada punto es un intento (8 por movimiento y grabación); la raya es la mediana. Mismos cálculos y límites que revisar_calidad.py.",
          fontsize=8.5, color=MUTED)
@@ -69,9 +74,9 @@ fig.tight_layout(rect=(0, 0.04, 1, 0.93)); fig.savefig(os.path.join(FIG, "calida
 # ---------- 2) Acierto esperado por tarea y participante + validacion externa de P2 ----------
 M1 = json.load(open(os.path.join(RAIZ, "modelos", "modelo_lda_participante1.json"), encoding="utf-8"))
 M2 = json.load(open(os.path.join(RAIZ, "modelos", "modelo_lda_participante2.json"), encoding="utf-8"))
-V1 = json.load(open(os.path.join(RAIZ, "modelos", "historial", "modelo_lda_participante2_v1.json"), encoding="utf-8"))
-tercera = [f for f in GRAB["participante2"] if os.path.basename(f) not in V1["entrenamiento"]]
-Dval = leer(tercera[0])
+V2 = json.load(open(os.path.join(RAIZ, "modelos", "historial", "modelo_lda_participante2_v2.json"), encoding="utf-8"))
+tercera = FUENTES["participante2"][2]  # R06 completa: no se usaron sus cuatro cortes M21-M24 al entrenar V2
+Dval = leer(tercera)
 def predecir(m, X):
     z = (X - np.array(m["media"])) / np.array(m["escala"])
     return np.array(m["clases"])[np.argmax(z @ np.array(m["pesos"]).T + np.array(m["sesgo"]), axis=1)]
@@ -81,27 +86,27 @@ NOMBRE = {"7 movimientos": "7 movimientos\n(azar 14 %)", "5 dedos": "5 dedos\n(a
 AZAR = {"7 movimientos": 100 / 7, "5 dedos": 20, "puno vs apertura": 50, "4 gestos": 25}
 val = {}
 for t in TAREAS:
-    m = V1["modelos"][t]["crudo"]; T = Dval[Dval.clase.isin(m["clases"])]
+    m = V2["modelos"][t]["crudo"]; T = Dval[Dval.clase.isin(m["clases"])]
     val[t] = 100 * balanced_accuracy_score(T.clase, predecir(m, T[COLUMNAS].to_numpy()))
 fig, ax = plt.subplots(figsize=(11.5, 4.9))
 x = np.arange(len(TAREAS))
 b1 = [M1["esperado_pct"][t]["crudo"] for t in TAREAS]; b2 = [M2["esperado_pct"][t]["crudo"] for t in TAREAS]
-ax.bar(x - 0.2, b1, width=0.38, color=C1, label="Participante 1 (3 grabaciones)")
-ax.bar(x + 0.2, b2, width=0.38, color=C2, label="Participante 2 (3 grabaciones)")
+ax.bar(x - 0.2, b1, width=0.38, color=C1, label="P1 (12 cortes; 3 fuentes)")
+ax.bar(x + 0.2, b2, width=0.38, color=C2, label="P2 (12 cortes; 3 fuentes)")
 for xi, v in zip(x - 0.2, b1): ax.text(xi, v + 1.5, f"{v:.0f} %", ha="center", fontsize=9.5, color=INK, fontweight="bold")
 for xi, v in zip(x + 0.2, b2): ax.text(xi, v - 7, f"{v:.0f} %", ha="center", fontsize=9.5, color=INK, fontweight="bold")
-ax.scatter(x + 0.2, [val[t] for t in TAREAS], marker="D", s=46, color=INK, zorder=4,
-           label="Validación externa de P2: modelo de 2 grabaciones probado en la 3.ª")
+ax.scatter(x + 0.45, [val[t] for t in TAREAS], marker="D", s=46, color=INK, zorder=4,
+           label="Validación externa P2: R04–R05 → fuente completa R06")
 for i, t in enumerate(TAREAS):
     ax.plot([i - 0.42, i + 0.42], [AZAR[t]] * 2, color=MUTED, lw=1, ls=":")
 ax.set_xticks(x, [NOMBRE[t] for t in TAREAS]); ax.set_ylim(0, 112)
 ax.set_ylabel("Acierto en una grabación no vista (%)"); ax.grid(axis="y", color=GRID); ax.set_axisbelow(True)
 for sp in ("top", "right"): ax.spines[sp].set_visible(False)
 ax.legend(frameon=False, fontsize=8.8, loc="upper left", ncol=1)
-fig.suptitle("Puño vs apertura se reconoce con 88–98 % en una grabación nueva; los 7 movimientos, con 50–64 %",
+fig.suptitle("Resultados del LDA con validación agrupada por grabación fuente",
              x=0.01, ha="left", fontsize=12, fontweight="bold", color=INK)
-fig.text(0.01, 0.01, "Barras: LDA entrenado con 2 grabaciones y probado en la tercera, rotando (variante cruda). Línea punteada: azar. "
-         "Los 4 gestos se eligieron con datos de P1.", fontsize=8.5, color=MUTED)
+fig.text(0.01, 0.01, "Barras: media de dejar fuera una fuente (los cuatro cortes se mantienen juntos). Rombo: R06 completa, nunca usada en V2. "
+         "Línea punteada: azar. Los 4 gestos se eligieron con datos de P1.", fontsize=8.5, color=MUTED)
 fig.tight_layout(rect=(0, 0.04, 1, 0.93)); fig.savefig(os.path.join(FIG, "acierto_por_tarea.png"), dpi=180); plt.close(fig)
 
 # ---------- 3) Matrices de confusion (LDA, 7 movimientos, dejando una grabacion fuera) ----------
@@ -122,14 +127,14 @@ for ax, (p, etiqueta) in zip(axs, (("participante1", "Participante 1"), ("partic
             if Mx[i, j] >= 0.5:
                 ax.text(j, i, f"{Mx[i, j]:.0f}", ha="center", va="center", fontsize=9.5,
                         color="white" if Mx[i, j] >= 55 else INK, fontweight="bold" if i == j else "normal")
-    ax.set_title(f"{etiqueta}: {np.mean(acc):.0f} %", loc="left", fontsize=11.5, color=INK, fontweight="bold", pad=22)
-    ax.text(0, 1.025, "2 grabaciones para entrenar, 1 para probar, rotando; 24 intentos por fila", transform=ax.transAxes, fontsize=8.3, color=MUTED)
+    ax.set_title(f"{etiqueta}: {np.mean(acc):.1f} %", loc="left", fontsize=11.5, color=INK, fontweight="bold", pad=22)
+    ax.text(0, 1.025, "Cuatro cortes del mismo R juntos; 56 intentos por fuente", transform=ax.transAxes, fontsize=8.0, color=MUTED)
     ax.set_xlabel("Lo que predijo el modelo"); ax.set_ylabel("Movimiento real (% de cada fila)")
     for sp in ax.spines.values(): sp.set_visible(False)
-fig.suptitle("P1 reconoce el puño siempre y confunde dedos vecinos; en P2 los errores se reparten más (puño 71 %)",
+fig.suptitle("Matrices de confusión con validación cruzada por grabación fuente",
              x=0.02, ha="left", fontsize=12.5, fontweight="bold", color=INK, y=0.975)
 fig.text(0.02, 0.015, "LDA con 10 rasgos por sensor, un modelo por participante. Diagonal = aciertos; celdas vacías = 0 %.", fontsize=8.6, color=MUTED)
 fig.subplots_adjust(left=0.07, right=0.99, top=0.82, bottom=0.17, wspace=0.28)
 fig.savefig(os.path.join(FIG, "matriz_confusion_lda.png"), dpi=180); plt.close(fig)
-print("Validación externa P2 (v1 en", os.path.basename(tercera[0]) + "):", {t: round(v, 1) for t, v in val.items()})
+print("Validación externa P2 (modelo v2 en", os.path.basename(tercera) + "):", {t: round(v, 1) for t, v in val.items()})
 print("Figuras en", FIG)

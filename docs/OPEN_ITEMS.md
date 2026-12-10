@@ -22,9 +22,11 @@ The repository now contains the requested data, models, code, report, diagrams, 
 
 ## Methods and validation
 
-- [x] Six included recordings, 336 attempts, 18 blocks, and the block index were locally checked; block files regenerate byte-for-byte.
+- [x] Replace the six primary CSVs with the 24 balanced cuts, 12 per participant; retain the six complete originals in the source archive and the 18 historical blocks.
+- [x] Confirm the six source hashes and all 672 indexed phase segments against the full recordings; the 24 cuts derive from those six sources and are not additional people.
+- [x] Update feature extraction and validation to group all four cuts by source R; retrain primary LDA models and external P2 v2 locally.
 - [x] The 19-row index and all 19 source-file MD5 values were checked against the preserved source folder. The GitHub copy contains 14 non-empty CSVs; five empty CSVs were omitted from this copy only. The six training recordings and the 21:17 exclusion match their archive copies exactly.
-- [x] LDA coefficients and frozen P2 validation reproduce from the included data in the current local environment.
+- [x] Primary P1/P2 LDA models, source-grouped metrics, external P2 v2 validation on full R06, and main classification figures were regenerated locally.
 - [ ] Predefine the next validation's exclusion rule and success criteria before acquisition; the 21:17 session in this dataset was excluded post hoc.
 - [ ] Complete the required five-minute rest false-activation measurement and 20-trial physical actuation evaluation. The team reports live finger movement during earlier EMG capture under the historical LED firmware, but the CSVs have no synchronized servo-state log; the new controller results remain offline simulations over 2.8 min of rest.
 - [x] Implement the criterion-3 controller (`control/arduino/mano_emg_control`) and verify it offline: 21/21 synthetic requirement tests, 7/7 simulated-ESP32 sketch tests, and replay of the six sessions through the same code (`control/pruebas/evaluar_control.py`, [CONTROL.md](CONTROL.md)).
@@ -54,5 +56,5 @@ The repository now contains the requested data, models, code, report, diagrams, 
 - [ ] Review every submitted line and be prepared to explain/modify the firmware, models, metrics, and report.
 - [ ] Review the eleven report references and their in-text support; `docs/REFERENCE_AUDIT.md` verifies bibliographic metadata only. The AI-use log cites one additional procedural resource separately.
 - [ ] Choose a code/documentation licence only after source-code provenance is confirmed; decide data and CAD terms separately.
-- [x] First hosted GitHub Actions run passed on commit `4126bbd` and produced artifact `emg-results`; the workflow reruns on pushes to the private repository, while the 19-recording archive remains outside model inputs.
+- [x] First hosted GitHub Actions run passed on commit `4126bbd` and produced artifact `emg-results`; that run predates the new primary cuts. The updated workflow now trains from the 24 cuts and uses full sources for quality/control replay.
 - [ ] Run the updated hosted workflow after resolving the pending consent/data-use review for GitHub Actions.

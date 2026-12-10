@@ -11,6 +11,7 @@ dist/
 salida/
 results/CI_RESULTS.md
 validacion_*.png
+!docs/figuras/validacion_externa_p2.png
 
 # Do not publish participant recordings or identifiable data.
 data/raw/

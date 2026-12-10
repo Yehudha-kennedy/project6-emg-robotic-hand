@@ -1,6 +1,6 @@
 # resumen_actions.py
 # Resumen en Markdown para GitHub Actions: compara los modelos recien entrenados con los guardados en el repositorio,
-# muestra el acierto esperado de cada participante y repite la validacion externa del participante 2.
+# muestra la validacion agrupada por origen y repite la validacion externa congelada P2 v2.
 # Sale con codigo 1 si algun modelo no se reproduce (asi el workflow queda en rojo).
 #
 # Uso (desde la raiz del repositorio):  python src/resumen_actions.py salida modelos >> "$GITHUB_STEP_SUMMARY"
@@ -32,7 +32,8 @@ modelos = {}
 for ruta in sorted(glob.glob(os.path.join(nuevos, "modelo_lda_*.json"))):
     nombre = os.path.basename(ruta)
     a = json.load(open(ruta, encoding="utf-8")); modelos[nombre] = a
-    ref = os.path.join(guardados, nombre)
+    ref = (os.path.join(guardados, "historial", nombre)
+           if nombre == "modelo_lda_participante2_v2.json" else os.path.join(guardados, nombre))
     if not os.path.exists(ref):
         print(f"| `{nombre}` | — | sin modelo guardado para comparar |"); continue
     b = json.load(open(ref, encoding="utf-8"))
@@ -42,28 +43,26 @@ for ruta in sorted(glob.glob(os.path.join(nuevos, "modelo_lda_*.json"))):
     print(f"| `{nombre}` | {n} | {'✅ sí' if iguales else '❌ no'} |")
     ok &= iguales
 
-print("\n## Acierto esperado en una grabación nueva\n")
-print("Entrenando con todas las grabaciones del participante menos una y probando en la que falta (variante cruda; entre paréntesis, normalizada).\n")
-cab = [n.replace("modelo_lda_", "").replace(".json", "").replace("participante", "Participante ") for n in modelos]
+print("\n## Acierto esperado por fuente R\n")
+print("Validación agrupada: los cuatro recortes de cada R quedan juntos en el pliegue de prueba (variante cruda; entre paréntesis, normalizada).\n")
+principales = {n:m for n,m in modelos.items() if n in ("modelo_lda_participante1.json", "modelo_lda_participante2.json")}
+cab = [n.replace("modelo_lda_", "").replace(".json", "").replace("participante", "Participante ") for n in principales]
 print("| Tarea (azar) | " + " | ".join(cab) + " |\n|---|" + "---|" * len(cab))
 for t in TAREAS:
-    celdas = [f"{m['esperado_pct'][t]['crudo']:.1f} % ({m['esperado_pct'][t]['normalizado']:.1f} %)" for m in modelos.values()]
+    celdas = [f"{m['esperado_pct'][t]['crudo']:.1f} % ({m['esperado_pct'][t]['normalizado']:.1f} %)" for m in principales.values()]
     print(f"| {NOMBRE[t]} ({AZAR[t]} %) | " + " | ".join(celdas) + " |")
 
-v1_ruta = os.path.join(RAIZ, "modelos", "historial", "modelo_lda_participante2_v1.json")
-if os.path.exists(v1_ruta):
-    v1 = json.load(open(v1_ruta, encoding="utf-8"))
-    nuevas = [f for f in sorted(glob.glob(os.path.join(RAIZ, "datos", "grabaciones", "participante2", "*.csv")))
-              if os.path.basename(f) not in v1["entrenamiento"]]
-    if nuevas:
-        D = leer(nuevas[0])
-        print(f"\n## Validación externa del participante 2\n")
-        print(f"Modelo v1 (entrenado solo con {', '.join(v1['entrenamiento'])}) probado en `{os.path.basename(nuevas[0])}`, que no vio.\n")
-        print("| Tarea (azar) | Obtenido | Esperado |\n|---|---|---|")
-        for t in TAREAS:
-            m = v1["modelos"][t]["crudo"]; T = D[D.clase.isin(m["clases"])]
-            acc = exactitud_balanceada(T.clase.to_numpy(), predecir(m, T[COLUMNAS].to_numpy()))
-            print(f"| {NOMBRE[t]} ({AZAR[t]} %) | {acc:.1f} % | {v1['esperado_pct'][t]['crudo']:.1f} % |")
+v2 = modelos.get("modelo_lda_participante2_v2.json")
+fuente_r06 = os.path.join(RAIZ, "datos", "archivo_completo", "2026-12-07_dos_sensores", "participante2", "emg_dual_20261207_221121.csv")
+if v2 and os.path.exists(fuente_r06):
+    D = leer(fuente_r06)
+    print("\n## Validación externa congelada P2 v2\n")
+    print(f"Entrenado con {', '.join(v2['entrenamiento'])}; probado una vez en la fuente completa R06 (`{os.path.basename(fuente_r06)}`). Los cortes M21–M24 no entraron en entrenamiento.\n")
+    print("| Tarea (azar) | Obtenido | Esperado |\n|---|---|---|")
+    for t in TAREAS:
+        m = v2["modelos"][t]["crudo"]; T = D[D.clase.isin(m["clases"])]
+        acc = exactitud_balanceada(T.clase.to_numpy(), predecir(m, T[COLUMNAS].to_numpy()))
+        print(f"| {NOMBRE[t]} ({AZAR[t]} %) | {acc:.1f} % | {v2['esperado_pct'][t]['crudo']:.1f} % |")
 
 if not ok:
     print("\n> ❌ Algún modelo entrenado aquí no coincide con el guardado en `modelos/`. Revisa los datos o el código.")

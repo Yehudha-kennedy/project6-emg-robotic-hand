@@ -107,7 +107,7 @@ Todos los valores están en `struct Config` de `control_emg.h`, con un comentari
 
 ### 3. Las grabaciones reales pasadas por el mismo control
 
-[`reproducir.cpp`](../control/pruebas/reproducir.cpp) pasa cada grabación de `datos/grabaciones` por el control, muestra por muestra, como si el ESP32 la estuviera leyendo. La calibración usa el reposo inicial y los 2 primeros puños y aperturas de cada grabación. Se evalúan los otros 6 puños y 6 aperturas: un intento cuenta como éxito si da la orden correcta en los 3.5 s siguientes al aviso y ninguna contraria. Las órdenes en reposo se cuentan desde 1 s después de relajar.
+[`reproducir.cpp`](../control/pruebas/reproducir.cpp) pasa las seis grabaciones completas de `datos/archivo_completo/2026-12-07_dos_sensores/` por el control, muestra por muestra, como si el ESP32 las estuviera leyendo. La calibración usa el reposo inicial y los 2 primeros puños y aperturas de cada grabación. Se evalúan los otros 6 puños y 6 aperturas: un intento cuenta como éxito si da la orden correcta en los 3.5 s siguientes al aviso y ninguna contraria. Las órdenes en reposo se cuentan desde 1 s después de relajar.
 
 | Grabación | Calibración | Puños que cierran | Aperturas que abren | Órdenes en reposo | Cambios de la mano en reposo | Latencia mediana puño / apertura |
 |---|---|---|---|---|---|---|

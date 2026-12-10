@@ -1,5 +1,5 @@
 # entrenar_modelo.py
-# Entrena y CONGELA los modelos LDA de un participante con sus grabaciones emg_dual_*.csv (OWO.py).
+# Entrena modelos LDA con las submuestras principales. Los cuatro cortes Mxx de cada R se validan juntos.
 # Despues se prueban en grabaciones nuevas con validar_modelo.py, sin volver a entrenar.
 #
 # Uso (desde la carpeta raiz del repositorio; en Windows, py en vez de python):
@@ -11,7 +11,7 @@
 # Para cada tarea guarda dos variantes:
 #   crudo        -> rasgos tal cual (es la variante principal: funciona en vivo)
 #   normalizado  -> cada sesion se normaliza con sus propios datos (necesita la sesion completa; mas optimista)
-# y estima el acierto esperado entrenando con todas las sesiones menos una y probando en la que falta.
+# y estima el acierto dejando fuera una grabacion fuente (los cuatro cortes asociados).
 
 import sys, os, glob, json, datetime, warnings
 import numpy as np
@@ -49,7 +49,7 @@ if not propias:
 D = pd.concat([leer(a) for a in propias], ignore_index=True)
 E = pd.concat([leer(a) for a in extra], ignore_index=True) if extra else None
 SES = list(dict.fromkeys(D.sesion))
-print("Persona:", ", ".join(f"{s} ({(D.sesion == s).sum()} intentos)" for s in SES))
+print("Grupos fuente de entrenamiento:", ", ".join(f"{s} ({(D.sesion == s).sum()} intentos)" for s in SES))
 if E is not None:
     print("Otra persona (solo variante extra):", ", ".join(dict.fromkeys(E.sesion)))
 
@@ -102,11 +102,12 @@ resultado = {
                    "puntaje[k] = suma(pesos[k][j] * z[j]) + sesgo[k]; clase = la de mayor puntaje. "
                    "En la variante normalizado, x se normaliza antes con la media y la desviacion de su propia sesion.",
     "congelado": datetime.date.today().isoformat(),
-    "nota": "Modelo congelado antes de la validacion externa: no reentrenar con los datos de validacion.",
+    "nota": "Las muestras Mxx del mismo R se agrupan como una sola grabacion fuente en la validacion cruzada.",
     "entrenamiento": [os.path.basename(a) for a in propias],
     "otra_persona": [os.path.basename(a) for a in extra],
     "esperado_pct": esperado,
-    "esperado_como": "media de entrenar con todas las sesiones de la persona menos una y probar en la que falta",
+    "grupos_fuente": SES,
+    "esperado_como": "media de validacion dejando fuera un registro fuente R; los cuatro recortes hermanos quedan juntos en prueba",
     "rasgos": COLUMNAS, "filtro": FILTRO, "ventana_s": list(VENTANA), "fs": FS,
     "modelos": modelos,
 }

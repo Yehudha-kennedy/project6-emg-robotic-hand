@@ -2,7 +2,7 @@
 # Simula offline la logica de umbrales de control/arduino/mano_abrir_cerrar/mano_abrir_cerrar.ino sobre una grabacion emg_dual_*.csv:
 # filtro 65-150 Hz + notch 60/120 Hz, envolvente cada 10 ms, calibracion con los 2 primeros punos y aperturas,
 # umbral de cierre y de apertura, antirrebote y prioridad al cierre.
-# Uso: python src/simular_firmware.py datos/grabaciones/participante1/emg_dual_20261207_170911.csv 0.5 0.6
+# Uso: python src/simular_firmware.py datos/archivo_completo/2026-12-07_dos_sensores/participante1/emg_dual_20261207_170911.csv 0.5 0.6
 #      (los dos numeros son FRAC_CIERRE y FRAC_APERTURA; 0.5 y 0.6 son los del firmware actual)
 import sys, numpy as np, pandas as pd
 from scipy import signal

@@ -6,22 +6,26 @@
 # honesta sigue siendo entrenar con unas grabaciones y probar en otra (ver entrenar_modelo.py).
 #
 # Uso (desde la raiz del repositorio):  python src/partir_en_bloques.py
-#   lee datos/grabaciones/<participante>/*.csv y escribe datos/bloques/ + datos/bloques/indice_bloques.csv
+#   lee las seis fuentes completas del archivo y escribe datos/bloques/ + datos/bloques/indice_bloques.csv
 
 import os, glob
 import numpy as np
 import pandas as pd
 
 raiz = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-entrada = os.path.join(raiz, "datos", "grabaciones")
+entrada = os.path.join(raiz, "datos", "archivo_completo", "2026-12-07_dos_sensores")
 salida = os.path.join(raiz, "datos", "bloques")
 os.makedirs(salida, exist_ok=True)
 CORTES = (19, 38)                      # ultimo intento del bloque 1 y del bloque 2
 
+FUENTES = {
+    "participante1": ("emg_dual_20261207_170911.csv", "emg_dual_20261207_173318.csv", "emg_dual_20261207_174924.csv"),
+    "participante2": ("emg_dual_20261207_213845.csv", "emg_dual_20261207_215027.csv", "emg_dual_20261207_221121.csv"),
+}
 indice = []
-for carpeta in sorted(glob.glob(os.path.join(entrada, "participante*"))):
-    participante = os.path.basename(carpeta)
-    for g, archivo in enumerate(sorted(glob.glob(os.path.join(carpeta, "emg_dual_*.csv"))), start=1):
+for participante, nombres in FUENTES.items():
+    carpeta = os.path.join(entrada, participante)
+    for g, archivo in enumerate((os.path.join(carpeta, n) for n in nombres), start=1):
         d = pd.read_csv(archivo)
         r = d.repeticion.to_numpy()
         # la calibracion inicial (repeticion 0, fase calibracion) va al bloque 1; el reposo final, al bloque 3

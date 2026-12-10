@@ -1,0 +1,10 @@
+EMG — 24 submuestras equilibradas por registro
+No son 24 pacientes. Los 6 registros únicos pueden corresponder a menos de 6 personas; la identidad de participante no consta en los CSV.
+Se excluyó emg_dual_20261207_174924.csv, idéntico SHA-256 a emg_dual_20261207_174924(1).csv, que se conserva según el orden de carga.
+Método: por registro y gesto se ordenan las 8 repeticiones por número original; se asignan las primeras 2 a la primera submuestra, las siguientes 2 a la segunda, etc.
+Cada ensayo incluye las primeras 4000 filas de reposo previo y las primeras 3000 filas de movimiento. Se conservan las columnas y valores originales, incluidos los tiempos y repeticiones. No se interpola, genera ruido ni se duplican filas.
+Cada CSV contiene 14 ensayos (2 de cada uno de los 7 gestos), 98000 filas (56000 reposo y 6000 por gesto); aproximadamente 98 s de datos a 1000 Hz nominal.
+Los ensayos se ordenan cronológicamente dentro de la muestra pero NO necesariamente son contiguos. No filtrar ni crear ventanas cruzando sus límites; utilizar manifest_ensayos.csv y/o las etiquetas de repetición y fase. Los tiempos t_ms no se reinician y pueden contener saltos o duplicados originales.
+Las fases inicial de calibración y final se excluyen; se recorta el excedente de filas por fase para igualar tamaños. El manifest de origen cuantifica las exclusiones.
+Para aprendizaje automático, separar entrenamiento y prueba por participante real; si se desconoce, al menos agrupar por registro_origen. No utilizar cortes de una misma grabación en ambos conjuntos ni afirmar validación interpaciente sin identificaciones reales.
+Las filas en los manifiestos son 1-indexadas y no cuentan la cabecera del CSV.
