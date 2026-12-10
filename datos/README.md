@@ -9,4 +9,4 @@
 El protocolo, las columnas de los CSV y la calidad de cada grabación están en el [README principal](../README.md#-datos) y en el [reporte](../REPORTE.md).
 
 > [!IMPORTANT]
-> Son señales de personas reales. Este repositorio debe permanecer privado hasta que el equipo confirme consentimiento escrito y requisitos institucionales para publicar los datos. La sesión excluida no se usa para entrenamiento ni se parte en bloques.
+> Son señales de personas reales. La persona responsable del repositorio confirmó el 10 de diciembre de 2026 consentimiento escrito y autorización institucional o del curso para publicarlas junto con sus metadatos y los parámetros LDA derivados. Los datos no reciben una licencia MIT ni otra licencia de reutilización. La sesión excluida no se usa para entrenamiento ni se parte en bloques. Véase [el registro de publicación](../docs/DATA_RELEASE.md).

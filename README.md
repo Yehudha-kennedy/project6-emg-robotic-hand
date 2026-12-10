@@ -7,10 +7,10 @@
 
 Una mano robótica de cinco servos que se mueve con la actividad eléctrica de los músculos del antebrazo. Un ESP32 lee dos sensores AD8232 (flexores y extensores) a 1000 Hz. Un modelo LDA entrenado para cada persona reconoce el movimiento: puño, apertura o cada uno de los cinco dedos.
 
-Este repositorio reúne los datos de entrenamiento, el código, los modelos ya entrenados y un [reporte de resultados](REPORTE.md). El repo contiene señales EMG de participantes y debe mantenerse privado hasta que exista consentimiento escrito para compartirlas. En un repo privado, GitHub Actions reentrena y valida los modelos en cada `push` y muestra las tablas en el resumen de cada ejecución.
+Este repositorio reúne los datos de entrenamiento, el código, los modelos ya entrenados y un [reporte de resultados](REPORTE.md). La persona responsable confirmó el 10 de diciembre de 2026 el consentimiento escrito y la autorización institucional o del curso para publicar en GitHub las señales EMG, sus metadatos y los parámetros LDA derivados. La declaración de alcance y sus límites están en [docs/DATA_RELEASE.md](docs/DATA_RELEASE.md). En repositorios privados, GitHub Actions puede ejecutar el entrenamiento; en este repositorio público, el workflow omite el análisis con datos.
 
 > [!IMPORTANT]
-> El repositorio incluye señales EMG de P1, P2 y pruebas históricas asignadas a P3. Antes de hacerlo público, confirmen el consentimiento y los permisos de todas las personas representadas. Hasta entonces, déjenlo **privado**.
+> El repositorio incluye señales EMG de P1, P2 y pruebas históricas asignadas a P3. La persona responsable confirma consentimiento escrito de todas las personas representadas y permiso institucional o del curso para esta publicación. Las asignaciones históricas siguen identificadas como comunicadas por el equipo, no como una verificación independiente de identidad.
 
 ## 🎯 Lo que se ha conseguido
 
@@ -30,6 +30,10 @@ Las cifras son exactitudes balanceadas de validación cruzada agrupada por regis
 - **Rúbrica:** se analizaron datos de dos personas (mínimo pedido: 2); la tarea LDA de 4 gestos obtuvo 71.9–93.8 % en validación agrupada por fuente.
 
 El detalle, con métodos, tablas, figuras, limitaciones y referencias en APA 7, está en **[REPORTE.md](REPORTE.md)**.
+
+## Licencia
+
+El código fuente del proyecto que pertenece al titular del repositorio y los dos STL alternativos indicados en [`LICENSE`](LICENSE) se distribuyen bajo MIT. Esta licencia no cubre los datos EMG ni los parámetros de modelos derivados de participantes. Los STL derivados de InMoov conservan la licencia CC BY-NC 3.0, y los demás materiales de terceros mantienen sus avisos y condiciones propios.
 
 El apartado 3.9 añade un análisis biomecánico parcial: documenta la procedencia y los cortes geométricos de los STL, las longitudes de dedos/tendón reportadas, y el desplazamiento y tensión ideales bajo supuestos explícitos. También compara el prototipo con rangos articulares humanos publicados. La nueva Figura 8 muestra las secciones del STL. Los grados de libertad, recorridos articulares, brazos de momento y fuerzas de prensión siguen pendientes de medición física. Los apartados 3.10–3.11 registran costos de reposición, gasto reportado por el equipo y espacios reservados para fotos de la mano impresa.
 

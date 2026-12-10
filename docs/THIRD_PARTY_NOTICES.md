@@ -8,7 +8,7 @@ The official InMoov pages identify the relevant design files with the Creative C
 
 The local selection record describes a circularized nominal 5.10 mm SG90 pulley cavity, a main transmission gear extracted and translated to the print origin, six split wrist-gear bodies, and a pre-existing reinforced RotaWrist3 variant. A SHA-256 comparison confirms that the 23 primary local meshes are byte-identical to the 23 STL files in EthanGL1's repository at revision `77aea8fb8432b895d8aaeba9d59a5145c8784bc6`; this match does not establish authorship or the upstream history of the preparation changes. No endorsement by InMoov or EthanGL1 is implied. The team confirms that the prototype was printed, but photos, print settings and local fit have not been independently documented. See `cad_stl/README.md` and `cad_stl/MANIFEST.csv` for file-level details and hashes.
 
-Two content-distinct meshes from the user-provided `Mano_stl.zip` are retained as alternatives in `cad_stl/variants/Mano_stl/`. Their exact upstream revision and licence were not supplied; the files' consistency with an InMoov-derived hand does not establish their licensing terms. Review the local `MANIFEST.csv` before selecting either. This notice does not grant a licence to these two variants.
+Two content-distinct meshes from the user-provided `Mano_stl.zip` are retained as alternatives in `cad_stl/variants/Mano_stl/`. The repository owner confirms ownership and applies the root MIT license to `i2_PulleyX5V1.stl` and `RotaWrist3V3_i2_Adaptado.stl`. Their upstream revision was not supplied, so this is the owner's license grant for these local files and does not establish upstream authorship.
 
 ### Secondary repository overlap
 
@@ -21,7 +21,7 @@ At the public `fiifidawson/S.A.R.R.A` repository revision `e7af02821fb1813cdce1e
 
 ## User-supplied project code
 
-Acquisition, control, and analysis files from `mano-robotica-emg_1.zip`, plus the alternative LED control sketch, were supplied by the user. No code licence or upstream attribution file accompanied those archives. Do not assign a licence or claim authorship until the team confirms origin, course-edition eligibility, and redistribution rights.
+Acquisition, control, and analysis files from `mano-robotica-emg_1.zip`, plus the alternative LED control sketch, were supplied by the user. The repository owner confirms ownership of the project software source and licenses owner-held source code under the MIT License in the root `LICENSE` file. This grant does not extend to the EMG recordings or participant-derived model parameters, the InMoov-derived STL assets, or other third-party materials.
 
 ## Technical documentation consulted
 

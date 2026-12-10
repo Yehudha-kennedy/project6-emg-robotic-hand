@@ -1,4 +1,4 @@
-# Reentrena y valida señales de participantes. Solo ejecutar en repositorio privado.
+# Reentrena en repositorios privados; omite el procesamiento de señales si el repositorio es público.
 name: Modelo EMG
 
 on:
@@ -18,7 +18,7 @@ jobs:
           {
             echo '## Análisis omitido'
             echo
-            echo 'El pipeline con datos EMG solo se ejecuta en un repositorio privado. Mantén el repositorio privado hasta que exista consentimiento escrito para compartir las señales.'
+            echo 'Análisis EMG omitido: en repositorios públicos este workflow no descarga ni procesa las señales.'
           } >> "$GITHUB_STEP_SUMMARY"
 
   entrenar-y-validar:

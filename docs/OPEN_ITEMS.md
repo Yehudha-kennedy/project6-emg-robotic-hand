@@ -7,18 +7,19 @@ The repository now contains the requested data, models, code, report, diagrams, 
 - [x] Repository-only scope confirmed; no physical redesign requested.
 - [ ] Confirm in writing that the recordings, firmware, models, and reused STL/schematic files belong to this course edition and may be used for this project.
 - [ ] Confirm milestone dates and final submission date with the course schedule.
-- [x] Create the private repository `Yehudha-kennedy/project6-emg-robotic-hand` on branch `main`; keep it private pending data permissions.
+- [x] Create `Yehudha-kennedy/project6-emg-robotic-hand` on branch `main`; make it public after the owner confirmed data-release permissions on 2026-12-10. GitHub visibility verified as public on 2026-12-10.
 - [ ] Confirm with the instructor whether 20 required trials means 20 physical hand actuations per participant or another denominator.
 
 ## Human data and release
 
-- [ ] Verify written consent and provenance for all recordings and represented people (P1, P2, and P3); confirm any required institutional approval.
-- [ ] Confirm whether consent covers GitHub-hosted processing in Actions as well as local analysis. The first run processed the six training sessions and excluded session on a private GitHub runner; the workflow does not run on pull requests.
+- [x] Repository owner confirms written consent for all represented people and course/institutional authorization to publish signals, metadata, and derived model parameters on GitHub (2026-12-10; see `docs/DATA_RELEASE.md`).
+- [ ] Independently verify the historical participant-to-recording mapping and provenance for all records; the release authorization does not verify the mappings.
+- [ ] Confirm whether consent covers GitHub-hosted processing in Actions as well as local analysis. A prior run processed the six training sessions and excluded session on a private GitHub runner; the current public workflow skips data processing.
 - [x] Document the team-provided mapping for the November sessions: early one-sensor recordings to P3 and the 17:41 two-sensor test to P1. These are initial tests and do not enter model results.
-- [ ] Confirm the historical participant assignments and release permissions with the team before any public release.
-- [ ] Confirm participant codes are non-identifying and review raw signals/metadata for indirect identifiers before any public release.
-- [ ] Keep the repository private until data permissions, asset rights, and course requirements are approved.
-- [ ] Decide data/model access conditions and document them in the report; do not assign a data licence by default.
+- [ ] Independently verify the historical participant assignments; public-release permissions are confirmed by the owner.
+- [ ] Document the review of participant codes and indirect identifiers; release authorization is owner-confirmed but this file is not a de-identification assessment.
+- [x] Publish the repository after confirming consent/course authorization and documenting the separate code, data, and asset licence boundaries; GitHub visibility verified as public on 2026-12-10.
+- [x] Keep EMG data and model parameters publicly viewable without assigning them an MIT or other reuse licence; see `docs/DATA_RELEASE.md`.
 
 ## Methods and validation
 
@@ -30,7 +31,7 @@ The repository now contains the requested data, models, code, report, diagrams, 
 - [ ] Predefine the next validation's exclusion rule and success criteria before acquisition; the 21:17 session in this dataset was excluded post hoc.
 - [ ] Complete the required five-minute rest false-activation measurement and 20-trial physical actuation evaluation. The team reports live finger movement during earlier EMG capture under the historical LED firmware, but the CSVs have no synchronized servo-state log; the new controller results remain offline simulations over 2.8 min of rest.
 - [x] Implement the criterion-3 controller (`control/arduino/mano_emg_control`) and verify it offline: 21/21 synthetic requirement tests, 7/7 simulated-ESP32 sketch tests, and replay of the six sessions through the same code (`control/pruebas/evaluar_control.py`, [CONTROL.md](CONTROL.md)).
-- [x] Add the controller simulation evaluation to `.github/workflows/modelo.yml`; the new hosted run is pending confirmation that participant consent/data-use terms cover GitHub Actions processing.
+- [x] Add the controller simulation evaluation to `.github/workflows/modelo.yml`; the public workflow skips data processing, and a separate hosted-processing permission remains unconfirmed.
 - [ ] Compile `mano_emg_control.ino` in the Arduino IDE, record the ESP32 core and ESP32Servo versions, upload it, and confirm the 1 kHz loop runs without `muestreo atrasado` stops.
 - [ ] Run the controller on the hand with the rubric protocol (five-minute rest, 20 trials, two participants) and replay those recordings through `control/pruebas/reproducir.cpp`.
 - [ ] Add raw EMG, envelope, threshold, and controller-state plots with units and matching source/code versions. An offline-replay version exists (`docs/figuras/control_senal_envolvente_umbral.png`); plots from the live device are still needed.
@@ -52,9 +53,9 @@ The repository now contains the requested data, models, code, report, diagrams, 
 
 ## Team, report, and software release
 
-- [ ] Fill author, team-member, contribution, funding, conflicts, consent, ethics, and AI-disclosure fields using team-confirmed facts.
+- [ ] Fill author, team-member, contribution, funding, conflicts, formal ethics status if applicable, and AI-disclosure fields using team-confirmed facts; public-data consent and release authorization are recorded in `docs/DATA_RELEASE.md`.
 - [ ] Review every submitted line and be prepared to explain/modify the firmware, models, metrics, and report.
 - [ ] Review the eleven report references and their in-text support; `docs/REFERENCE_AUDIT.md` verifies bibliographic metadata only. The AI-use log cites one additional procedural resource separately.
-- [ ] Choose a code/documentation licence only after source-code provenance is confirmed; decide data and CAD terms separately.
+- [x] Record the owner's MIT grant for owner-held source code and two alternate STL meshes; preserve separate data/model and third-party asset terms in `LICENSE` and `docs/THIRD_PARTY_NOTICES.md`.
 - [x] First hosted GitHub Actions run passed on commit `4126bbd` and produced artifact `emg-results`; that run predates Muestras 1–24. The updated workflow now trains from Muestras 1–24 and uses full sources for quality/control replay.
-- [ ] Run the updated hosted workflow after resolving the pending consent/data-use review for GitHub Actions.
+- [x] Configure and verify the public workflow's no-data-processing path; hosted training still requires separate authorization for GitHub Actions processing.

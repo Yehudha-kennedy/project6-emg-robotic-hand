@@ -34,4 +34,4 @@ The files and their geometric estimates do not establish printability, strength,
 
 ## Alternate source package
 
-Two content-distinct meshes from the user-supplied [`Mano_stl.zip`](variants/Mano_stl/README.md) are kept under `variants/Mano_stl/`. Thirteen of that archive's other entries match existing curated meshes by SHA-256, and its second pulley filename is an exact duplicate. The variants are not silently substituted into the 23-mesh baseline; compare provenance, dimensions, and fit before selecting either.
+Two content-distinct meshes from the user-supplied [`Mano_stl.zip`](variants/Mano_stl/README.md) are kept under `variants/Mano_stl/` and are covered by the root MIT license based on the repository owner's ownership statement. Thirteen of that archive's other entries match existing curated meshes by SHA-256, and its second pulley filename is an exact duplicate. The variants are not silently substituted into the 23-mesh InMoov-derived baseline; compare dimensions and fit before selecting them.
