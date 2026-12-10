@@ -27,7 +27,11 @@ The repository now contains the requested data, models, code, report, diagrams, 
 - [x] LDA coefficients and frozen P2 validation reproduce from the included data in the current local environment.
 - [ ] Predefine the next validation's exclusion rule and success criteria before acquisition; the 21:17 session in this dataset was excluded post hoc.
 - [ ] Complete the required five-minute rest false-activation measurement and 20-trial physical actuation evaluation; current threshold results are offline simulations over 2.8 min of rest.
-- [ ] Add raw EMG, envelope, threshold, and controller-state plots with units and matching source/code versions.
+- [x] Implement the criterion-3 controller (`control/arduino/mano_emg_control`) and verify it offline: 21/21 synthetic requirement tests, 7/7 simulated-ESP32 sketch tests, and replay of the six sessions through the same code (`control/pruebas/evaluar_control.py`, [CONTROL.md](CONTROL.md)).
+- [x] Add the controller simulation evaluation to `.github/workflows/modelo.yml`; the new hosted run is pending confirmation that participant consent/data-use terms cover GitHub Actions processing.
+- [ ] Compile `mano_emg_control.ino` in the Arduino IDE, record the ESP32 core and ESP32Servo versions, upload it, and confirm the 1 kHz loop runs without `muestreo atrasado` stops.
+- [ ] Run the controller on the hand with the rubric protocol (five-minute rest, 20 trials, two participants) and replay those recordings through `control/pruebas/reproducir.cpp`.
+- [ ] Add raw EMG, envelope, threshold, and controller-state plots with units and matching source/code versions. An offline-replay version exists (`docs/figuras/control_senal_envolvente_umbral.png`); plots from the live device are still needed.
 - [ ] Validate the two exploratory figures (classifier comparison and learning curve) from their original analysis code, or remove them from the final report.
 - [ ] Record electrode locations/placement changes, subject characteristics allowed by consent, and actual protocol deviations.
 - [ ] Agree on the SNR equation, window definitions, and electrode-sensitivity discussion with the instructor/team.
@@ -37,13 +41,16 @@ The repository now contains the requested data, models, code, report, diagrams, 
 - [ ] Record exact ESP32 board/core version, AD8232 modules/electrodes, servo models, servo power supply, printer, filament, and slicer settings.
 - [ ] Resolve the reported KiCad ERC errors/warnings, check the schematic against physical wiring, and produce a readable verified wiring diagram.
 - [ ] Confirm BOM sources and real USD costs.
-- [ ] Choose final STL variants and document source/licence; locate parametric CAD or document a substantial original redesign, print settings, tolerances, fit, and assembly.
+- [x] Add the 23-file SHA-256 cross-check against the cited EthanGL1 revision and document its geometry-preparation record; see `REPORTE.md` §3.9 and `docs/THIRD_PARTY_NOTICES.md`.
+- [ ] Measure the prototype's mechanical DoF and angular range joint by joint; record tendon routes, effective pulley radii/lever arms, and measured tendon force before estimating actuator torque.
+- [ ] Choose final STL variants and document source/licence; locate parametric CAD or document a substantial original redesign. If the hand has been printed, add photos of the parts and assembly plus actual slicer settings (material, layer height, walls, infill, supports, orientation) and evidence of fit/tolerances.
 - [ ] Independently review mechanical/electrical safety; code and offline simulations do not validate a human-connected device.
 
 ## Team, report, and software release
 
 - [ ] Fill author, team-member, contribution, funding, conflicts, consent, ethics, and AI-disclosure fields using team-confirmed facts.
 - [ ] Review every submitted line and be prepared to explain/modify the firmware, models, metrics, and report.
-- [ ] Review the ten bibliography entries and their in-text support; `docs/REFERENCE_AUDIT.md` verifies bibliographic metadata only.
+- [ ] Review the eleven report references and their in-text support; `docs/REFERENCE_AUDIT.md` verifies bibliographic metadata only. The AI-use log cites one additional procedural resource separately.
 - [ ] Choose a code/documentation licence only after source-code provenance is confirmed; decide data and CAD terms separately.
 - [x] First hosted GitHub Actions run passed on commit `4126bbd` and produced artifact `emg-results`; the workflow reruns on pushes to the private repository, while the 19-recording archive remains outside model inputs.
+- [ ] Run the updated hosted workflow after resolving the pending consent/data-use review for GitHub Actions.

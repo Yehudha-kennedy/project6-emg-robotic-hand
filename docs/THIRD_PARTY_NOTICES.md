@@ -6,7 +6,7 @@ Attribution: Gaël Langevin / InMoov, *The new InMoov Hand* (2020), https://inmo
 
 The official InMoov pages identify the relevant design files with the Creative Commons Attribution-NonCommercial 3.0 Unported license (CC BY-NC 3.0): https://creativecommons.org/licenses/by-nc/3.0/. This notice applies only to the 23 attributed InMoov-derived STL assets in `cad_stl/STL_derecha/`. It does not license unrelated project code, schematics, data, or documentation.
 
-The local selection record describes a circularized nominal 5.10 mm SG90 pulley cavity, a main transmission gear extracted and translated to the print origin, six split wrist-gear bodies, and a pre-existing reinforced RotaWrist3 variant. The exact upstream archive revision and file-by-file byte identity were not verified. No endorsement by InMoov is implied. See `cad_stl/README.md` and `cad_stl/MANIFEST.csv` for file-level details and hashes.
+The local selection record describes a circularized nominal 5.10 mm SG90 pulley cavity, a main transmission gear extracted and translated to the print origin, six split wrist-gear bodies, and a pre-existing reinforced RotaWrist3 variant. A SHA-256 comparison confirms that the 23 primary local meshes are byte-identical to the 23 STL files in EthanGL1's repository at revision `77aea8fb8432b895d8aaeba9d59a5145c8784bc6`; this match does not establish authorship or the upstream history of the preparation changes. No endorsement by InMoov or EthanGL1 is implied. The comparison does not show that the files were physically printed or fitted locally. See `cad_stl/README.md` and `cad_stl/MANIFEST.csv` for file-level details and hashes.
 
 Two content-distinct meshes from the user-provided `Mano_stl.zip` are retained as alternatives in `cad_stl/variants/Mano_stl/`. Their exact upstream revision and licence were not supplied; the files' consistency with an InMoov-derived hand does not establish their licensing terms. Review the local `MANIFEST.csv` before selecting either. This notice does not grant a licence to these two variants.
 
@@ -22,3 +22,7 @@ At the public `fiifidawson/S.A.R.R.A` repository revision `e7af02821fb1813cdce1e
 ## User-supplied project code
 
 Acquisition, control, and analysis files from `mano-robotica-emg_1.zip`, plus the alternative LED control sketch, were supplied by the user. No code licence or upstream attribution file accompanied those archives. Do not assign a licence or claim authorship until the team confirms origin, course-edition eligibility, and redistribution rights.
+
+## Technical documentation consulted
+
+The engineering notes in the public [EthanGL1/EMG-Robotic-Hand-ESP32 repository](https://github.com/EthanGL1/EMG-Robotic-Hand-ESP32/tree/77aea8fb8432b895d8aaeba9d59a5145c8784bc6/docs/ENGINEERING_PILLARS.md) were consulted for the mechanical-preparation record and literature comparator. SHA-256 checks confirmed that the 23 primary STL files in this project match the 23 STL files in that checked-out revision. This establishes byte identity of those files, not authorship, physical printing, fit, local joint range, force, torque, or safety. The joint reference values used in `REPORTE.md` are cited to Ngeo et al. (2014), their original research source.

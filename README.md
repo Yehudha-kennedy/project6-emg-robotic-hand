@@ -25,10 +25,12 @@ Las cifras son la exactitud balanceada al probar cada modelo en una grabación q
 
 - **Validación externa:** el modelo del participante 2, congelado antes de su tercera grabación, acertó en ella 87.5 % en puño vs apertura y 57.1 % en los 7 movimientos.
 - **Entre personas no funciona:** el modelo del participante 1 acierta 23–30 % en los 7 movimientos del participante 2. Cada usuario necesita su propio entrenamiento.
-- **Firmware de umbrales:** cierra la mano con todos los puños, pero abre poco (1 a 6 de 6 aperturas) y da órdenes falsas en reposo. El siguiente paso es llevar el LDA de puño vs apertura al ESP32.
+- **Control de la mano completo** ([`mano_emg_control.ino`](control/arduino/mano_emg_control/mano_emg_control.ino)): envolvente RMS de 100 ms, línea base y MVC, umbral adaptativo, apertura proporcional con un canal, abrir/cerrar con dos canales, anti-cocontracción, reposo, timeout y parada segura. Pasa 21/21 pruebas de requisitos y 7/7 del sketch con un ESP32 simulado. Con las grabaciones reales, 30/36 puños cierran, 30/36 aperturas abren y hay 0.35 órdenes por minuto en reposo. Detalle en [docs/CONTROL.md](docs/CONTROL.md).
 - **Rúbrica:** se evaluaron dos personas (mínimo pedido: 2), y la extensión de 4 gestos con LDA ya tiene resultados offline (74–94 %).
 
 El detalle, con métodos, tablas, figuras, limitaciones y referencias en APA 7, está en **[REPORTE.md](REPORTE.md)**.
+
+El apartado 3.9 añade un análisis biomecánico parcial: documenta la procedencia y preparación geométrica de los STL, y compara el prototipo con rangos articulares humanos publicados. El recorrido, los grados de libertad y el torque de esta mano siguen sin medirse.
 
 La [trazabilidad de la rúbrica](docs/RUBRIC_TRACEABILITY.md), el [inventario de activos](docs/ASSET_INVENTORY.md), los [esquemáticos KiCad](hardware/kicad/README.md), la [procedencia de los STL](cad_stl/README.md) y la [auditoría bibliográfica](docs/REFERENCE_AUDIT.md) documentan el alcance y lo que aún falta validar.
 
@@ -83,7 +85,7 @@ flowchart TB
 
 ## 🤖 Entrenamiento automático con GitHub Actions
 
-En cada `push` a cualquier rama de un repositorio **privado**, el workflow [`modelo.yml`](.github/workflows/modelo.yml) revisa la calidad de las seis sesiones y la sesión excluida, reentrena los dos modelos desde `datos/grabaciones/`, comprueba que coinciden con los JSON versionados, repite la validación externa y publica tablas en el resumen de **Actions**. También se puede lanzar a mano con **Run workflow**. No se ejecuta en pull requests, para no entregar señales de participantes a código no revisado. Si el repo es público, el workflow omite el análisis y deja una nota.
+En cada `push` a cualquier rama de un repositorio **privado**, el workflow [`modelo.yml`](.github/workflows/modelo.yml) revisa la calidad de las seis sesiones y la sesión excluida, reentrena los dos modelos desde `datos/grabaciones/`, comprueba que coinciden con los JSON versionados, repite la validación externa, prueba el control de la mano y publica tablas en el resumen de **Actions**. También se puede lanzar a mano con **Run workflow**. No se ejecuta en pull requests, para no entregar señales de participantes a código no revisado. Si el repo es público, el workflow omite el análisis y deja una nota.
 
 ```mermaid
 flowchart LR
@@ -98,7 +100,7 @@ flowchart LR
     p2 --> igual{"¿Igual a<br/>modelos/*.json?"}
     igual -->|"sí"| resumen["📋 Resumen: acierto esperado<br/>y validación externa"]
     igual -->|"no"| rojo["❌ Workflow en rojo"]
-    resumen --> figuras["📊 Figuras"] --> artefacto["📦 Artefacto<br/>resumen-y-figuras"]
+    resumen --> control["🦾 Probar el control<br/>pruebas y grabaciones"] --> figuras["📊 Figuras"] --> artefacto["📦 Artefacto<br/>resumen-y-figuras"]
 
     classDef error fill:#fde2e1,stroke:#c0392b,color:#7b241c
     class rojo error
@@ -173,6 +175,24 @@ puntaje = z @ np.array(t["pesos"]).T + t["sesgo"]
 intentos["prediccion"] = np.array(t["clases"])[puntaje.argmax(axis=1)]
 ```
 
+## 🦾 Control de la mano
+
+El firmware [`mano_emg_control.ino`](control/arduino/mano_emg_control/mano_emg_control.ino) usa la lógica de [`control_emg.h`](control/arduino/mano_emg_control/control_emg.h), que es C++ puro: el mismo archivo se prueba en la PC con señales sintéticas, con un ESP32 simulado y con las grabaciones reales.
+
+| Requisito de la rúbrica | Cómo se cumple |
+|---|---|
+| Envolvente con ventana documentada | RMS (o MAV) en ventana deslizante de 100 ms, cada 10 ms, tras un filtro de 65–150 Hz con notch en 60 y 120 Hz |
+| Línea base y MVC | Mediana del reposo y percentil 90 de 3 contracciones máximas, por canal |
+| Umbral adaptativo | Base + 4 DE del reposo (mínimo 15 % de la MVC); se actualiza solo en reposo (τ = 20 s) |
+| Proporcional con un canal | Modo `m`: el cierre sigue al flexor, de 0 en el umbral a 1 con el 60 % de la MVC |
+| Abrir/cerrar con dos canales | Puño cierra y apertura abre según el patrón entre los dos sensores, con antirrebote, refractario y una orden por contracción |
+| Anti-cocontracción y reposo | Patrón ambiguo con los dos sensores activos: no da órdenes. En reposo, la mano se queda quieta |
+| Timeout y parada segura | 15 s de actividad continua congelan la mano. BOOT, electrodo suelto, señal en el tope o plana y muestreo atrasado abren la mano y sueltan los servos (parada por software: no corta la alimentación de los servos) |
+
+![Señal cruda, envolvente con umbrales y posición de la mano](docs/figuras/control_senal_envolvente_umbral.png)
+
+Todo se verificó en simulación. Falta compilarlo en el Arduino IDE y probarlo con la mano y el protocolo de la rúbrica (5 min de reposo y 20 intentos por persona). Diseño, pruebas y limitaciones en **[docs/CONTROL.md](docs/CONTROL.md)**.
+
 ## 📊 Resultados
 
 ![Acierto por tarea y participante](docs/figuras/acierto_por_tarea.png)
@@ -219,9 +239,14 @@ python src/simular_firmware.py datos/grabaciones/participante1/emg_dual_20261207
 # 6. Regenerar las figuras y los 18 bloques
 python src/figuras.py
 python src/partir_en_bloques.py
+
+# 7. Probar el control de la mano (hace falta g++ o clang++)
+python control/pruebas/evaluar_control.py
 ```
 
 Para grabar a una persona nueva: carguen [`emg_grabar.ino`](adquisicion/arduino/emg_grabar/emg_grabar.ino) en el ESP32, instalen [`adquisicion/python/requirements.txt`](adquisicion/python/requirements.txt) y ejecuten `python adquisicion/python/OWO.py`. Con `ver_emg.py` se ve la señal en vivo y con `revisar_calidad.py` se revisa una grabación apenas termina. Guarden cada grabación nueva en `datos/grabaciones/participanteN/`.
+
+Para mover la mano, carguen la carpeta [`control/arduino/mano_emg_control`](control/arduino/mano_emg_control) completa (`.ino` y `control_emg.h`) y sigan la calibración en el Monitor Serie. Las órdenes son `c` (recalibrar), `m` (modo), `s` (parada), `r` (reanudar), `p` (calibración) y `g` (Serial Plotter).
 
 ## 🗂️ Estructura del repositorio
 
@@ -235,14 +260,18 @@ mano-robotica-emg/
 ├── adquisicion/
 │   ├── arduino/emg_grabar/    firmware de grabación (ESP32, 1000 Hz)
 │   └── python/                OWO.py, ver_emg.py, revisar_calidad.py
-├── control/arduino/
-│   └── mano_abrir_cerrar/     firmware de la mano con umbrales (5 servos)
+├── control/
+│   ├── arduino/
+│   │   ├── mano_emg_control/  control completo de la mano (el que se usa)
+│   │   └── mano_abrir_cerrar/ versión anterior, con umbrales fijos
+│   └── pruebas/               pruebas del control: sintéticas, ESP32 simulado y grabaciones
 ├── datos/
 │   ├── grabaciones/           6 grabaciones completas, por participante
 │   ├── bloques/               las mismas grabaciones en 18 bloques + índice
 │   ├── excluidas/             sesión fuera del entrenamiento, solo auditoría
 │   └── archivo_completo/      19 fuentes EMG originales + índice; no se entrena
 ├── docs/
+│   ├── CONTROL.md             diseño y verificación del control de la mano
 │   ├── figuras/               figuras del README y del reporte
 │   └── prompts_chatgpt.md     prompts para hacer el banner y el resumen gráfico
 ├── modelos/                   modelos LDA congelados (JSON) e historial
@@ -256,6 +285,7 @@ mano-robotica-emg/
 - Los modelos se evaluaron en P1 y P2, grabados en una sola tarde, con 24 intentos por movimiento cada uno. P3 y la sesión inicial de P1 quedan archivados como pruebas previas, sin entrar en la evaluación del modelo. Falta validar entre días y con electrodos recolocados.
 - Los rasgos, el modelo y los 4 gestos se eligieron mirando los datos del participante 1, así que sus cifras son algo optimistas.
 - El LDA se evaluó sobre intentos ya segmentados; falta probarlo en vivo con ventanas deslizantes en el ESP32.
+- El control de la mano se verificó en simulación; falta compilarlo en el Arduino IDE y probarlo con la mano real.
 - Con 2 sensores, los dedos vecinos se confunden, y más datos ayudarían poco: según la curva de aprendizaje del participante 1, unos 65 % en los 7 movimientos con 64 intentos por movimiento.
 
 ## 🔒 Seguridad

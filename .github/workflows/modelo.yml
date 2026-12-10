@@ -68,6 +68,14 @@ jobs:
             | tee results/CI_RESULTS.md \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Probar el control de la mano
+        shell: bash
+        run: |
+          python control/pruebas/evaluar_control.py --markdown \
+            --extra 'datos/excluidas/participante2/*.csv' \
+            | tee -a results/CI_RESULTS.md \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Regenerar figura de validación externa
         run: >
           python src/validar_modelo.py

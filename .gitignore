@@ -19,3 +19,5 @@ data/identifiable/
 # Participant-specific trained weights stay local until their release is approved.
 models/private/
 
+# Binarios de las pruebas del control (se recompilan)
+control/pruebas/compilado/

@@ -5,11 +5,11 @@
 
 ## Resumen ejecutivo
 
-Este reporte documenta lo conseguido hasta el 8 de diciembre de 2026 en el Proyecto 6, una mano robótica controlada por electromiografía de superficie (EMG). El sistema usa un ESP32 que lee dos módulos AD8232 a 1000 muestras por segundo: uno sobre los flexores del antebrazo (GPIO34) y otro sobre los extensores (GPIO35). El 7 de diciembre se grabaron dos participantes con el mismo protocolo de siete movimientos (puño, extensión o apertura de la mano y flexión de cada uno de los cinco dedos), con ocho repeticiones de cada movimiento por grabación. Se usaron seis grabaciones, tres por participante, que suman 336 intentos y 40.6 minutos de señal. Una séptima grabación se excluyó por mala calidad.
+Este reporte documenta lo conseguido hasta el 9 de diciembre de 2026 en el Proyecto 6, una mano robótica controlada por electromiografía de superficie (EMG). El sistema usa un ESP32 que lee dos módulos AD8232 a 1000 muestras por segundo: uno sobre los flexores del antebrazo (GPIO34) y otro sobre los extensores (GPIO35). El 7 de diciembre se grabaron dos participantes con el mismo protocolo de siete movimientos (puño, extensión o apertura de la mano y flexión de cada uno de los cinco dedos), con ocho repeticiones de cada movimiento por grabación. Se usaron seis grabaciones, tres por participante, que suman 336 intentos y 40.6 minutos de señal. Una séptima grabación se excluyó por mala calidad.
 
 Con un clasificador lineal (LDA con contracción de Ledoit–Wolf) entrenado por separado para cada persona y probado en una grabación que el modelo no había visto, distinguir el puño de la apertura acertó el 97.9 % de las veces en el participante 1 y el 87.5 % en el participante 2 (azar: 50 %). Reconocer los siete movimientos acertó el 64.3 % y el 50.0 % (azar: 14.3 %), y los cinco dedos, el 61.7 % y el 56.7 % (azar: 20 %). En una validación externa, un modelo del participante 2 que se congeló antes de recibir su tercera grabación acertó en ella el 87.5 % en puño contra apertura y el 57.1 % en los siete movimientos.
 
-El modelo no se transfiere entre personas: el del participante 1 aplicado a las grabaciones del participante 2 acierta entre 23 % y 30 % en los siete movimientos. Cada usuario necesita entonces su propio entrenamiento. La regla de umbrales del firmware actual cierra la mano con todos los puños, pero abre de forma poco fiable (entre 1 y 6 de 6 aperturas según la grabación) y genera órdenes falsas en reposo. Por eso, el siguiente paso recomendado es llevar el LDA de puño contra apertura al ESP32 y probarlo en vivo.
+El modelo no se transfiere entre personas: el del participante 1 aplicado a las grabaciones del participante 2 acierta entre 23 % y 30 % en los siete movimientos. Cada usuario necesita entonces su propio entrenamiento. La regla de umbrales del firmware anterior cerraba la mano con todos los puños, pero abría de forma poco fiable (entre 1 y 6 de 6 aperturas según la grabación) y generaba órdenes falsas en reposo. Por eso se completó un controlador nuevo con toda la cadena que pide la rúbrica: envolvente RMS de 100 ms, línea base y MVC, umbral adaptativo, apertura proporcional con un canal, abrir y cerrar con dos canales, anti-cocontracción, reposo, timeout y parada segura. Pasado muestra por muestra por las seis grabaciones, cerró la mano con 30 de 36 puños, la abrió con 30 de 36 aperturas y dio 0.35 órdenes por minuto en reposo. Falta probarlo con la mano real.
 
 La evidencia es preliminar: hay dos participantes, todo se grabó el mismo día, cada persona aporta 24 intentos por movimiento y el subconjunto de cuatro gestos se eligió mirando los datos del participante 1. Este último resultado es, por eso, optimista.
 
@@ -81,9 +81,17 @@ La significancia del acierto dentro de cada grabación se evaluó con pruebas de
 
 Por último, la lógica de umbrales del firmware `mano_abrir_cerrar.ino` se simuló sin conexión sobre cada grabación con `src/simular_firmware.py`. La simulación usa un filtro de 65 a 150 Hz con muescas, una envolvente cada 10 ms y una calibración con los dos primeros puños y las dos primeras aperturas. Los umbrales son FRAC_CIERRE = 0.5 y FRAC_APERTURA = 0.6, los valores actuales. En cada grabación se contó cuántos de los seis puños restantes cierran la mano, cuántas de las seis aperturas la abren y cuántas órdenes aparecen durante 2.8 minutos de reposo.
 
-### 2.8 Reproducibilidad
+### 2.8 Controlador de la mano
 
-El workflow de GitHub Actions usa Python 3.12 y corre en cada `push` a cualquier rama solo si el repositorio es privado; no procesa pull requests. Reentrena los dos modelos desde `datos/grabaciones/`, compara sus coeficientes con `modelos/` (tolerancia relativa 10⁻⁵), repite la validación externa, publica tablas en el resumen de Actions y regenera cuatro figuras: calidad, acierto por tarea, matrices de confusión y validación externa. La primera ejecución alojada en GitHub terminó correctamente en 1 min 33 s para el commit `4126bbd`; el artefacto `emg-results` contiene las tablas y figuras. La reproducción local con Python 3.11.9 también coincidió con los JSON versionados. La comparación de clasificadores y la curva de aprendizaje se hicieron con scripts que no venían en el paquete, por lo que esas dos figuras se conservan como resultados exploratorios sin regeneración automática.
+El controlador nuevo (`control/arduino/mano_emg_control`) procesa cada sensor a 1000 Hz con un filtro de 65 a 150 Hz y muescas en 60 y 120 Hz. Calcula una envolvente RMS en una ventana deslizante de 100 ms, que se recalcula cada 10 ms. La envolvente se normaliza con la línea base del reposo (mediana de 5 s) y la MVC (percentil 90 de tres contracciones máximas). El umbral de actividad es la línea base más cuatro desviaciones robustas del reposo, con un mínimo de 15 % de la MVC, y se adapta durante el reposo con una constante de tiempo de 20 s.
+
+Con dos canales, el puño cierra la mano cuando el flexor supera la mitad entre su nivel al abrir y su MVC y el patrón entre los dos sensores se parece al del puño calibrado. La apertura abre la mano cuando el extensor supera el 40 % de su MVC con un patrón de apertura. Si los dos sensores están activos con un patrón ambiguo, se considera cocontracción y no se da ninguna orden. El controlador incluye además antirrebote, un periodo refractario de 1 s tras el puño, una orden por contracción, un timeout de 15 s de actividad continua y una parada segura por software que abre la mano y suelta los servos, sin cortar su alimentación. Esa parada se activa con el botón, un electrodo suelto, la señal en el tope o plana, un muestreo atrasado o una calibración no válida. En modo proporcional, el cierre sigue al flexor desde el umbral hasta el 60 % de la MVC, y el extensor solo veta.
+
+La lógica está en un archivo de C++ sin dependencias de Arduino, que se verificó de tres formas: con 21 pruebas con señales sintéticas, con el sketch completo en un ESP32 simulado y pasando cada grabación muestra por muestra por el mismo código. En esta réplica se calibró con el reposo inicial y los dos primeros puños y aperturas de cada grabación, y se evaluaron los demás intentos con los mismos criterios de la sección anterior. El diseño y las pruebas se detallan en `docs/CONTROL.md`.
+
+### 2.9 Reproducibilidad
+
+El workflow de GitHub Actions usa Python 3.12 y corre en cada `push` a cualquier rama solo si el repositorio es privado; no procesa pull requests. Reentrena los dos modelos desde `datos/grabaciones/`, compara sus coeficientes con `modelos/` (tolerancia relativa 10⁻⁵), repite la validación externa, publica tablas en el resumen de Actions y regenera cuatro figuras: calidad, acierto por tarea, matrices de confusión y validación externa. La primera ejecución alojada en GitHub terminó correctamente en 1 min 33 s para el commit `4126bbd`; el artefacto `emg-results` contiene las tablas y figuras. La reproducción local con Python 3.11.9 también coincidió con los JSON versionados. La comparación de clasificadores y la curva de aprendizaje se hicieron con scripts que no venían en el paquete, por lo que esas dos figuras se conservan como resultados exploratorios sin regeneración automática. También corre las pruebas del controlador de la mano con señales sintéticas, con el ESP32 simulado y con las grabaciones (`control/pruebas/evaluar_control.py`), y publica sus tablas en el mismo resumen.
 
 ## 3. Resultados
 
@@ -185,7 +193,7 @@ Con regresión logística, el acierto de los siete movimientos subió de 42 % co
 
 *Figura 6.* Curva de aprendizaje de P1 (siete movimientos) con su extrapolación.
 
-### 3.7 Simulación del firmware de umbrales
+### 3.7 Simulación de la regla de umbrales anterior
 
 La regla de umbrales cerró la mano con los seis puños evaluados en las seis grabaciones, pero abrió de forma irregular y dio órdenes falsas en reposo (Tabla 5). En P1 las aperturas fallaron en la última grabación, cuando el puño era más débil. En P2 fallaron en las tres grabaciones (abrieron entre 1 y 4 de 6), y muchas aperturas también cerraban la mano. En la grabación de las 22:11, el primer puño (intento 4) y la primera apertura (intento 7) salieron mal, y esa calibración arruinó los umbrales.
 
@@ -200,17 +208,72 @@ La regla de umbrales cerró la mano con los seis puños evaluados en las seis gr
 | P2 | 21:50 | 6/6 | 3/6 (5 cierran) | 6 |
 | P2 | 22:11 | 6/6 (1 abre por error) | 4/6 (las 6 también cierran) | 21 |
 
+### 3.8 Controlador completo
+
+El controlador nuevo pasó las 21 pruebas de requisitos con señales sintéticas y las 7 del sketch en un ESP32 simulado. Entre ellas: 5 min de reposo sin ninguna orden, ninguna orden ante un patrón de cocontracción, timeout a los 15.01 s y parada segura por botón, electrodo suelto, señal en el tope o plana y muestreo atrasado. Con las grabaciones reales (Tabla 6), cerró la mano con 30 de 36 puños y la abrió con 30 de 36 aperturas. En reposo dio 6 órdenes en 17.0 min (0.35 por minuto), y solo 2 cambiaron la posición de la mano. No hubo paradas ni timeouts falsos.
+
+En la grabación de las 22:11, el primer puño salió mal y la primera calibración se rechazó; con la segunda pareja de intentos funcionó, como habría pasado al repetir la calibración en el firmware. La grabación excluida de las 21:17 se rechazó en los tres intentos de calibración, así que la mano no se habría movido.
+
+El 83 % de éxito en puños es menor que el 100 % de la regla anterior, pero las aperturas pasaron de 20 a 30 de 36 y las órdenes en reposo bajaron de 70 a 6. Estas cantidades no se contaron igual: la regla anterior contaba cada cruce del umbral y el controlador cuenta una orden por contracción.
+
+**Tabla 6.** Controlador completo con las grabaciones reales (dos canales).
+
+| Participante | Grabación | Puños que cierran | Aperturas que abren | Órdenes en 2.8 min de reposo | Cambios de la mano en reposo |
+|---|---|---|---|---|---|
+| P1 | 17:09 | 5/6 | 5/6 | 1 | 0 |
+| P1 | 17:33 | 5/6 | 6/6 | 3 | 1 |
+| P1 | 17:49 | 6/6 | 5/6 | 1 | 0 |
+| P2 | 21:38 | 5/6 | 4/6 | 1 | 1 |
+| P2 | 21:50 | 4/6 | 5/6 | 0 | 0 |
+| P2 | 22:11 (2.ª calibración) | 5/6 | 5/6 | 0 | 0 |
+
+En modo proporcional con un canal, los puños cerraron la mano del todo en 29 de 36 intentos. Con el veto del extensor, solo 1 de 36 aperturas la cerró al menos un 30 %; sin el veto lo hicieron 20 de 36, porque al abrir también se activa el flexor. Los movimientos de un dedo, que no forman parte del protocolo de abrir y cerrar, dieron 13 órdenes de cerrar y 86 de abrir en 240 intentos, porque usan los mismos músculos.
+
+![Figura 7. Señal cruda, envolvente normalizada con umbrales y posición de la mano](docs/figuras/control_senal_envolvente_umbral.png)
+
+*Figura 7.* Controlador completo con la grabación de P1 de las 17:09: señal cruda, envolvente normalizada a la MVC con los umbrales y posición de la mano con sus órdenes.
+
+### 3.9 Análisis biomecánico de referencia
+
+Los 23 STL del conjunto principal tienen hashes SHA-256 idénticos a los 23 STL de la revisión consultada del [repositorio de EthanGL1](https://github.com/EthanGL1/EMG-Robotic-Hand-ESP32/tree/77aea8fb8432b895d8aaeba9d59a5145c8784bc6). Su documentación registra cinco cavidades circulares nominales de 5.10 mm para poleas SG90, la extracción y traslación al origen de un engranaje de 29 mm, la separación de seis cuerpos del conjunto de transmisión y una variante reforzada de muñeca. Son datos de procedencia y preparación geométrica; no demuestran que estas piezas se hayan impreso, que ajusten al montaje local ni que la mano tenga un recorrido articular medido.
+
+Como referencia anatómica, la Tabla 7 resume la extensión (o hiperextensión del pulgar) y flexión medias ± desviación estándar reportadas por Ngeo et al. (2014, Tabla 2) para diez personas sanas. Sirven para contextualizar una futura comparación, no como límites universales ni como objetivos que el prototipo ya haya alcanzado.
+
+**Tabla 7.** Rango articular humano de referencia y estado de medición de la mano robótica.
+
+| Articulación humana | Extensión/hiperextensión (°), media ± DE | Flexión (°), media ± DE | Ángulo medido en el prototipo |
+|---|---:|---:|---|
+| Pulgar CMC | 9.86 ± 21.17 | 50.06 ± 11.39 | No medido |
+| Pulgar MCP | −3.05 ± 4.94 | 56.51 ± 8.34 | No medido |
+| Pulgar IP | −4.52 ± 8.40 | 57.27 ± 18.01 | No medido |
+| Índice MCP | −39.97 ± 15.00 | 62.29 ± 14.27 | No medido |
+| Índice PIP | −14.95 ± 12.42 | 72.55 ± 16.87 | No medido |
+| Índice DIP | −16.96 ± 13.97 | 45.51 ± 22.25 | No medido |
+| Medio MCP | −34.07 ± 10.29 | 69.39 ± 11.61 | No medido |
+| Medio PIP | −16.87 ± 12.88 | 80.07 ± 16.52 | No medido |
+| Medio DIP | −15.15 ± 11.77 | 57.07 ± 22.42 | No medido |
+| Anular MCP | −26.35 ± 10.71 | 62.51 ± 11.04 | No medido |
+| Anular PIP | −15.34 ± 11.44 | 88.58 ± 14.21 | No medido |
+| Anular DIP | −14.52 ± 11.36 | 58.94 ± 19.99 | No medido |
+| Meñique MCP | −14.31 ± 12.59 | 69.27 ± 6.07 | No medido |
+| Meñique PIP | −14.66 ± 12.59 | 72.94 ± 14.27 | No medido |
+| Meñique DIP | −10.09 ± 8.45 | 84.54 ± 12.60 | No medido |
+
+CMC: carpometacarpiana; MCP: metacarpofalángica; PIP: interfalángica proximal; DIP: interfalángica distal. La publicación midió el movimiento de cada dedo en el plano de flexión-extensión; no mide esta mano robótica.
+
+En el prototipo todavía no se han medido los grados de libertad mecánicos ni el recorrido de cada articulación. Los ángulos enviados por `Servo.write` son órdenes del servo, no ángulos de las falanges. Los cinco canales de servo tampoco demuestran cinco grados de libertad independientes. Falta documentar el recorrido de cada tendón, sus radios efectivos y las palancas articulares, y medir tensión/fuerza. Sin el modelo exacto del servo, su curva de torque, la geometría de poleas y tendones, la fricción, la alimentación bajo carga y la carga objetivo no se puede respaldar un cálculo numérico de torque.
+
 ## 4. Discusión
 
 Los resultados muestran que dos canales de EMG de bajo costo bastan para distinguir con fiabilidad dos acciones, cerrar y abrir la mano, cuando el modelo se entrena con datos de la misma persona. Esto es coherente con el uso extendido de rasgos del dominio del tiempo y LDA en el control mioeléctrico (Englehart y Hudgins, 2003; Scheme y Englehart, 2011). Para los dedos, en cambio, el acierto se estanca alrededor del 60 %. La curva de aprendizaje de P1 sugiere que más intentos aportarían pocos puntos, de modo que la limitación principal parece ser la cantidad de canales: dos sensores sobre grupos musculares grandes no separan bien dedos vecinos. Esta conclusión es una hipótesis, porque no se probó con más canales.
 
 La caída del modelo al pasar de P1 a P2, y el aumento de los errores cuando se mezclan personas, muestran que los patrones de activación son propios de cada usuario. En la práctica, cada usuario debe pasar por una sesión de entrenamiento propia, como en los sistemas de reconocimiento de patrones que aprenden los patrones musculares de cada persona (Englehart y Hudgins, 2003). El menor acierto de P2 puede deberse a movimientos menos sostenidos (1.5 a 2.2 s frente a 2.0 a 2.3 s en P1), a aperturas más débiles y a más saturación por movimiento de cables. Con dos personas no es posible separar estas causas.
 
-La comparación con el firmware no es directa. El LDA clasifica intentos ya segmentados, de 0.5 a 3 s después del aviso, mientras que el firmware decide de forma continua sin saber cuándo empieza un movimiento. Aun así, en P1 una sola ventana de 500 ms bastó para acertar puño contra apertura el 92–95 % de las veces, lo que sugiere que un LDA con ventanas deslizantes en el ESP32 abriría la mano mejor que los umbrales. Falta comprobarlo en vivo.
+La comparación con el firmware no es directa. El LDA clasifica intentos ya segmentados, de 0.5 a 3 s después del aviso, mientras que el firmware decide de forma continua sin saber cuándo empieza un movimiento. Aun así, en P1 una sola ventana de 500 ms bastó para acertar puño contra apertura el 92–95 % de las veces, lo que sugiere que un LDA con ventanas deslizantes en el ESP32 abriría la mano mejor que los umbrales. El controlador nuevo, que decide de forma continua con el patrón entre los dos sensores, ya abrió 30 de 36 aperturas en la réplica. Falta comprobar ambos en vivo.
 
 ### 4.1 Limitaciones
 
-La principal limitación es el tamaño de la muestra: dos participantes, cada uno grabado en una sola tarde, con 24 intentos por movimiento. Ninguna estimación incluye la variación entre días ni la recolocación de electrodos, dos fuentes conocidas de pérdida de robustez (Scheme y Englehart, 2011). Los rasgos, el clasificador y el subconjunto de cuatro gestos se eligieron mirando los datos de P1, que también se usan para evaluar, lo que introduce un sesgo optimista en sus cifras. La exclusión de la grabación de las 21:17 se decidió después de verla. Las comparaciones de clasificadores son exploratorias y no se corrigieron por comparaciones múltiples. La simulación del firmware se hizo sin conexión y no reemplaza una prueba con la mano robótica. Por último, P1 mostró signos de cansancio durante la tarde, y no se normalizó la señal a una contracción voluntaria máxima.
+La principal limitación es el tamaño de la muestra: dos participantes, cada uno grabado en una sola tarde, con 24 intentos por movimiento. Ninguna estimación incluye la variación entre días ni la recolocación de electrodos, dos fuentes conocidas de pérdida de robustez (Scheme y Englehart, 2011). Los rasgos, el clasificador y el subconjunto de cuatro gestos se eligieron mirando los datos de P1, que también se usan para evaluar, lo que introduce un sesgo optimista en sus cifras. La exclusión de la grabación de las 21:17 se decidió después de verla. Las comparaciones de clasificadores son exploratorias y no se corrigieron por comparaciones múltiples. La simulación de los dos firmwares se hizo sin conexión, con el protocolo de OWO.py y no con el de la rúbrica (5 min de reposo y 20 intentos); además, el umbral de apertura del controlador nuevo se eligió comparando unas pocas opciones con estas mismas grabaciones. Nada de esto reemplaza una prueba con la mano robótica. Por último, P1 mostró signos de cansancio durante la tarde, y no se normalizó la señal a una contracción voluntaria máxima.
 
 ## 5. Conclusiones y próximos pasos
 
@@ -218,7 +281,7 @@ El sistema ya reconoce puño contra apertura en grabaciones nuevas de la misma p
 
 Para la siguiente etapa se proponen cinco pasos:
 
-1. Llevar el LDA de puño contra apertura al ESP32 con los pesos del JSON y una ventana deslizante, y probarlo en vivo frente a la regla de umbrales.
+1. Compilar y cargar `mano_emg_control.ino` en el ESP32 y evaluarlo con la mano real usando el protocolo de la rúbrica (SNR, falsas activaciones en 5 min de reposo y éxito en 20 intentos, en dos personas). Después, probar el LDA de puño contra apertura con los pesos del JSON y una ventana deslizante.
 2. Grabar a P1 y P2 en otro día con el mismo protocolo, sosteniendo cada movimiento los 3 s, para medir la validez entre días con los modelos congelados.
 3. Fijar mejor cables y electrodos para reducir la saturación y la deriva.
 4. Evaluar un tercer canal si el objetivo sigue siendo mover dedos individuales.
@@ -228,7 +291,7 @@ Para la siguiente etapa se proponen cinco pasos:
 
 **Autoría y contribuciones.** [PENDIENTE: integrantes del equipo y qué hizo cada uno.]
 
-**Ética y consentimiento.** [PENDIENTE: consentimiento informado de ambos participantes, permiso para publicar sus datos y, si corresponde, aprobación del comité de ética.]
+**Ética y consentimiento.** [PENDIENTE: consentimiento informado de las personas representadas en las grabaciones de P1, P2 y P3, permiso para publicar sus datos y, si corresponde, aprobación del comité de ética.]
 
 **Financiamiento y conflictos de interés.** [PENDIENTE.]
 
@@ -249,6 +312,8 @@ Hjorth, B. (1970). EEG analysis based on time domain properties. *Electroencepha
 Hudgins, B., Parker, P., & Scott, R. N. (1993). A new strategy for multifunction myoelectric control. *IEEE Transactions on Biomedical Engineering, 40*(1), 82–94. https://doi.org/10.1109/10.204774
 
 Ledoit, O., & Wolf, M. (2004). A well-conditioned estimator for large-dimensional covariance matrices. *Journal of Multivariate Analysis, 88*(2), 365–411. https://doi.org/10.1016/S0047-259X(03)00096-4
+
+Ngeo, J. G., Tamei, T., & Shibata, T. (2014). Continuous and simultaneous estimation of finger kinematics using inputs from an EMG-to-muscle activation model. *Journal of NeuroEngineering and Rehabilitation, 11*, Article 122. https://doi.org/10.1186/1743-0003-11-122
 
 Ojala, M., & Garriga, G. C. (2010). Permutation tests for studying classifier performance. *Journal of Machine Learning Research, 11*(62), 1833–1863. https://www.jmlr.org/papers/v11/ojala10a.html
 
