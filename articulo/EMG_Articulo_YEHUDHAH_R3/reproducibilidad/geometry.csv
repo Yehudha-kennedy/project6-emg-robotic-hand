@@ -1,0 +1,5 @@
+chain,image,Ax_px,Ay_px,Bx_px,By_px,Cx_px,Cy_px,projected_bend_deg
+A,flexion_1.jpg,116,514,226,510,306,565,36.59
+B,flexion_2.jpg,283,505,448,524,554,582,22.12
+C,flexion_2.jpg,342,458,492,482,594,523,12.81
+D,flexion_3.jpg,490,495,255,469,80,460,3.37

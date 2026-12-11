@@ -1,0 +1,7 @@
+record,source_file,block,files,participant_status
+R01,emg_dual_20261207_170911.csv,A,M01-M04,unconfirmed
+R02,emg_dual_20261207_173318.csv,A,M05-M08,unconfirmed
+R03,emg_dual_20261207_174924(1).csv,A,M09-M12,unconfirmed
+R04,emg_dual_20261207_213845(1).csv,B,M13-M16,unconfirmed
+R05,emg_dual_20261207_215027(2).csv,B,M17-M20,unconfirmed
+R06,emg_dual_20261207_221121(1).csv,B,M21-M24,unconfirmed

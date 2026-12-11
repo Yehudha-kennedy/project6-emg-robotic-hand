@@ -31,6 +31,10 @@ Las cifras son exactitudes balanceadas de validación cruzada agrupada por regis
 
 El detalle, con métodos, tablas, figuras, limitaciones y referencias en APA 7, está en **[REPORTE.md](REPORTE.md)**.
 
+## Artículo actualizado
+
+El artículo R3 incorpora los resultados del LDA específico por participante, la validación externa en R06 y la evaluación offline del controlador nuevo. Está disponible en [PDF IEEE](articulo/EMG_Articulo_YEHUDHAH_R3/manuscrito/main.pdf), [PDF institucional](articulo/EMG_Articulo_YEHUDHAH_R3/manuscrito/institutional.pdf) y con sus [fuentes editables y trazabilidad](articulo/EMG_Articulo_YEHUDHAH_R3/README.md). Es una versión de trabajo para revisión de autores; el LDA no está desplegado en el ESP32 y el controlador nuevo se ha evaluado en simulación.
+
 ## Licencia
 
 El código fuente del proyecto que pertenece al titular del repositorio y los dos STL alternativos indicados en [`LICENSE`](LICENSE) se distribuyen bajo MIT. Esta licencia no cubre los datos EMG ni los parámetros de modelos derivados de participantes. Los STL derivados de InMoov conservan la licencia CC BY-NC 3.0, y los demás materiales de terceros mantienen sus avisos y condiciones propios.

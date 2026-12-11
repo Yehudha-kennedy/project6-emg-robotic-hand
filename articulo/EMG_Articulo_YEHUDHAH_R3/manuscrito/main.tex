@@ -1,0 +1,404 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage{amsmath,graphicx,booktabs,tabularx,siunitx,cite,url,stfloats,placeins}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+\ifdefined\InstitutionalEdition
+  \usepackage[top=29mm,bottom=25mm,left=19mm,right=19mm]{geometry}
+  \usepackage{eso-pic}
+  \AddToShipoutPictureBG{\AtPageLowerLeft{\includegraphics[width=\paperwidth,height=\paperheight]{institutional_background.png}}}
+\fi
+\title{A Two-Channel sEMG Interface for a 3D-Printed Robotic Hand: Participant-Specific Recognition and Offline Control Evaluation}
+\author{\IEEEauthorblockN{Isaac M. Gavilanes-Chavez, Ethan Aaron Guevara Lopez, and Yehudhah Kennedy Rodriguez Moran}\IEEEauthorblockA{Yachay Tech University, Ecuador\\Biomechanics of Gait}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Low-channel surface electromyography (sEMG) simplifies acquisition but limits spatial selectivity for independent finger control. This engineering proof of concept integrates a 3D-printed tendon-driven hand, two AD8232 front ends, an ESP32 and five servo channels. In the public project repository, a 20-feature pipeline with participant-specific shrinkage linear discriminant analysis (LDA) achieved leave-one-recording-out balanced accuracy of 61.9\% and 50.6\% for seven movements in two reported participants; fist-versus-opening reached 97.9\% and 87.5\%. A frozen model for participant 2 reached 53.6\% on a held-out source recording. Separately, an offline replay of the new rule-based controller issued correct close and open commands for 30/36 trials each and generated 0.35 resting commands per minute. A distinct four-feature exploratory baseline reached 22.92\% accuracy when transferring between provisional chronological blocks. The LDA was not deployed on the ESP32, and the new controller has not been tested on the physical hand. These results document participant-specific recognition and offline engineering validation, not generalization across users or clinical performance.
+
+\end{abstract}
+
+\begin{IEEEkeywords}
+surface electromyography, robotic hand, ESP32, embedded signal processing, tendon-driven actuation, biomechanics
+\end{IEEEkeywords}
+\section{Introduction}
+A myoelectric interface must translate muscle electrical activity into a mechanical action without confusing involuntary activation, rest and intended motion. Surface electromyography (sEMG) provides a non-invasive means of acquiring such activity, but the voltage at a skin electrode reflects the summed activity of motor units within its detection volume rather than the position or force of a particular finger. Electrode location, contact, signal conditioning and calibration therefore affect the available control information \cite{merletti,yu,tavakoli}.
+
+For a compact hand controller, the relevant trade-off is between the sensing hardware and the specificity of its command vocabulary. Whole-hand closing and opening can exploit broad flexor and extensor recruitment. Individuated finger movement, however, requires selective recruitment of muscle compartments together with stabilization of other digits and joints. Shared musculotendinous structures and neural coupling constrain finger independence even in the intact human hand \cite{xu}. Reducing the number of channels may simplify fabrication and processing, but cannot guarantee that the remaining signals contain enough information to resolve all intended actions.
+
+A second distinction concerns sensing and actuation. Tendon-driven designs can move several linked segments with one motor per digit; separately addressable actuators do not imply that the user's individual finger intentions can be independently decoded. Likewise, a classifier evaluated on previously recorded segments does not measure whether a physical hand follows commands reliably in real time. The evaluation of a low-cost prototype should retain these distinctions rather than combining offline prediction, programmed motor excursions and observed mechanical motion into one performance claim.
+
+The objective of this work was to integrate a two-channel sEMG interface with a printed tendon-driven robotic hand and to characterize both participant-specific recognition and the limits of physical control evidence. The contribution is an engineering prototype with separate workflows for acquisition, retrospective analysis and actuation; a public repository containing the 20-feature, per-participant shrinkage-LDA pipeline; a frozen-model test on a later recording; and offline simulation of a separate rule-based controller. A four-feature model is retained as an explicitly separate exploratory baseline. The study is exploratory: its six source recordings from two reported participants do not establish independent digit tracking, cross-user generalization or clinical efficacy \cite{projectrepo}.
+
+\section{State of the Art}
+The sensing requirement depends on the command repertoire. Yu et al. used two sEMG channels for six hand/wrist gestures \cite{yu}; Tavakoli et al. recognized five actions with a two-channel armband and SVM, reporting 95--100\% for a trained user \cite{tavakoli}. Shaw et al. used a Delsys system with nine participants and six actions, reporting overall accuracy of 93$\pm$2\% \cite{shaw}. Marb\'an Salgado et al. deployed a single-channel neural classifier on an ESP32 \cite{marban}. These studies establish that sparse acquisition can work for defined tasks, but they do not demonstrate that two broad forearm sites can resolve all five fingers under recording-group holdout.
+
+The limitations of channel reduction are particularly apparent when force and wrist posture vary. Pel\'aez Murciego et al. acquired 256 channels in 13 participants and selected eight for online testing; targeted placement improved task completion relative to circumferential placement (median 71.4\% versus 57.1\%), despite similar offline performance \cite{pelaez}. Celadon et al. used a 192-channel grid and force references for selective proportional finger control \cite{celadon}. Electrode location and displacement also affect the features available for classification \cite{qiu,tanaka}. Sampling and preprocessing affect information content \cite{phin}; onset detection and temporal voting address different problems from distinguishing movement classes \cite{carvalho,shinde}.
+
+The NinaPro data descriptor provides an example of linking sEMG to kinematic and clinical context rather than relying on gesture labels alone \cite{atzori}. C\^ot\'e-Allard et al. investigated transfer learning across users using aggregated data \cite{cote}. The present study examines a low-cost, fixed two-region interface with participant-specific shrinkage LDA under recording-group holdout, one frozen same-participant recording test, and a separate rule-based controller evaluated offline. It does not claim a competitive accuracy benchmark. Table~\ref{tab:soa} distinguishes experimental recognition studies from methodological and acquisition studies; reported metrics are not interchangeable across datasets, gestures, validation protocols or physical task outcomes.
+\begin{table*}[!t]
+\caption{Selected myoelectric-interface studies and methodological context. NR = not established in the sources inspected for this comparison; NA = not applicable. Accuracy and online completion are distinct outcomes.}\label{tab:soa}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{.16\textwidth}p{.115\textwidth}p{.105\textwidth}p{.26\textwidth}X@{}}\toprule
+Study & Channels / participants & Rate (Hz) & Task, features or model & Evaluation, reported outcome or limitation\\\midrule
+Yu (2018) \cite{yu} & 2 / NR & NR & Six hand/wrist actions; three features & Sparse sensing; not matched to this seven-class protocol.\\
+Tavakoli (2018) \cite{tavakoli} & 2 / NR & NR & Armband, SVM; five gestures & 95--100\% for a trained user; not cross-recording evidence here.\\
+Shaw (2024) \cite{shaw} & 2 / 9 & NR & Delsys; six actions; SVM, LDA, KNN & Overall accuracy 93$\pm$2\%; different tasks and acquisition.\\
+Marb\'an Salgado (2025) \cite{marban} & 1 / NR & NR & ESP32, ANN & Embedded classifier; distinct from our rule-based controller.\\
+Pel\'aez Murciego (2022) \cite{pelaez} & 256 $\to$ 8 / 13 & 2048 & Eight classes, three wrist postures; TD features, LDA & Offline holdout and online task; median completion 71.4\% (targeted), 57.1\% (uniform).\\
+Celadon (2016) \cite{celadon} & 192 / 9 per test & NR & Force-referenced proportional digit control; LDA, CSP-PE, threshold & Online and offline; reduced channel sets assessed, not two-channel accuracy.\\
+Atzori (2014) \cite{atzori} & Up to 12 / NR & Varies & NinaPro, sEMG and hand kinematics & Data descriptor; contextual reference, not an accuracy benchmark.\\
+C\^ot\'e-Allard (2019) \cite{cote} & NR / 17 or 10 & NR & Transfer learning; 7 or 18 gestures, ConvNets & Offline 98.31\% and 68.98\% for respective datasets; distinct transfer protocol.\\
+Qiu (2025) \cite{qiu} & HD / NR & NR & Electrode placement and gesture categories & Spatial selectivity; not matched to fixed two regions.\\
+Tanaka (2025) \cite{tanaka} & NR / NR & NR & Sliding-window normalization & Electrode-shift robustness.\\
+Phinyomark (2018) \cite{phin} & Varies / NR & Varies & Feature selection and sampling & Methodological evidence, not a device benchmark.\\
+Carvalho (2023) \cite{carvalho} & NA & NA & Review of EMG onset methods & Detection and timing, not independent-digit accuracy.\\
+Shinde (2026) \cite{shinde} & NR / NR & NR & Confidence gating and temporal voting & Rejection and temporal control context.\\
+Present study & 2 reported & 1000 target & Participant-specific 20-feature shrinkage LDA; separate rule-based controller & Recording-grouped seven-class balanced accuracy: 61.9\% / 50.6\%; P2 frozen-source test 53.6\%; controller replay only.\\\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Materials and Methods}
+\subsection{System architecture and electrode placement}
+Two AD8232-based analog front ends acquire signals from the volar and dorsal forearm. The intended targets are the flexor digitorum superficialis and extensor digitorum regions, respectively (Fig.~\ref{fig:electrodes}). The illustrated bipolar spacing is approximately 2--3 cm along the intended muscle-fiber direction; subject-specific anatomical localization and placement repeatability were not independently verified. The channel names denote target regions, not selective recordings from a single muscle. Surface-electrode location and orientation affect the selectivity and repeatability of muscle signals \cite{seniam,merletti,munneke,takala}. The AD8232 is a biopotential front end originally designed for cardiac monitoring; adaptations for sEMG have been described \cite{ad8232,mendes,inafuco}. The digital conditioning described below is defined independently of the analog front-end bandwidth.
+\begin{figure}[!ht]
+\centering
+\begin{minipage}[t]{.46\columnwidth}\centering\textbf{(a)}\par\smallskip\includegraphics[height=4.15cm,width=\linewidth,keepaspectratio]{flexor.png}\end{minipage}\hfill
+\begin{minipage}[t]{.46\columnwidth}\centering\textbf{(b)}\par\smallskip\includegraphics[height=4.15cm,width=\linewidth,keepaspectratio]{extensor.png}\end{minipage}
+\caption{Bipolar electrode placement on the forearm: (a) volar flexor region; (b) dorsal extensor region. RA and LA are sensing contacts and RL is the reference.}\label{fig:electrodes}
+\end{figure}
+
+The signal and control workflow is summarized in Fig.~\ref{fig:workflow}, from the two electrode pairs to the individual tendon actuators.
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth,keepaspectratio]{workflow.png}
+\caption{System architecture of the multigesture controller: (a) two-channel biopotential acquisition; (b) digital signal conditioning and envelope extraction; (c) session calibration; (d) gesture decision and temporal persistence; and (e) servo-driven actuation and programmed digit targets. The 6.5--8.0-cm dimensions refer to digit lengths; the 0.05 criterion refers to normalized activation dominance, not a general activation threshold. The electrodes and modules are schematic representations of target regions and hardware; the motor states are programmed targets, not measured joint positions.}\label{fig:workflow}
+\end{figure*}
+
+The front-end outputs connect to GPIO34 and GPIO35 of the ESP32. The controller processes the two signals independently, estimates muscle activation, and selects a hand pose. Five servo outputs correspond to the thumb, index, middle, ring, and little fingers (GPIO23, 22, 21, 19, and 18, respectively). The electronic circuit was designed in KiCad (Fig.~\ref{fig:schematic}). No external push-button is included; the published firmware retains the board's GPIO0/BOOT input. Its five LED indicators are assigned to GPIO32, 33, 26, 27, and 14, with active-high outputs. The circuit uses a common ground for the sensor, controller and actuator signal references. The LED outputs are active-high; current limiting and an appropriately rated actuator supply are essential electrical design requirements. The supplied bill of materials does not establish the current-limiting implementation or the available peak servo current. Electrical isolation, leakage current and lead-off detection were not validated; the system is not established as suitable for clinical or unsupervised human-connected use.
+\begin{figure*}[!t]
+\centering\includegraphics[width=.72\textwidth,height=.34\textheight,keepaspectratio]{schematic_kicad.png}
+\caption{Electronic schematic of the two-channel sEMG acquisition and five-servo control circuit, designed in KiCad.}\label{fig:schematic}
+\end{figure*}
+
+\subsection{Signal acquisition and digital conditioning}
+The multigesture firmware uses a nominal 12-bit ADC (4096 quantization codes, not 4096 calibrated voltage levels) with 11-dB attenuation and a target sampling interval of 1 ms per channel pair (1000 samples/s/channel). Acquisition and filtering are nominally 1 kHz, decision updates are nominally 100 Hz, and telemetry is nominally 25 Hz; GUI refresh is host-dependent and was not measured. The two ADC conversions are sequential. Effective resolution, absolute accuracy, interchannel skew, analog gain and actual sample rate were not independently measured. Each channel is converted to millivolts and centered by subtracting a fixed 1650-mV offset. Sequential conversion produces ADC-derived millivolt values \cite{espadc}.
+
+The centered signal passes through a causal fourth-order Butterworth band-pass filter with nominal cutoffs of 65 and 150 Hz, followed by two second-order notch filters centered at 60 Hz ($Q=5$) and 120 Hz ($Q=10$). The band-pass stage suppresses low-frequency baseline and motion components and attenuates higher-frequency content. The notch stages target power-line interference and its second harmonic. The eighth-order cascade is implemented as four second-order sections. The final filtered output $y_c[n]$ for channel $c$ is full-wave rectified and smoothed to form an activation envelope:
+\begin{equation}
+e_c[n]=(1-\alpha)e_c[n-1]+\alpha\lvert y_c[n]\rvert,\qquad \alpha=0.01.
+\label{eq:ema}
+\end{equation}
+At the intended 1-kHz rate, the exponential moving average has a nominal time constant of 99.5 ms and a $-3$-dB frequency of approximately 1.60 Hz. This envelope is an amplitude feature, not the original EMG waveform. Filtering and smoothing introduce temporal and spectral trade-offs \cite{merletti}. The selection of sampling rate and feature bandwidth affects the information available for myoelectric recognition \cite{phin}. The narrow band is specific to this implementation; it should not be interpreted as a general-purpose sEMG recording bandwidth.
+
+The original coefficients and reconstruction script accompany the reproducibility material. The EMA has a nominal 10--90\% step rise time of 219 ms, distinct from mechanical latency. The notch coefficients and pole stability were checked numerically in the earlier analysis. Their frequency response is calculated from the published firmware rather than measured from the analog hardware.
+
+\subsection{Project operating modes}
+The software architecture separates acquisition, data analysis and actuation into three project modes. They are complementary workflows rather than concurrent firmware modules. Mode 1 collects sEMG; Mode 2 analyzes saved recordings; Mode 3 actuates the robotic hand. The participant-specific LDA is an offline analysis and is not deployed in Mode 3. The criterion-3 controller is a separate rule-based implementation, distinct from the historical multigesture LED configurations \cite{projectrepo}.
+
+\subsubsection{Mode 1: two-channel acquisition}
+The D3/V3 firmware acquires GPIO34 and GPIO35 using the 12-bit ADC at a target of 1 kHz per pair. It transmits raw ADC values, converted millivolts, sequence numbers, microsecond timestamps, interchannel skew, missed-deadline counts and CRC-16 through a 921600-baud serial link. OWO 3.2.0 receives and checks the frames, displays signals and stores raw and processed columns separately. Its recording protocol defines rest and seven active movements, eight repetitions per class by default, and a planned duration of 404 s. The acquisition GUI uses a causal 20--450-Hz Butterworth band-pass filter, 60-Hz notch and trailing RMS over 150 samples. This mode records labeled data but does not classify online or drive the servos. The public December 7 CSV package uses the earlier dual-channel schema; its labels and repetition semantics do not automatically map to D3/V3. The exact acquisition executable used for those recordings is not established by a firmware hash. The legacy numeric protocol targets 1 kHz at 921600 baud and exports timestamp and channel voltages; the published CSVs are compatible with that family of capture formats, not proof of a particular flashed build.
+
+A pre-recording quality utility for the earlier serial protocols checks saturation, 60-Hz interference, and resting RMS noise through zero-phase 65--150-Hz filtering with notch stages. These operations help identify contact or acquisition problems before interpretation; they are distinct from the D3/V3 frame-integrity checks and the embedded actuation filters.
+
+\subsubsection{Mode 2: retrospective signal analysis}
+The public repository implements a separate offline classifier for each participant and task using shrinkage linear discriminant analysis (LDA; scikit-learn `solver="lsqr", shrinkage="auto"`) after training-fold standardization. Its primary model uses 20 inputs: ten features per channel. From 0.5--3.0 s after the movement cue, the extractor applies a fourth-order zero-phase Butterworth 20--150-Hz band-pass and 60/120-Hz notch filters ($Q=30$), then computes log RMS, log RMS relative to preceding rest, log mean absolute difference, thresholded zero-crossing rate, Hjorth mobility and complexity, Welch mean and median frequency, log power ratio above/below 85 Hz, and log peak 100-ms RMS envelope relative to rest. A session-normalized variant estimates scaling from the full test session and is transductive; it is not the primary deployable estimate. The standardizer and LDA are fitted on the training sources only. This pipeline is not the same as the four-feature exploratory model described below, and neither LDA model is deployed on the ESP32. The feature audit in Table~\ref{tab:features} distinguishes the repository LDA from the separate exploratory baseline \cite{projectrepo}.
+\begin{table}[!t]
+\caption{Feature audit for the repository LDA and separate four-feature exploratory baseline.}\label{tab:features}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}lXX@{}}\toprule
+Feature & Repository LDA & Four-feature baseline\\\midrule
+RMS & Log RMS and rest ratio & No\\
+MAV & Not standalone & No\\
+WL & Log mean absolute difference & Log(1 + mean difference)\\
+VAR & Used within Hjorth measures & Log(1 + SD)\\
+ZC & Thresholded crossing fraction & No\\
+SSC & Thresholded slope-change fraction & No\\
+MDF & Welch median frequency & No\\
+MNF & Welch power-weighted mean & No\\\bottomrule
+\end{tabularx}
+\end{table}
+For a signed segment $x_i$ with $N$ samples, $\mathrm{RMS}=\sqrt{N^{-1}\sum_i x_i^2}$, $\mathrm{MAV}=N^{-1}\sum_i|x_i|$, $\mathrm{WL}=\sum_{i=2}^{N}|x_i-x_{i-1}|$, and $\mathrm{VAR}=N^{-1}\sum_i(x_i-\bar x)^2$. The repository uses $\log(\mathrm{WL}/(N-1))$ and counts thresholded crossings and slope changes as fractions of eligible differences. Its mean frequency is $\sum_k f_k P_k/\sum_k P_k$, while its median frequency is the first bin reaching half of the selected band power. The feature list is not an ablation result and does not establish which descriptors improve discrimination.
+
+\subsubsection{Mode 3: hand actuation and LED feedback}
+The original collective-cycle sketch commands the five servos between 0 and 180 degrees at 3-s intervals without EMG input. The multigesture LED sketch is the alternative used to describe the current sEMG controller. It runs the four-section filter and envelope calculation directly on the ESP32 and selects the actuator targets from session-specific activation patterns. Its internal gesture configurations are 2 (fist and opening), 3 (adds middle-finger movement), and 4 (adds thumb when the calibration check passes). Configuration 4 is the startup default. The five active-high LEDs identify the classified state: green for rest (GPIO32), blue for fist (GPIO33), red for opening (GPIO26), white for middle finger (GPIO27) and yellow for thumb (GPIO14). In calibration, the indicators also identify the requested phase. An indeterminate classification turns off the individual state indicators. The LEDs report the controller decision, not measured joint position. A newly published adaptive candidate, distinct from the active multigesture sketch, uses a 65--150-Hz band-pass, 60/120-Hz notches, a 100-ms RMS envelope (MAV alternative), adaptive resting thresholds and ambiguity/saturation checks. It is a bench candidate only; lead-off monitoring is disabled by default because GPIO32/33/26 conflict with the active LED map. Its simulated checks do not demonstrate physical performance or electrical safety.
+
+\begin{table}[!ht]
+\caption{Project modes and their outputs}\label{tab:modes}
+\centering\small
+\begin{tabularx}{\columnwidth}{@{}lXX@{}}\toprule
+Mode & Primary function & Output \\\midrule
+1 & D3/V3 acquisition and OWO & Labeled raw and processed CSV \\
+2 & Offline signal processing and model exploration & Features, predictions and analysis files \\
+3 & Collective cycle, multigesture, adaptive candidate & Five PWM channels; LEDs in active multigesture sketch \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Session calibration and real-time gesture decision}
+\subsubsection{Preparation and reference acquisition}
+Following power-up, the multigesture firmware samples continuously during a 10-s preparation interval. The automatic calibration sequence begins thereafter; a serial C command can also start calibration. Actuator PWM is detached during calibration. The resting phase lasts 7 s; the first 2 s are discarded, and envelope observations are collected every ten nominal acquisition cycles. For channel $c$, the mean $b_c$ and population standard deviation $\sigma_c$ of these observations define the resting baseline and variability. This is a functional session calibration rather than a calibration of the analog amplifier gain.
+
+\subsubsection{Gesture acquisition and scaling}
+The controller requests three repetitions of fist, opening and middle-finger motion in interleaved order, followed by three thumb repetitions. Each repetition includes 3 s of preparation at rest, 3 s of activation and 2.5 s of relaxation. The initial 0.5 s of activation is discarded, leaving approximately 250 envelope observations per active interval at the nominal 100-Hz observation rate. The mean of each repetition forms a two-component vector; the gesture center $\mu_{g,c}$ is the mean of the three vectors. Nominal calibration duration is $7+12(3+3+2.5)=109$ s, excluding the startup preparation and execution overhead.
+
+For each channel, the scale is defined from resting variability and the largest response of the original three gestures:
+\begin{equation}
+s_c=\max\{1,3\sigma_c,\max_{g\in\{F,O,M\}}|\mu_{g,c}-b_c|\}.
+\end{equation}
+Channel roles are chosen from the ratio $(\mu_{F,c}-b_c)/\max(\mu_{O,c}-b_c,0.001)$. The larger ratio identifies closure, and the other channel is assigned to opening. For the closing channel $i$ and opening channel $j$, the thresholds are
+\begin{align}
+u_i&=b_i+\max(0.25(\mu_{F,i}-b_i),1,2\sigma_i),\\
+u_j&=b_j+\max(0.30(\mu_{O,j}-b_j),1,2\sigma_j).
+\end{align}
+Here $F$, $O$ and $M$ denote fist, opening and middle finger. The minimum increments are in ADC-derived millivolts. The scale-normalized pattern distance is
+\begin{equation}
+d(\mathbf{x},\boldsymbol\mu_g)=\sqrt{\sum_{c=1}^{2}[(x_c-\mu_{g,c})/s_c]^2}.
+\end{equation}
+The original gesture radius is bounded between 0.18 and 0.55 using $1.5$ times the maximum calibration dispersion plus 0.08. An internal leave-one-repetition-out center comparison compares each original gesture vector with the center obtained from the other two repetitions and the competing centers. The channel scales are estimated using all original calibration vectors, including the vector being checked, so this is not a fully held-out validation procedure. Middle-finger recognition requires at least two correct internal comparisons. Thumb calibration computes a separate center and radius without changing the original scales or thresholds. Thumb is enabled only when at least two of three held-out repetitions satisfy its separation rules, its center passes the same test, and none of the original gesture vectors is accepted as thumb. The internal checks govern enablement, not the independent test-data matrix reported below.
+
+\subsubsection{Classification, decision persistence and actuation}
+The main loop filters both channels every nominal millisecond and evaluates the activation vector every ten cycles. In configuration 4, the thumb pattern is checked first. The original classifier then gives priority to a clearly dominant fist under its calibrated amplitude and noise-margin rules, tests the middle-finger pattern when enabled, and falls back to the fist/open threshold classifier. Pattern acceptance requires activity above the resting region, distance within the calibrated radius, at least 0.08 separation from the nearest competing center and a distance no greater than 0.8 times the competing distance. When both fist and opening thresholds are crossed, the normalized dominance difference must exceed 0.05; otherwise the state is indeterminate. Rest or an indeterminate state does not itself command a new pose.
+
+After successful automatic startup calibration, the controller is enabled with the open pose as its initial target. A manually initiated calibration requires a subsequent enable command. Twenty consecutive rest decisions (approximately 200 ms at the target decision rate) are required before PWM is attached. Fist requires ten consecutive decisions, opening twelve, and either isolated finger twenty; a minimum 350-ms interval separates pose transitions. These correspond to nominal persistence intervals of 100, 120 and 200 ms. The busy-wait sampling loop resynchronizes after delays of at least one sampling interval, without logging the actual intervals or missed deadlines in this firmware; timing is nominal. The five servos are updated sequentially as target angles change. LED feedback follows the classifier at the decision rate, whereas the mechanical pose is gated by persistence. Telemetry is emitted at a target of 25 Hz over 115200 baud. Serial X or the retained GPIO0/BOOT input stops PWM; disconnecting PWM does not cut servo power. The programmed intervals characterize controller timing rather than measured end-to-end mechanical latency.
+
+\begin{table}[!t]
+\caption{Gesture-to-actuator mapping}\label{tab:gestures}
+\centering\small
+\begin{tabularx}{\columnwidth}{@{}lX@{}}\toprule
+State & Command \\\midrule
+Rest & Maintain the current pose; initial pose open.\\
+Fist & All five channels move to closed targets.\\
+Open hand & All five channels move to open targets.\\
+Middle finger & Middle-finger channel closed; others open.\\
+Thumb & Thumb channel closed; others open.\\
+Indeterminate & No new pose command.\\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{3D Design, Printing Parameters and Assembly}
+The hand uses the InMoov i2 geometry attributed to Ga\"el Langevin, with project-specific SG90-series pulley adaptation and printed finger, palm, wrist and forearm structures \cite{inmoov,ethanrepo,projectrepo}. Tendons transmit servo motion to the fingers. Tendon-driven mechanisms offer compact actuation but their joint behavior depends on routing, friction, coupling, and mechanical stops \cite{li,daemi}. The documented printing configuration uses PLA and 20\% infill. The inventory specifies 11 files at four perimeters and 0.20-mm layers, one file at five perimeters and 0.20-mm layers, and 11 files at five perimeters and 0.16-mm layers (Table~\ref{tab:print}). The 23 STL files are grouped into the hand (7), pulleys (1), transmission (7), forearm (5) and wrist (3). The adapted design is attributed to Ga\"el Langevin/InMoov under CC BY-NC 3.0 for the attributed meshes. The five servos receive nominal 50-Hz PWM commands over the configured 500--2400-$\mu$s pulse range. Open and closed targets differ by 120 degrees; the thumb uses the opposite command direction to the other fingers.
+
+\begin{table}[!ht]
+\caption{Documented FDM printing parameters}\label{tab:print}
+\centering\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Material & Files & Perimeters & Layer (mm)\\\midrule
+PLA & 11 & 4 & 0.20\\
+PLA & 1 & 5 & 0.20\\
+PLA & 11 & 5 & 0.16\\\midrule
+Total & 23 & \multicolumn{2}{c}{20\% infill}\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Materials and Costs}
+Table~\ref{tab:cost} lists the hardware quantities and current documented material budget. The reference electronic prices are from the market comparators recorded on 9 December 2026; LED, nylon, screw and PLA spool amounts are team-reported. The proportional PLA allocation is approximately 632 g at USD 22 per kilogram. The documented budget is USD 70.84 (USD 69.82 if the kits included all six electrodes), based on price references and reported costs rather than receipts \cite{projectrepo}.
+\begin{table}[!ht]
+\caption{Bill of materials and documented costs (USD)}\label{tab:cost}
+\centering\small
+\begin{tabular}{@{}p{.44\columnwidth}rrr@{}}\toprule
+Component & Qty. & Unit & Total\\\midrule
+ESP32 development board & 1 & 12.99 & 12.99\\
+AD8232 kits & 2 & 10.40 & 20.80\\
+SG90-series servos & 5 & 2.198 & 10.99\\
+Surface electrodes & 6 & 0.1699 & 1.02\\
+5-V battery supply & 1 & 7.88 & 7.88\\
+Indicator LEDs & 5 & 0.20 & 1.00\\
+PLA (g) & 632 & 0.022 & 13.91\\
+Nylon thread (package) & 1 & 2.00 & 2.00\\
+Fixing screws & 5 & 0.05 & 0.25\\\midrule
+Total & & & 70.84\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Biomechanical characterization}
+Five servo coordinates drive the thumb, index, middle, ring and little fingers. Each tendon coordinates motion across the linked finger segments. The wrist and forearm support the assembly; the firmware commands the five digit actuators. Relative to the open pose, the other three target poses define three linearly independent command-space directions: coordinated closure, isolated middle-finger movement and isolated thumb movement. Thus five addressable actuator coordinates coexist with three independent programmed gesture directions; mechanical mobility depends on the joint constraints and tendon routing.
+
+The supplied extension photograph and three lateral flexion views were used for image-plane geometry (Fig.~\ref{fig:geometry}). Three manually identified pivot centers $A$, $B$ and $C$ define successive projected segment vectors $\mathbf{u}=B-A$ and $\mathbf{v}=C-B$. The projected bend is
+\begin{equation}
+\theta_{2D}=\operatorname{atan2}(|u_xv_y-u_yv_x|,\mathbf{u}^{T}\mathbf{v}).
+\end{equation}
+This convention assigns zero to collinear segments. Image-based goniometry motivates the use of segment axes \cite{gungor}; the present measurements are two-dimensional posture descriptors, not full three-dimensional joint excursions. The landmark coordinates and calculation script are supplied. The team-reported lengths describe the digits; individual segment lengths are not specified.
+
+\begin{figure*}[!t]
+\centering\includegraphics[width=.86\textwidth]{posture_geometry.pdf}
+\caption{Prototype geometry from supplied photographs: (a) extension; (b--d) lateral flexion views. Lines join manually selected visible pivot centers. A--D identify projected chains and their intersegment bends, rather than calibrated three-dimensional joint ranges.}\label{fig:geometry}
+\end{figure*}
+
+For a circular pulley with effective winding radius $r_s$, angular travel $\Delta\phi_s$ gives ideal tendon travel $\Delta l=r_s\Delta\phi_s$. Tendon tension $T$ produces servo shaft torque $\tau_s=Tr_s$, and the joint moment is
+\begin{equation}
+\tau_j = T r_j(\mathbf{q}),
+\end{equation}
+where $r_j$ is the perpendicular tendon moment arm at the joint configuration $\mathbf{q}$. The external fingertip moment is $\boldsymbol{\tau}=\mathbf{r}\times\mathbf{F}$. This formulation distinguishes motor torque from the moment delivered at each articulated joint and accounts for the configuration dependence of tendon transmission \cite{li,daemi}.
+
+\subsection{Experimental Tests and Data Analysis}
+The project combines team-reported live prototype demonstrations, offline analysis of archived movements and geometric analysis of photographed postures. The team reports operating four actions: fist closure, opening, middle-finger and thumb movement. The supplied 30-trial repeatability worksheet contains a test plan but no completed outcome fields. The physical demonstration is not a measured recognition test.
+
+The public project repository at the pinned revision contains 24 balanced CSV sub-samples from six December 7 source recordings (R01--R06); each source contributes four files and 56 movement trials. Each sub-sample contains 98,000 rows, including 14 active trials (two of each of seven gestures) and their preceding rest intervals. Each trial retains 4,000 resting and 3,000 movement rows. The two channels, labels, class IDs, repetition IDs, phase and phase timestamps are preserved. The team reports two participants; P1/P2 are repository codes whose source mapping has not been independently verified. The source recordings are grouped as P1/R01--R03 (17:09--17:49) and P2/R04--R06 (21:38--22:11) according to the team-provided mapping. These chronological blocks are not independent verification of participant identity. Each contributes 168 active trials. Because exported timestamps can contain gaps, a 98,000-row sample should not be interpreted as 98 s of continuous elapsed time; filters and windows are confined to trials.
+
+\subsection{Repository LDA validation and controller replay}
+The repository's primary models were evaluated separately for the participant-coded P1 and P2 datasets. Each participant had three source recordings (R01--R03 for P1 and R04--R06 for P2, according to the team-provided mapping); the four associated M-files per source were kept together. Three-fold leave-one-source-out validation trained on two recordings and tested on the third (56 trials per held-out source). Balanced accuracy was averaged over the three held-out sources for each task and participant. Four tasks were evaluated: seven movements, five isolated fingers, fist versus opening, and four gestures. The latter subset (fist, opening, thumb and ring finger) was selected after inspecting P1 results, so the P1 four-gesture estimate is optimistic. These folds estimate same-participant recording transfer, not transfer to an independent participant.
+
+For a one-time same-participant external check, the frozen P2 v2 model used only R04 and R05 for training and was evaluated on the complete R06 recording (56 trials for seven classes). Task-specific subsets contained 40 five-finger, 16 binary and 32 four-gesture trials. Separately, the frozen P1 model was applied to each of P2's three source recordings to describe cross-participant transfer; no model was refitted on P2 for this analysis.
+
+The new criterion-3 controller was evaluated separately from the LDA. The C++ control core was checked with 21 synthetic requirement cases and the Arduino sketch with seven simulated-ESP32 cases. For offline waveform replay, the controller was calibrated from initial rest and the first two fist/opening repetitions in each of six complete recordings; the remaining six fist and six opening attempts per recording were scored. Resting commands were counted over the 17.0 min of replayed rest. These software and waveform checks do not constitute a test of the controller on the physical hand.
+
+\subsection{Four-feature exploratory baseline}
+The four-feature analysis is post hoc and separate from the repository's 20-feature LDA. All 24 CSV files were read through the repository connector. Rows were grouped by original recording, repetition and label; the first 500 movement rows were omitted and the following 2500 used once, without overlapping windows. Each channel supplied two dimensionless descriptors, $\log(1+\mathrm{SD}/1\,\mathrm{mV})$ and $\log(1+\overline{|\Delta x|}/1\,\mathrm{mV})$, where SD is population standard deviation and $\overline{|\Delta x|}$ is mean successive-sample absolute difference. Features were rounded to 0.001 during export. The four-input linear layer uses seven outputs, cross-entropy, Adam (learning rate 0.01, weight decay 0.05), 300 epochs and seed equal to the zero-based fold index; standardization was fitted only on each training fold. This analysis is exploratory, not a prespecified or directly comparable model benchmark.
+
+For this four-feature analysis, the primary protocol leaves out one of six complete original recordings at a time (280 training and 56 test trials per fold). Two additional protocols hold out either an entire chronological block (168/168 trials) or one recording within its own block (112/56 trials). Each active trial receives one held-out prediction. Block membership is not a verified participant label, so this is not leave-one-subject-out validation. Rest intervals were excluded from classifier training and scoring. The models therefore do not estimate false active commands during rest. No participant-level confidence interval is warranted from two reported participants. Pooled accuracy, balanced accuracy, class precision, recall, F1, macro-F1 and weighted-F1 are descriptive. The reproducibility package contains exported features, predictions, matrices, metrics and the regeneration script.
+
+\FloatBarrier
+\section{Results}
+\subsection{Prototype integration}
+Figure~\ref{fig:prototype} shows the assembled hand from the palm and actuator sides. The team reports qualitative operation of the four configured actions; no trial-level success counts or synchronized motion records were supplied. The photographs and reported operation document the integration of the sensing, control and mechanical subsystems.
+\begin{figure}[!t]
+\centering\includegraphics[width=.95\columnwidth]{prototype.png}
+\caption{Assembled prototype, palm and servo/tendon sides. }\label{fig:prototype}
+\end{figure}
+
+\subsection{Reconstructed digital filter response}
+The four firmware sections were reproduced numerically at the intended sampling rate. Their coefficients matched the specified Butterworth and notch designs within rounding tolerance, and all digital poles lie inside the unit circle. Figure~\ref{fig:filter} shows the calculated response, including rejection at 60 and 120 Hz. In particular, the 120-Hz notch suppresses components within the nominal band-pass range. The calculated response characterizes the digital conditioning stage at its nominal sampling rate.
+\begin{figure}[!t]
+\centering\includegraphics[width=\columnwidth]{filter_response.pdf}
+\caption{Calculated magnitude response of the Butterworth stage and complete digital cascade at nominal 1 kHz. The shaded region is the 65--150-Hz band-pass design interval.}\label{fig:filter}
+\end{figure}
+
+\subsection{Data integrity}
+The 24 CSV files contain 2,352,000 data rows, comprising 1,344,000 rest rows and 1,008,000 movement rows (336 trials). The structural audit found no missing/non-numeric fields in the checked columns and no violations of the expected rest/movement group sizes. It counted 238 repeated rows, 274 consecutive equal timestamps, and 674 timestamp increments greater than 1 ms (including export boundaries); no backward timestamps were found. The export is not resampled, so the features describe the retained row sequence. Endpoint values of 142 and 3155 mV warrant investigation for possible acquisition limits; ADC-derived range alone does not establish saturation. No sensor-level reference was available to quantify clipping, noise or motion artifact reliably. The six source recordings are available in the public project repository, but the R2 four-feature audit did not include a row-by-row comparison between those captures and its retrieved sub-sample copies \cite{projectrepo}.
+
+\begin{table}[!t]
+\caption{Public sub-sample coverage by source recording}\label{tab:coverage}
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Origin & CSV & Rows & Active trials & Block\\\midrule
+R01--R03 & 12 & 1,176,000 & 168 & A\\
+R04--R06 & 12 & 1,176,000 & 168 & B\\\midrule
+Total & 24 & 2,352,000 & 336 & --\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Repository LDA and controller results}
+Table~\ref{tab:repository-lda} reports the primary, participant-specific LDA results from the public project repository. In leave-one-source-out validation, seven-movement balanced accuracy was 61.9\% for P1 and 50.6\% for P2, above the 14.3\% uniform baseline. The binary fist/opening task reached 97.9\% and 87.5\%; five-finger recognition reached 60.0\% and 59.2\%. Four-gesture performance was 93.8\% and 71.9\%, with the P1 estimate optimistic because the task subset was selected using P1 results. These are balanced accuracies averaged across three source-level folds per participant, not physical movement-success rates.
+\begin{table}[!t]
+\caption{Participant-specific repository LDA balanced accuracy under leave-one-source-out validation}\label{tab:repository-lda}
+\centering\small
+\begin{tabular}{@{}lrr@{}}\toprule
+Task (uniform baseline) & P1 (\%) & P2 (\%)\\\midrule
+Seven movements (14.3\%) & 61.9 & 50.6\\
+Five fingers (20.0\%) & 60.0 & 59.2\\
+Fist versus opening (50.0\%) & 97.9 & 87.5\\
+Four gestures (25.0\%) & 93.8$^{*}$ & 71.9\\\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize $^{*}$The four-gesture task set was selected after inspecting P1 results; its P1 estimate is optimistic.
+\end{table}
+
+The frozen P2 model trained on R04--R05 reached 53.6\% balanced accuracy for seven movements, 55.0\% for five fingers, 87.5\% for fist versus opening and 68.8\% for four gestures on the held-out R06 source (56, 40, 16 and 32 trials, respectively). This is one recording-level test from the same reported participant and does not establish participant-independent generalization. When the P1 model was transferred to P2 sources, seven-movement balanced accuracy was 25.0\%, 25.0\% and 26.8\%; binary accuracy was 56.2\%, 56.2\% and 81.2\%. The contrast supports participant-specific calibration as a current requirement.
+
+The new controller passed 21/21 synthetic requirement checks and 7/7 simulated-sketch checks. On offline replay of the six recordings, it issued the expected close command in 30/36 fist trials and the expected open command in 30/36 opening trials. Six commands occurred during 17.0 min of replayed rest (0.35/min); two changed the simulated hand position. No physical trial counts are available for this new controller. The team separately reports qualitative finger movement with the historical LED firmware, but the acquisition CSVs contain no synchronized servo-state record.
+
+The four-feature exploratory model below is a different analysis, with a different feature set and pooled evaluation across all six recordings. Its metrics are not a head-to-head comparison with the repository LDA results.
+
+\subsection{Four-feature exploratory results}
+\begin{table}[!ht]
+\caption{Separate four-feature exploratory model: held-out classification by protocol (seven active classes)}\label{tab:fileperf}
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Protocol & Correct/total & Acc. (\%) & Macro-F1 (\%)\\\midrule
+Recording holdout & 130/336 & 38.69 & 34.69\\
+Within A & 86/168 & 51.19 & 50.10\\
+Within B & 77/168 & 45.83 & 40.72\\
+Within pooled & 163/336 & 48.51 & 46.71\\
+B $\to$ A & 40/168 & 23.81 & 13.17\\
+A $\to$ B & 37/168 & 22.02 & 16.62\\
+Across pooled & 77/336 & 22.92 & 15.17\\\bottomrule
+\end{tabular}
+\end{table}
+Across six recording-held-out folds, 130 of 336 trials were classified correctly (38.69\% accuracy and balanced accuracy; macro-F1 and weighted-F1 34.69\%). Fold accuracy ranged from 30.36\% to 50.00\%. Fist was the most consistently recognized class (40/48), followed by extension (27/48) and thumb (25/48). Only one of 48 index trials was correctly assigned. Across five isolated-digit classes, 63 of 240 trials were identified correctly (26.25\%). Holding out a full chronological block reduced pooled accuracy to 22.92\% and digit recall to 8/240 (3.33\%); class performance and both directions are shown in Fig.~\ref{fig:confall}. The within-block and across-block protocols have different training sets and cannot be treated as paired population estimates. Their contrast identifies a possible recording-condition shift, not a verified between-person effect.
+\begin{figure*}[!t]
+\centering\includegraphics[width=.99\textwidth]{confusion_grouped.pdf}
+\caption{Actual held-out confusion matrices for the seven active classes. Cell labels are counts; shading is row-normalized percentage. (a) six recording-held-out folds pooled; (b,c) chronological block transfer; (d,e) recording holdout within each block. Blocks are provisional groupings, not confirmed participant identities. Rest was not scored.}\label{fig:confall}
+\end{figure*}
+\begin{table}[!ht]
+\caption{Separate four-feature model: class metrics under recording holdout (48 trials/class)}\label{tab:recall}
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Class & Correct & Precision & Recall & F1\\\midrule
+Ring & 14 & 56.0 & 29.2 & 38.4\\
+Extension & 27 & 32.5 & 56.2 & 41.2\\
+Index & 1 & 11.1 & 2.1 & 3.5\\
+Middle & 17 & 34.7 & 35.4 & 35.1\\
+Little & 6 & 26.1 & 12.5 & 16.9\\
+Thumb & 25 & 32.5 & 52.1 & 40.0\\
+Fist & 40 & 57.1 & 83.3 & 67.8\\\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Precision, recall and F1 are percentages; class support is equal.
+\end{table}
+
+\subsection{Digit geometry and actuation}
+Table~\ref{tab:digits} summarizes the team-reported digit lengths and the open and closed command values in the current multigesture firmware. The index is the longest digit (8.0 cm), followed by the middle (7.8 cm), ring (7.5 cm), little (7.0 cm) and thumb (6.5 cm). All five servo channels span 120$^\circ$ ($2\pi/3$ rad); the thumb reverses the direction of the four other actuators.
+\begin{table}[!t]
+\caption{Digit dimensions and programmed servo endpoints}\label{tab:digits}
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Digit & Length (cm) & Open & Closed & Span\\\midrule
+Thumb & 6.5 & 150$^\circ$ & 30$^\circ$ & 120$^\circ$\\
+Index & 8.0 & 30$^\circ$ & 150$^\circ$ & 120$^\circ$\\
+Middle & 7.8 & 30$^\circ$ & 150$^\circ$ & 120$^\circ$\\
+Ring & 7.5 & 30$^\circ$ & 150$^\circ$ & 120$^\circ$\\
+Little & 7.0 & 30$^\circ$ & 150$^\circ$ & 120$^\circ$\\\bottomrule
+\end{tabular}
+\end{table}
+The lateral photographs reveal coordinated segment bending. Four visible three-pivot chains yield image-plane bends of 37$^\circ$, 22$^\circ$, 13$^\circ$ and 3$^\circ$ (Fig.~\ref{fig:geometry}). These values describe the marked chains in the captured postures. Chain labels are used because the oblique views do not consistently identify every digit and joint. The frontal image shows the extended configuration, while the lateral images show changes in segment alignment.
+
+For the 120$^\circ$ command span, the ideal winding displacement is $2.094r_s$ (in the same length unit as $r_s$). As a component-level reference, TowerPro specifies 1.8 kgf\,cm stall torque at 4.8 V for its analog SG90, equivalent to 0.177 N\,m \cite{sg90}. The project BOM lists SG90N units; the reference rating is not assigned to the installed variant or to the finger joints. The pulley inventory records a 5.10-mm nominal shaft accommodation, which is not the effective tendon winding radius. The torque equations retain the actual moment arms and tension as variables. For each digit $i$, the effective joint moment is $\tau_{j,i}=\eta_i\tau_{s,i}r_{j,i}/r_{s,i}$, where $\eta_i$ represents transmission efficiency. The five reported digit lengths define distinct geometric scales, while the equal command excursions define the actuator-space travel. The nominal component rating is common to the SG90 reference, but the delivered moment depends on each pulley, tendon route, joint configuration, and load. Table~\ref{tab:torque} reports the per-digit relationships without substituting an arbitrary fingertip force or an unmeasured moment arm.
+\begin{table}[!ht]
+\caption{Digit geometry and actuator torque relationships}\label{tab:torque}
+\centering\small
+\begin{tabular}{@{}lrrl@{}}\toprule
+Digit & Length (mm) & Ref. (N m) & Joint moment \\\midrule
+Thumb & 65 & 0.177 & $T_t r_{j,t}$ \\
+Index & 80 & 0.177 & $T_i r_{j,i}$ \\
+Middle & 78 & 0.177 & $T_m r_{j,m}$ \\
+Ring & 75 & 0.177 & $T_r r_{j,r}$ \\
+Little & 70 & 0.177 & $T_l r_{j,l}$ \\\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Ref.: SG90 manufacturer stall-torque rating at 4.8 V, not a measured joint moment or confirmed SG90N rating.
+\end{table}
+
+\FloatBarrier
+\section{Discussion}
+The main result is that the repository's participant-specific 20-feature LDA can separate some movement classes within held-out recordings from the same participant-coded dataset: seven-movement balanced accuracy was 61.9\% for P1 and 50.6\% for P2, and fist-versus-opening was 97.9\% and 87.5\%. Five-finger recognition was lower (60.0\% and 59.2\%). The four-gesture P1 result is optimistic because that task subset was selected after inspecting P1. A frozen P2 model retained 53.6\% balanced accuracy on R06, whereas direct transfer of P1's model to P2 sources was poor for seven movements (25.0--26.8\%). Together these results support participant-specific calibration as a useful engineering capability, not generalized or independent finger control. The P1/P2 mapping follows the team's repository labels and has not been independently verified. The separate four-feature model's 26.25\% pooled digit recall and 22.92\% cross-block accuracy are exploratory and cannot be directly compared with the repository LDA because their inputs and evaluation summaries differ.
+
+Earlier low-channel systems show that a compact interface can succeed for defined actions \cite{yu,tavakoli,shaw,marban}. Their reported performance is not a ranking against this prototype: gestures, acquisition, movement references and evaluation partitions differ. The repository LDA uses recorded 2.5-s segments and is not deployed on the ESP32. The separate rule-based controller's 30/36 close and 30/36 open results, plus 0.35 resting commands per minute, come from offline replay and software simulation; they do not measure live command-to-motion success. The distinction between offline classification and online task completion observed in electrode-selection studies \cite{pelaez} is relevant here. Temporal persistence and calibration may help the engineering design, but the current evidence does not establish rejection of unknown gestures, physical reliability or electrical safety \cite{carvalho,shinde}.
+
+The mechanical evidence establishes the geometry of an assembled tendon-driven mechanism and its nominal servo targets. Friction, tendon slack and configuration-dependent moment arms can alter realized joint motion \cite{li,daemi}. Photographed image-plane bends and manufacturer reference torque are not substitutes for instrumented joint ranges, output forces or repeatability. The material budget is a component estimate, not a verified procurement cost or economic comparison with commercial prostheses.
+
+\section{Limitations}
+\subsection{Individual-digit discrimination and musculotendinous morphology}
+Reliable training for independent control of all five digits could not be established with the available signals and labels. In particular, the current electrode arrangement observes two broad forearm regions, not five independent physiological control sources. The flexor digitorum superficialis (FDS) and flexor digitorum profundus (FDP) contain compartments whose tendons serve digits two through five; FDS primarily flexes the proximal interphalangeal joints and FDP the distal interphalangeal joints. The extensor digitorum also distributes force to multiple digits, with intertendinous connections on the dorsal hand. Shared muscle architecture, connective-tissue coupling and neural coactivation contribute to unintended motion or force in adjacent digits (finger enslaving) \cite{xu}. The thumb has specialized muscles, including flexor pollicis longus, and intrinsic thenar muscles; the selected two forearm sites do not selectively record all of these sources.
+
+The tendons transmit force; they are not the source of the electrical activity recorded by sEMG. The measured signal is a spatial mixture of motor-unit activity, affected by tissue conduction, electrode placement and co-contraction. As a conceptual model, a two-channel observation can be written as $\mathbf{x}(t)=\mathbf{A}\mathbf{a}(t)+\boldsymbol\epsilon(t)$, where $\mathbf{a}$ denotes latent muscle-source activities, $\mathbf{A}$ a mixing matrix with two rows and $\boldsymbol\epsilon$ residual noise and artifacts. This simplified model is illustrative, not a fitted model of the prototype. Without additional constraints or measurements, multiple source patterns can produce similar observations; reducing them to amplitude envelopes may discard further discriminative information. The results do not prove that individual-digit sEMG classification is physiologically impossible: high-density recordings and force-referenced approaches have demonstrated more selective control \cite{celadon}. They establish that reliable independent decoding was not demonstrated under the current acquisition and analysis conditions.
+
+\subsection{Effort ratings, reference labels and supervised learning}
+A future acquisition protocol could incorporate a standardized Borg category-ratio scale (e.g., CR10) to record each participant's perceived local exertion during a defined task \cite{borg,mcgorry}. Such ratings could characterize differences in activation intensity and fatigue, assist in stratifying repetitions, and serve as auxiliary annotations for model development. They are subjective and do not identify which finger moved, establish force, or provide EMG onset and offset ground truth. The available recordings contain no documented Borg scores; assigning retrospective ratings from voltage traces would introduce unsupported labels. The project team lacks specialist expertise to independently validate physiological annotations. Consequently, a trained clinician or human-movement specialist should design the labeling protocol and review ambiguous trials; the participants themselves should report perceived effort. Independent synchronized finger kinematics (e.g., a calibrated glove or video) and, where appropriate, force measurements should establish objective movement references. Annotation rules, disagreements and missing values should be documented before training. Any improvement in a neural network from adding effort ratings remains a hypothesis requiring a prospective comparison, not a result of this study.
+
+\subsection{Dataset, participant grouping and reference labels}
+The 24 exported files derive from six original recordings and are not independent biological replicates. The team reports two participants and the repository labels their sources P1/P2; that mapping was not independently verified. Three source recordings per person-coded group support only exploratory within-group validation. Electrode repositioning, fatigue, contraction intensity, wrist posture and signal quality may influence classification. No synchronized force or kinematic reference validates the prompted movement labels. Rest was not scored by either LDA classifier, so those models do not estimate false active commands. Timestamp duplication and discontinuities limit interpretation of spectral and timing estimates. The repository's 20-feature LDA and the four-feature baseline have not been compared in a matched, prespecified ablation with identical folds and metrics.
+
+\subsection{Hardware, firmware and physical validation}
+The historical multigesture LED firmware and the new criterion-3 controller are separate implementations. The team reports qualitative motion under the historical LED firmware, but its acquisition files have no synchronized servo-state log. The new controller passed software checks and offline waveform replay but has not been compiled for the target board, uploaded or tested on the physical hand. Neither its simulated resting-command rate nor its replay success counts are live hardware measurements. The active firmware lacks independent position feedback; AD8232 analog bandwidth, effective ADC resolution and assembled-hardware interference were not characterized. No completed repeatability trials, synchronized command-to-motion measurements, actuator load tests or calibrated 3D joint ranges were supplied.
+
+\section{Future Work}
+A prospective protocol should document anonymous participant-to-recording mapping, electrode placement, contraction intensity, synchronized finger kinematics and force, and independent specialist-reviewed labels. It should compare spatially richer acquisition and feature sets under matched conditions, split by independent participant and recording, fit preprocessing only on training folds, and assess both active and resting classes, rejection, false commands, latency and mechanical repeatability. Borg CR10 can be tested as a complementary effort descriptor, not a substitute for a movement reference. Human-participant research and electrical-safety review are required before further connected-human experiments.
+
+\section{Conclusion}
+The project integrates two-channel sEMG acquisition, a five-servo tendon-driven hand, a public 20-feature participant-specific LDA pipeline and a separate rule-based controller. Recording-grouped LDA balanced accuracy reached 61.9\% and 50.6\% for seven movements in P1 and P2; fist-versus-opening reached 97.9\% and 87.5\%. A frozen P2 model reached 53.6\% on a held-out source from the same participant-coded group. Offline controller replay yielded 30/36 correct close and 30/36 correct open commands, with 0.35 resting commands per minute over replayed signals. These outcomes document participant-specific offline recognition and software-level control evaluation. The LDA is not deployed on the ESP32, and the new controller has not been tested physically; therefore the results do not establish independent digit control, cross-user generalization, live reliability or clinical utility.
+
+\section*{Data and Code Availability}
+The public repository revision \cite{projectrepo} contains the 24 balanced CSV sub-samples, six complete source recordings, the archived exclusion, manifests, participant-specific LDA JSON parameters, feature and training code, controller firmware and evaluation sources. The repository owner reports written consent from all represented participants and course/institutional authorization for public sharing of the signals, metadata and derived model parameters (10 December 2026). This report does not establish the applicable ethics-committee determination, de-identification status or permission for unrestricted reuse. EMG data and model parameters have no separate reuse licence; the repository's MIT licence covers owner-held source code and two specified alternate STL files, while third-party CAD terms remain separate. Its public GitHub Actions workflow skips data processing. The accompanying reproducibility directory retains the separate four-feature exports, predictions, metrics and analysis code. Participant/source mapping and author declarations require author review before submission.
+
+\section*{Acknowledgment}
+ChatGPT (OpenAI, GPT-6.2) assisted with literature discovery, manuscript restructuring and drafting, statistical consistency checks, grouped baseline analysis and revision of the Introduction, State of the Art, Methods, Results, Discussion, Limitations and Conclusion. The revision also consulted the Scientific Agent Skills workflow \cite{kdense}. The revised text and references require author verification and approval before submission.
+
+% Explicit IEEE-style bibliography enables builds without BibTeX.
+% To use BibTeX instead: replace the next line with \bibliographystyle{IEEEtran} and \bibliography{references}.
+\input{references_ieee.tex}
+\end{document}

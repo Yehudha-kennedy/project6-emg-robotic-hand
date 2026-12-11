@@ -1,0 +1,8 @@
+,Ring,Extension,Index,Middle,Little,Thumb,Fist
+Ring,0,0,0,1,2,0,5
+Extension,0,1,1,0,5,1,0
+Index,0,1,2,0,2,1,2
+Middle,0,0,0,4,0,0,4
+Little,0,0,0,0,3,0,5
+Thumb,0,0,0,1,0,7,0
+Fist,0,0,0,0,0,1,7

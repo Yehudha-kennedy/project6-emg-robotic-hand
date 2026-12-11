@@ -1,0 +1,13 @@
+{
+  "csv_count": 24,
+  "rows": 2352000,
+  "trial_count": 336,
+  "predictions": 1008,
+  "primary_correct": 130,
+  "block_correct": 77,
+  "within_correct": 163,
+  "references": 31,
+  "labels": 19,
+  "figures": 9,
+  "status": "PASS (local consistency and compilation logs; not external scientific validation)"
+}
