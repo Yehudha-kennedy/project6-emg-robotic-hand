@@ -1,0 +1,5 @@
+# Original illustrations
+
+The reference document supplied by the authors has SHA-256 `cbca266c25b01640d587c6f4fe25c182338c0527457cdc4da1cdd7d73c7179c4`. All six source files for Figures 1 through 5 come verbatim from R3. The two anatomical panels use the original LaTeX labels. All nine decoded RGB arrays agree with the corresponding PDF objects. Figure 4 retains its original vector paths, panel IDs and angle text over four photos. Its PDF page box matches the embedded form. The original schematic is a raster PNG with a mask. Its roughly 161 ppi in the reference limits enlargement.
+
+The manifest gives original image coordinates in PDF points from the upper left and one row per image object. BG is the shared page artwork one directory above. No screenshot, background removal, redraw or resolution enhancement was used. Credit follows the three original authors and institutional artwork. Underlying illustration rights remain with their holders. Run scripts/originals.py with the source PDF as its argument for comparison.
