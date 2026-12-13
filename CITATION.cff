@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite the R4 manuscript and record the exact Git revision used."
+title: "Two-Channel Surface EMG Control of a Printed Robotic Hand: Gesture Recognition, Command Reliability, and Embedded Resource Use"
+type: software
+authors:
+  - family-names: "Gavilanes-Chavez"
+    given-names: "Isaac M."
+    affiliation: "Yachay Tech University, Ecuador"
+  - family-names: "Guevara Lopez"
+    given-names: "Ethan Aaron"
+    affiliation: "Yachay Tech University, Ecuador"
+  - family-names: "Rodriguez Moran"
+    given-names: "Yehudhah Kennedy"
+    affiliation: "Yachay Tech University, Ecuador"
+version: "R4"
+repository-code: "https://github.com/Yehudha-kennedy/project6-emg-robotic-hand"
