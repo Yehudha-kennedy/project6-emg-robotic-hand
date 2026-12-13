@@ -16,4 +16,6 @@ Base `9bc2d076c7a7643e276cfe58736b4f31a69ca6d2` was a clean checkout of public m
 | docs/DATA_RELEASE.md, LICENSE, docs/THIRD_PARTY_NOTICES.md | Owner reports consent for existing published signals, metadata and LDA parameters. No additional data licence or ethics determination follows. Preserve InMoov attribution and CC BY-NC 3.0 scope. Private telemetry stays outside Git, published results use coded summaries. |
 | .github/workflows/modelo.yml | Public branch skips checkout and training. No new hosted signal processing. Independent local environments isolate the original workflow, host tests and Arduino builds. |
 
+The [Figure 3 review](../hardware/wiring/README.md) separates the historical LED state prompts from the two binary programs and documents the GPIO27 versus GPIO26 extensor lead-off conflict. Both KiCad sources and the R3 schematic image are unchanged.
+
 Quantitative checks are in results/metrics and data/manifests. R3, trained files, source CSVs, schematics, firmware and CAD are read-only inputs throughout.
