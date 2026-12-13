@@ -1,0 +1,3 @@
+# R4 institutional paper
+
+Start with [compilation instructions](manuscrito/README_COMPILE.md). The manuscript uses the original wrapper, class, author order, background and original Figures 1, 2, 4 and 5. Figure 3 uses the [supplied module diagram](../../hardware/wiring/README.md). [Figure provenance](manuscrito/figures/original/FIGURE_PROVENANCE.md) records image-level checks. The main article has two columns. The supplementary atlas uses full-width figures. [Methods](../../docs/Experimental_Protocol_and_Metrics.md) and [reproduction](../../docs/Reproducibility_Report_R4.md) describe the local analysis.

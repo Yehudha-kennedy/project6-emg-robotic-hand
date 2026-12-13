@@ -1,0 +1,57 @@
+\section{Experimental and Computational Results}
+\subsection{Quality and replication}
+The six selected sources contained 394 time differences other than 1 ms, including 351 repeated millisecond values. Their overall rates ranged from approximately 999.98 to 1000.23 pairs/s. The 308 exactly repeated rows remained within their original source groups. These observations cannot resolve packet loss or interchannel skew. At 100 Hz the calculated controller group delay was 8.03 ms. All poles lay inside the unit circle. The 120-Hz rejection band splits the nominal passband, as shown in Fig.~\ref{fig:filters}.
+
+Across five early files, nearest centroid correctly classified \reshistHit{} of \reshistN{} eligible segments. Accuracy was \reshistAcc\%, BA \reshistBA\% and macro F1 \reshistF\%. An always-rest rule would score 50\% accuracy on this pool because 163 segments were rest. Only the dual-channel file included opening. Its six correct opening labels out of eight therefore provide little information about between-recording reliability. A separate four-feature linear model from the R3 analysis reproduced 77 correct predictions in 336 trials under transfer between its two provisional blocks.
+
+\subsection{Personalized and transfer results}
+Table~\ref{tab:lda} gives the reconstructed predictions from the 20-feature pipeline. The drop from fist versus opening to individual fingers occurred in both participant codes. For seven actions, training entirely on the other code reduced BA to \resxferA\% for P1 and \resxferB\% for P2. The earlier frozen P2 classifier scored \resfrozenBA\% on R06. This is a single same-participant source test.
+
+\smalltable{lda}{Personalized grouped LDA. Scores and conditional source intervals in percent. Precision and F1 are macro averages.}
+
+The finger errors were concentrated in different pairs (Fig.~\ref{fig:confusion_fingers}). P1 produced nine index-to-thumb and nine middle-to-ring errors in 24 cues per class. P2 produced seven ring-to-little errors in 24 ring cues. The closest regularized centroids were middle and ring for P1 and ring and little for P2. Mean silhouette values were $\ressilA$ and $\ressilB$, respectively. This agreement between local proximity and specific errors gives a concrete account of overlap. The distances, unlike the confusion matrices, use the full descriptive sample.
+\wideplot{confusion_fingers}{.94}{Individual-finger LDA under source holdout. Each row contains 24 trials and sums to 100\% before rounding. Rows are cues and columns are predictions.}
+
+\subsection{Memory and host costs}
+Table~\ref{tab:memory} distinguishes binary length, application Flash, static data and the largest individual compiler-reported frame in each sketch. The compatible updated build used 25.30\% of the application partition and 9.28\% of the reported data budget. It reserves 2,400 bytes for two 300-float envelope buffers, 64 bytes for filter states and 6,000 bytes for three calibration arrays. The additional memory relative to acquisition includes libraries and control logic.
+\smalltable{memory}{Compiled sizes in bytes. The asterisk identifies the compatible build. Frame excludes nested calls.}
+
+For $F$ features and $K$ scores, standardization requires $F$ subtractions and divisions. The subsequent affine rule,
+\begin{equation}
+\hat{k}=\arg\max_k\left\{b_k+\sum_{j=1}^{F}w_{kj}
+\frac{x_j-\mu_j}{\sigma_j}\right\},
+\end{equation}
+uses $KF$ multiply--accumulates and $K-1$ comparisons after scaling. A dense float32 export needs $4[2F+K(F+1)]$ bytes. Seven scores with 20 features therefore need 748 bytes. This is a storage calculation. None of the firmware images contains this model. Median host prediction took \restimeA{} and \restimeB{} $\mu$s for P1 and P2. The two-channel feature call alone took approximately 1.41 ms, excluding filtering and envelope construction.
+
+\subsection{Commands and failure modes}
+All 21 control tests and seven simulated-sketch tests passed, including lead-off, prolonged saturation, a flat input, a delayed sample, timeout and recovery. All six selected recordings calibrated, one on retry. The excluded low-amplitude source failed calibration. The early dual-channel file calibrated with reversed channel roles. These challenges were kept separate from the six-source result.
+
+The original harness counted 30 successful closures and 30 openings out of 36 cues each. Ten cues triggered no order and two failed the direction criterion. Median cue-to-order times were \rescloseT{} s and \resopenT{} s for successful closures and openings. Removing forced initialization preserved the aggregate hit count. Restricting evaluation to cues after the final calibration example gave \reslateHits/\reslateN{} successes. This removes five earlier cues from scoring while retaining their contributions to the replay state.
+
+Six rest commands occurred over approximately 17 min (\resrestRate/min), two of which changed the simulated hand state. The binary controller also issued closing orders in 13 and opening orders in 86 of 240 digit-cue windows. These windows can overlap in the two tallies. Alternate RMS windows of 50 and 200 ms yielded 50 and 59 successful commands, respectively. The shorter window also reduced rest orders. Figure~\ref{fig:replay} shows how response and specificity can change together.
+\wideplot{replay}{.95}{Cue-to-order timing for accepted trials and matched software perturbations. The reference uses a 100-ms RMS envelope. Every perturbation was applied before calibration and evaluation.}
+
+\subsection{Geometry and cost}
+The four projected bends recomputed from manual pivots were $36.59^\circ$, $22.12^\circ$, $12.81^\circ$ and $3.37^\circ$. They agree with the rounded annotations in Fig.~\ref{fig:geometry}. The mesh audit covered 23 primary and two alternative files. Assuming millimeter coordinates, the primary five-pulley set spans approximately $35.28\times51.99\times10.00$ mm. Its closed mesh volume is 8.82 cm$^3$. These dimensions describe the file, including part arrangement.
+
+The inventory estimates 632 g of PLA with 20\% gyroid infill, 0.16--0.20 mm layers and four or five perimeters. These are planning values. The original bill of materials totals USD 70.84, or USD 69.82 if all electrodes were included. A separate repository estimate of USD 70.76--78.26 covers a different replacement basket. University provision explains the team-reported zero out-of-pocket expense. None of these figures measures manufacturing labor or full lifecycle cost.
+
+\section{Independent Session Evaluation and Controller Telemetry Analysis}
+The separate archive contains five distinct CSV streams with \reslogN{} rows spanning \reslogT{} s (Table~\ref{tab:telemetry}). Intervals have a median of 50 ms. The fields describe envelopes, thresholds, calibration phases, predicted states, abort flags and commanded hand states. They omit raw paired waveforms and independent movement labels. Differences from the LED sketch include the absence of explicit thumb and device-clock fields. We cannot identify an exact firmware revision or establish a new participant.
+
+\smalltable{telemetry}{Logged times in seconds. Cal. is time in a labeled calibration phase. Enabled denotes a nonnegative hand code.}
+We assigned each state the interval up to the next timestamp and zero duration to the last row. Four streams remained disabled throughout. T05 reported an open command for \reslogOn{} s. The disabled fraction of observed time was \reslogOff\%. All \reslogActive{} active prediction rows indicated opening and occurred while disabled. Thus the archive contains no enabled active-prediction pair from which to estimate command agreement or latency. An open command supplies no measurement of finger angle.
+
+T01 ended during calibration. Four streams showed a rising ready flag. Two began with the abort flag already high, and only T04 contained an observed rising abort edge. Counting every high row as an abort would overstate event frequency. Neither command persistence nor the proportion of time disabled estimates gesture recognition accuracy. The logging rate also precludes reconstruction of the original sEMG spectrum.
+
+\section{Analytical Power and Energy Consumption Assessment}
+For rail voltages $V_j$ and currents $I_j$, power is $P_j=V_jI_j$. Separating component loads gives
+\begin{align}
+P_{\mathrm{rail}}&=P_{\mathrm{ESP}}+2P_{\mathrm{AD}}+
+\sum_{i=1}^{5}P_{\mathrm{servo},i}+P_{\mathrm{aux}},\\
+E_{\mathrm{in}}&=\sum_s\Delta t_s\sum_j P_{j,s}/\eta_{j,s},
+\end{align}
+where $\eta_{j,s}$ is conversion efficiency for rail $j$ in state $s$. In the powered dual-core modem-sleep reference at 240 MHz, Espressif lists 30--68 mA \cite{esp}. With two typical 170-$\mu$A AD8232 chips \cite{ad} at 3.3 V, the logic and sensor subtotal is \reslogicLo--\reslogicHi{} W or \resminuteLo--\resminuteHi{} J per minute. The sensor pair accounts for 1.122 mW. This range excludes board peripherals, LEDs, conversion losses and motors. It supplies no differential estimate of classifier energy.
+
+\smalltable{energy}{Conditional rail power in watts. Motor rows use a separate FS90-C comparison at 4.8 V.}
+The SG90 Analog specification does not identify the installed SG90N current profile. We therefore use a documented 9-g positional servo, the FEETECH FS90-C \cite{fs}, solely to study sensitivity. Its stopped, no-load and stall references are 5, 100 and 700 mA at 4.8 V. Table~\ref{tab:energy} separates these assumptions from the logic subtotal. For five such motors running unloaded for a nominal 0.24 s, the comparison gives 0.60--0.63 J per stroke and 1.20--1.26 J for two successive strokes. A stopped unloaded motor cannot represent loaded holding. The stall row is a theoretical electrical endpoint without implied motion. For hypothetical usable capacity $B$ in Wh, runtime is $B/\overline{P}_{\mathrm{in}}$ hours. No battery capacity, measured current, or energy per correct decision is inferred.

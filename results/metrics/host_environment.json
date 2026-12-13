@@ -1,0 +1,21 @@
+{
+  "cpu": "AMD Ryzen 7 7735HS with Radeon Graphics",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "threads": 1,
+  "seed": 4107,
+  "revision": "9bc2d076c7a7643e276cfe58736b4f31a69ca6d2",
+  "packages": {
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.9.0",
+    "matplotlib": "3.10.9",
+    "PyMuPDF": "1.24.9",
+    "trimesh": "4.9.0",
+    "torch": "2.9.1+cpu",
+    "threadpoolctl": "3.8.0"
+  },
+  "clock": "perf_counter_ns plus process_time_ns across loop",
+  "controller": "g++ -O2, WSL2 Ubuntu 22.04, 300 blocks of 1000 ticks, 20 warmup blocks"
+}

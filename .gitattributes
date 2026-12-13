@@ -1,0 +1,8 @@
+# Preserve the original resources and keep Git for Windows away from PDF text filters.
+articulo/EMG_Articulo_R4/**/*.pdf binary
+articulo/EMG_Articulo_R4/**/*.jpeg binary
+articulo/EMG_Articulo_R4/**/*.png binary
+hardware/wiring/*.jpeg binary
+# Matplotlib separates path coordinates with spaces before newlines.
+results/figures/**/*.svg text eol=lf -whitespace
+results/figures/**/*.png binary

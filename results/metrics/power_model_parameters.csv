@@ -1,0 +1,11 @@
+quantity,value,unit,basis
+ESP32_240_lower,30,mA,Espressif 4-2
+ESP32_240_upper,68,mA,Espressif 4-2
+ESP32_80_lower,20,mA,Espressif 4-2
+ESP32_80_upper,31,mA,Espressif 4-2
+AD8232_typ,0.17,mA,Analog Devices rev D per IC
+logic,3.3,V,reference rail
+FS90C_idle,5,mA,FEETECH 4.8 V comparator
+FS90C_no_load,100,mA,FEETECH 4.8 V comparator
+FS90C_stall,700,mA,FEETECH 4.8 V comparator
+FS90C_120deg,0.24,s,2 x catalog 60 deg no load

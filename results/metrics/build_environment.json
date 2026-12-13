@@ -1,0 +1,10 @@
+{
+  "board": "esp32:esp32:esp32",
+  "cli": "arduino-cli  Version: 1.6.0 Commit: 50a0e80da Date: 2026-11-10T15:30:50Z",
+  "core": "3.2.1",
+  "servo": "3.0.8",
+  "compiler": "xtensa-esp-elf-g++ (crosstool-NG esp-14.2.0_20241119) 14.2.0",
+  "source_base": "9bc2d076c7a7643e276cfe58736b4f31a69ca6d2",
+  "os": "Linux x86_64",
+  "build": "default partition, 240 MHz, 4 MB, compiler.cpp.extra_flags=-fstack-usage"
+}

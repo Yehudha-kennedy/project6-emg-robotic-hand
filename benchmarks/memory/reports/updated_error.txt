@@ -1,0 +1,2 @@
+$R4_ARDUINO/data/packages/esp32/tools/esp32-arduino-libs/idf-release_v5.4-858a988d-v1/esp32/include/xtensa/esp32/include/xtensa/config/specreg.h:109:25: error: expected unqualified-id before numeric constant
+$R4_ARDUINO/source/mano_emg_control/control_emg.h:282:15: note: in expansion of macro 'EPS'

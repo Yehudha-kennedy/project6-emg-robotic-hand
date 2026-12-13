@@ -1,0 +1,17 @@
+scenario,bound,controller_mA,sensors_mW,logic_W,comparator_servo_W,rail_sum_W,rail_J_per_min,comparator_no_load_J_per_move,comparator_back_to_back_J
+idle80,lower,20,1.122,0.067122,0,0.067122,4.02732,,
+idle80,upper,31,1.122,0.103422,0,0.103422,6.20532,,
+acquisition240,lower,30,1.122,0.100122,0,0.100122,6.00732,,
+acquisition240,upper,68,1.122,0.225522,0,0.225522,13.53132,,
+processing240,lower,30,1.122,0.100122,0,0.100122,6.00732,,
+processing240,upper,68,1.122,0.225522,0,0.225522,13.53132,,
+classification240,lower,30,1.122,0.100122,0,0.100122,6.00732,,
+classification240,upper,68,1.122,0.225522,0,0.225522,13.53132,,
+comparator_stopped,lower,30,1.122,0.100122,0.12,0.220122,13.20732,,
+comparator_stopped,upper,68,1.122,0.225522,0.12,0.345522,20.73132,,
+comparator_one,lower,30,1.122,0.100122,0.576,0.676122,40.56732,0.16226928,0.32453856
+comparator_one,upper,68,1.122,0.225522,0.576,0.801522,48.09132,0.19236528,0.38473056
+comparator_five,lower,30,1.122,0.100122,2.4,2.500122,150.00732,0.60002928,1.20005856
+comparator_five,upper,68,1.122,0.225522,2.4,2.625522,157.53132,0.63012528,1.26025056
+comparator_stall,lower,30,1.122,0.100122,16.8,16.900122,,,
+comparator_stall,upper,68,1.122,0.225522,16.8,17.025522,,,

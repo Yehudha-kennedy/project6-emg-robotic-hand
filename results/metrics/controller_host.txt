@@ -1,0 +1,2 @@
+g++ (Ubuntu 11.4.0-1ubuntu1~22.04.4) 11.4.0
+3.10.12 Linux x86_64, g++ -O2 -std=c++17, one thread

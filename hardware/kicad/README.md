@@ -14,6 +14,10 @@ _Editable source files copied from the team's existing `EMG-Robotic-Hand-ESP32` 
 
 The SHA-256 values were recalculated after copying and match the source files. The files are editable KiCad text sources. No `.kicad_pcb` board file or rendered wiring diagram was present in the source directory.
 
+## R4 documentation
+
+The [REV 03 diagram and pin review](../wiring/README.md) describes the historical LED program. The KiCad baseline instead labels four lead-off signals and places EXT_LO− on GPIO27. Both binary sketches expect GPIO26 for that input. See the [trace](../wiring/kicad_pin_trace.csv).
+
 ## ⚠️ Validation and release status
 
 The source repository's README records 31 electrical-rule-check (ERC) errors and 7 warnings. That result has not been independently rerun in this new repository. The schematics have not been checked against the physical hardware, and the current license/provenance for reuse in this course project has not been confirmed.

@@ -1,0 +1,9 @@
+{
+  "historical_support": 326,
+  "historical_correct": 71,
+  "lda_reproduced": 8,
+  "max_parameter_difference": 2.5851432106094308e-11,
+  "source_splits": 716,
+  "group_intersection": 0,
+  "seed": 4107
+}

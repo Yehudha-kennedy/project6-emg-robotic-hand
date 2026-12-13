@@ -1,0 +1,60 @@
+\section{Experimental Protocol and Dataset}
+\subsection{From files to independent units}
+The public archive indexes 19 entries. Five were empty and 14 contain signals. We separated the 16 November pilot, the five recordings from 24 November and the eight dual-channel recordings from 7 December 2026. The pilot is outside both evaluation protocols. The early set spans four single-channel files coded P3 and one dual-channel file coded P1. We use the current participant assignments in the repository. An earlier export left identity unconfirmed, so all participant comparisons are conditional on that mapping.
+
+One December file ends near the start of the task. A second was previously excluded for weak fist activation. We retained the latter for a separate calibration challenge. The six remaining source recordings comprise three each for P1 and P2. They contain 56 cued trials apiece, eight per movement. Opening, fist and the five digit cues define the seven active classes. Each source generated four balanced files of 14 trials. The 24 files and a separate 18-block export are derivatives of those same signals.
+
+We checked SHA-256 hashes, file copies, time increments and flat runs. Each balanced file contains 4,000 rest and 3,000 movement rows per trial. All 672 phase intervals agreed row for row with the indicated original ranges. The ranges were disjoint within source and accounted for 2,352,000 of 2,437,707 source rows. We retained duplicate rows at their recorded positions. Removing them would alter the original processing clock. Other files in the independent archive were reserved for controller-state analysis (Fig.~\ref{fig:flow}).
+
+\wideplot{flow}{.99}{Evaluation units and exclusions. The two December exclusions refer to the training cohort. The low-amplitude recording also enters a separate replay challenge.}
+\section{Signal Processing and Feature Engineering}
+\subsection{Causal processing}
+At the nominal sampling rate, both controller generations subtract 1650 mV and apply four second-order sections. The first two implement a 65--150 Hz band-pass. The other two suppress 60 and 120 Hz. For coefficients read from the control header the response is
+\begin{equation}
+H(z)=\prod_{j=1}^{4}
+\frac{b_{0j}+b_{1j}z^{-1}+b_{2j}z^{-2}}
+{1+a_{1j}z^{-1}+a_{2j}z^{-2}}.
+\end{equation}
+The LED controller applies full-wave rectification followed by $e_n=0.99e_{n-1}+0.01|y_n|$. Its nominal time constant is about 99.5 ms. The updated version maintains rolling sums of squares and absolute values. It uses the root mean square (RMS) by default, with mean absolute value (MAV) as an alternative. It normalizes the envelope relative to resting and contraction levels. The resting threshold includes four noise standard deviations with a lower bound of 15\% of the contraction range. Relative contraction levels are calibration proxies without dynamometer verification.
+
+We evaluated pole radii, impulse and step responses, magnitude and unwrapped phase. Group delay was computed as $-d\arg H/d\omega$ and omitted near deep nulls. We also replayed the first labeled fist in the early dual-channel recording, starting from zero states at 14.504 s. This provides a direct check of how quickly a rest label can follow an elevated envelope.
+
+\subsection{Offline feature representation}
+The repository pipeline applies a fourth-order Butterworth design with band edges at 20 and 150 Hz, then two notch filters with $Q=30$. Each stage runs forward and backward over an entire derived file. This produces zero phase and squares each stage's amplitude response. The nominal 100-sample smoothing kernel also runs in both directions on squared signals before the square root. Consequently, nearby samples can affect a feature on either side of a phase boundary. All such samples stay within one source partition.
+
+For each movement we used samples from 0.5 s to just before 3.0 s after the cue. The preceding rest interval, excluding its first 0.5 s, provides the reference RMS $R_0$. For the filtered sequence $y$ of length $N$ define
+\begin{align}
+R &= \left(N^{-1}\sum_n y_n^2\right)^{1/2},\\
+M(y)&=\sigma(\Delta y)/\sigma(y),\quad
+C(y)=M(\Delta y)/M(y).
+\end{align}
+The ten features per channel are $\log R$, $\log(R/R_0)$, log mean absolute first difference, thresholded zero-crossing fraction, Hjorth mobility $M$ and complexity $C$, mean and median frequency, log power ratio above versus below 85 Hz, and log peak envelope relative to $R_0$. Welch spectra use 256 samples per segment. Frequency features are restricted to 20--150 Hz. The sampling rate and filter therefore condition the feature interpretation \cite{phin}. We describe activation relative to preceding rest as $20\log_{10}(R/R_0)$ dB. Rest can include muscle activity, so the ratio is not a pure electrical signal-to-noise measurement.
+
+\wideplot{filters}{.96}{Calculated digital responses at 1 kHz. Forward--backward processing removes phase delay by using future samples. Neither curve measures the analog front end.}
+
+\section{Machine Learning and Gesture Classification}
+\subsection{Historical replication}
+For each 24 November file we split positive repetition identifiers at changes in label, repetition or 1-ms time continuity. We discarded 500 samples and retained up to 2500 from the longest eligible run per pair, requiring at least 1000 retained samples. A constant file at 3155 mV and one short final rest accounted for the three excluded pairs. We computed $\log(1+\sigma_x)$ and $\log(1+\operatorname{mean}|\Delta x|)$ per available channel. Each fold withheld the rest and movement sharing a repetition identifier. Features were standardized on the remaining repetitions, then assigned by minimum Euclidean distance to their class centroids. This within-recording protocol pools predictions across files, without merging feature dimensions.
+
+\subsection{Recording-grouped evaluation}
+For each December participant code we withheld one source at a time, including all four of its cuts. Each of three folds fitted its own scaler and shrinkage linear discriminant analysis (LDA) using only the other two sources. Automatic covariance shrinkage follows the Ledoit--Wolf approach \cite{ledoit}. We excluded the historical normalization that uses an entire test recording. Rest within a trial is a specified input to the feature extractor. No held-out labels inform scaling or model fitting.
+
+The binary task uses fist and opening. The four-class model adds thumb and ring, whereas the historical LED controller uses thumb and middle. The five-class task comprises only digit cues. We also trained on one complete participant code and tested on the other without refitting. A separate frozen P2 model trained on R04 and R05 was applied to the complete R06 file. The later P2 model already includes R06, so it cannot serve as the frozen comparator.
+
+We compared two baselines, nearest centroid, shrinkage LDA, logistic regression, five-nearest neighbors, linear and radial basis support vector machines, a random forest and a small multilayer perceptron. Each uses identical outer partitions. Two remaining training sources leave just one source for fitting in an inner split. We therefore fixed the configurations and treat the comparison as exploratory. The supplement specifies the models, ablations and rest-inclusive variant.
+
+\subsection{Outcomes and uncertainty}
+Accuracy is the fraction of correct predictions. Balanced accuracy (BA) is mean class recall. Macro F1 averages the class harmonic means of precision and recall. The four main tasks have equal support per class, making accuracy equal to BA and weighted F1 equal to macro F1. We retained individual predictions, class support, normalized confusion matrices and one-versus-rest statistics. Ranking and probability measures require suitable scores.
+
+We resampled the three held-out recording matrices with replacement, enumerating all $3^3$ ordered draws. The 2.5th and 97.5th percentiles describe sensitivity to source composition conditional on these fitted models. The folds share training data. The intervals cannot measure population uncertainty. Descriptive principal component analysis (PCA), centroid separation and within-class dispersion used all trials of each code independently of prediction. We regularized the pooled within-class covariance for Mahalanobis distances.
+
+\section{Embedded Implementation and Benchmarking}
+\subsection{Build and host measurements}
+We compiled isolated sketches with Arduino CLI 1.6.0, ESP32 core 3.2.1, ESP32Servo 3.0.8 and Xtensa GCC 14.2.0 for a generic ESP32 at 240 MHz. The default partition allows 1,310,720 application bytes. The toolchain reports a 327,680-byte data budget. We independently summed ELF sections and examined map files, symbols and compiler stack reports. The unmodified updated sketch failed because the processor headers define a macro named \texttt{EPS}. A separate build renamed the local constant without changing its value or control flow.
+
+We timed single-trial predictions on an AMD Ryzen 7 7735HS under Windows 11 with Python 3.12.10, single-thread numerical libraries and a monotonic timer. After 12 warm-ups we recorded 150 calls per inference configuration. Cost measurements used full-task fits and include scaling and prediction. Feature extraction and training were timed separately. A C++ host benchmark measured ten paired samples plus one decision per tick under Linux on the same host. These measurements do not predict target execution time.
+
+\subsection{Replay and controlled perturbations}
+The existing harness replays the same C++ controller header on a 1-ms sample-index clock. It derives resting levels from seconds 2--7 and contraction levels from two fist and two opening cues, retrying with shifted pairs if necessary. This differs from guided firmware calibration. Each evaluated cue begins with the opposite simulated pose. A hit requires a matching command and no contrary command in 3.5 s. A second run leaves the pose unforced. We also restrict scoring to cues after the last selected calibration repetition to examine timing of calibration information.
+
+The clock starts at the recorded cue. Estimating physiological onset requires a separate detection rule and reference \cite{carvalho}. The controller's orders also lack synchronized mechanical measurements. We therefore report cue-to-order latency conditional on success, unused or conflicting cues and rest orders after the first second of each rest. We tested noise, drift, gain, clipping, sample holds, timing jitter, channel reversal and alternative envelopes by software replay.

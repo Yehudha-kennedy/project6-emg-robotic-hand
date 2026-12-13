@@ -1,0 +1,6 @@
+recording,n,duration_s,effective_Hz,dt_median_ms,dt_sd_ms,dt_max_ms,gaps_gt100ms,duplicate_t,duplicate_rows,missing_numeric,calibration_s,calibration_blocks,ready_s,ready_rises,starts_ready,ends_in_cal,abort_s,abort_high_runs,abort_rises,active_prediction_rows,active_prediction_s,disabled_s,enabled_s,enabled_rows,disabled_fraction,active_while_disabled_s,comparable_rows,active_disagreement_s,reject_rows,command_changes,stable_command_fraction,prediction_changes,interchannel_r
+T01,491,24.501463,19.99880579,50,5.53773262,100.02,2,0,0,0,13.099996,1,11.401467,0,True,True,0,0,0,0,0,24.501463,0,0,1,0,0,0,0,0,1,1,0.4234353056
+T02,2178,109.199881,19.93591916,50,5.139672468,100.022,7,0,0,0,105.050981,1,2.99998,1,False,False,1.14892,1,0,1,0,109.199881,0,0,1,0,0,0,0,0,1,2,0.7401281602
+T03,2440,122.551441,19.90184677,50,4.525025951,100.023,7,0,0,0,105.05,1,17.501441,1,True,False,0,0,0,0,0,122.551441,0,0,1,0,0,0,0,0,1,2,0.9263495251
+T04,2403,120.549711,19.92538995,50,4.894824882,100.065,6,0,0,0,107.50083,2,7.949878,1,False,False,5.099003,2,1,0,0,120.549711,0,0,1,0,0,0,0,0,1,1,0.6354705204
+T05,2329,116.949786,19.90597914,50,4.958105276,100.047,8,0,0,0,105.049889,1,11.899897,1,True,False,0,0,0,35,1.750024,113.449739,3.500047,69,0.970072224,1.750024,0,0,0,2,0.9991408935,18,0.6775222701

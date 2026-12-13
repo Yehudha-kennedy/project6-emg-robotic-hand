@@ -1,0 +1,31 @@
+\documentclass[conference,a4paper]{IEEEtran}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,siunitx,cite,url,stfloats,placeins}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}{figures/original/}{figures/generated/}}
+\ifdefined\InstitutionalEdition
+  \usepackage[top=29mm,bottom=25mm,left=19mm,right=19mm]{geometry}
+  \usepackage{eso-pic}
+  \AddToShipoutPictureBG{\AtPageLowerLeft{\includegraphics[width=\paperwidth,height=\paperheight]{institutional_background.png}}}
+\fi
+\input{tables/metrics}
+\newcommand{\wideplot}[3]{\begin{figure*}[!t]\centering\includegraphics[width=#2\textwidth]{#1.pdf}\caption{#3}\label{fig:#1}\end{figure*}}
+\newcommand{\smalltable}[2]{\begin{table}[!ht]\caption{#2}\label{tab:#1}\centering\footnotesize\setlength{\tabcolsep}{3pt}\input{tables/#1}\end{table}}
+\setlength{\emergencystretch}{1em}
+\title{Two-Channel Surface EMG Control of a Printed Robotic Hand: Gesture Recognition, Command Reliability, and Embedded Resource Use}
+\author{\IEEEauthorblockN{Isaac M. Gavilanes-Chavez, Ethan Aaron Guevara Lopez, and Yehudhah Kennedy Rodriguez Moran}\IEEEauthorblockA{Yachay Tech University, Ecuador\\Biomechanics of Gait}}
+\begin{document}
+\maketitle
+\begin{abstract}
+Five actuators can move the digits of a printed hand separately. How reliably can two forearm electrode pairs distinguish the corresponding intentions? We studied a tendon-driven prototype with two AD8232 front ends and an ESP32. In 336 cued trials from six recordings assigned to two participants, shrinkage linear discriminant analysis with one source recording held out at a time achieved \respairBAA\% and \respairBAB\% accuracy for fist versus opening. For seven movements, accuracy fell to \ressevenBAA\% and \ressevenBAB\%, with macro F1 of \ressevenFA\% and \ressevenFB\%. A separate threshold controller issued the requested order without a contrary order on \reshits{} of \reseventN{} replayed cues. Median cue-to-order time among successes was \rescueTime{} s. A compatible build of this controller used \resflashApp{} bytes of application Flash and \resramApp{} bytes of static RAM. Five additional logs described controller states without independent intent labels. The evidence favors a small repertoire of coordinated movements. Independent finger control and mechanical tracking remain unverified.
+\end{abstract}
+\begin{IEEEkeywords}
+surface electromyography, robotic hand, gesture recognition, tendon transmission, embedded control, biomechanics
+\end{IEEEkeywords}
+\input{sections/design}
+\input{sections/methods}
+\input{sections/findings}
+\input{sections/interpretation}
+\IEEEtriggeratref{18}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

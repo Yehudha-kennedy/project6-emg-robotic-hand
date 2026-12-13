@@ -1,0 +1,44 @@
+system_component,source_file,source_script,evidence_type,numeric_entries,claim_scope
+classification_metrics,results/metrics/classification_metrics.csv,scripts/classify.py,retrospective_analysis,5036,Trial performance conditional on the specified split
+classification_metrics,results/metrics/classification_metrics.csv,scripts/report.py,retrospective_analysis,24,Trial performance conditional on the specified split
+command_geometry,results/metrics/command_geometry.csv,scripts/engineering.py,manufacturer_reference,5,Command-space rank and catalog comparison
+command_geometry,results/metrics/command_geometry.csv,scripts/engineering.py,qualitative_prototype_evidence,5,Command-space rank and catalog comparison
+command_geometry,results/metrics/command_geometry.csv,scripts/engineering.py,static_analysis,45,Command-space rank and catalog comparison
+controller_latency,results/metrics/controller_latency.csv,scripts/report.py,offline_replay,8,Conditional cue timing and chronological sensitivity
+controller_reliability,results/metrics/controller_reliability.csv,benchmarks/latency/replay.py,offline_replay,580,Event rates under controller replay
+controller_reliability,results/metrics/controller_reliability.csv,scripts/report.py,offline_replay,1,Event rates under controller replay
+dataset_inventory,results/metrics/dataset_inventory.csv,scripts/inventory.py,recorded_experimental_data,182,Source row counts and timestamp integrity
+filter_characterization,results/metrics/filter_characterization.csv,scripts/engineering.py,static_analysis,14,"Calculated response, no analog measurements"
+flash_ram_benchmarks,results/metrics/flash_ram_benchmarks.csv,benchmarks/memory/build.py,cross_compilation,86,Generic ESP32 application footprint
+flash_ram_benchmarks,results/metrics/flash_ram_benchmarks.csv,scripts/report.py,cross_compilation,2,Generic ESP32 application footprint
+host_latency,results/metrics/host_latency.csv,scripts/latency.py,host_benchmark,3662,Local latency only
+host_latency,results/metrics/host_latency.csv,scripts/report.py,host_benchmark,2,Local latency only
+illustrative_trace,results/metrics/illustrative_trace.csv,scripts/engineering.py,retrospective_analysis,30,Early recorded activation example
+independent_session_metrics,results/metrics/independent_session_metrics.csv,scripts/report.py,recorded_experimental_data,5,"Coded log occupancy, no external accuracy"
+independent_session_metrics,results/metrics/independent_session_metrics.csv,scripts/telemetry.py,recorded_experimental_data,155,"Coded log occupancy, no external accuracy"
+mesh_geometry,results/metrics/mesh_geometry.csv,scripts/engineering.py,static_analysis,175,File geometry assuming mm
+model_memory,results/metrics/model_memory.csv,scripts/latency.py,host_benchmark,136,Host objects and hypothetical numeric storage
+model_memory,results/metrics/model_memory.csv,scripts/latency.py,static_analysis,592,Host objects and hypothetical numeric storage
+photo_bends,results/metrics/photo_bends.csv,scripts/engineering.py,qualitative_prototype_evidence,32,Planar pivot-based angle
+power_scenarios,results/metrics/power_scenarios.csv,scripts/engineering.py,analytical_estimate,102,Logic envelope and separate servo comparator
+power_scenarios,results/metrics/power_scenarios.csv,scripts/report.py,analytical_estimate,4,Logic envelope and separate servo comparator
+r3_recheck,results/metrics/r3_recheck.csv,scripts/historical.py,retrospective_analysis,190,Legacy four-feature replication
+robustness_metrics,results/metrics/robustness_metrics.csv,benchmarks/latency/replay.py,offline_replay,10,Replay sensitivity within the selected recordings
+robustness_metrics,results/metrics/robustness_metrics.csv,benchmarks/latency/replay.py,software_simulation,130,Replay sensitivity within the selected recordings
+separability,results/metrics/separability.csv,scripts/features.py,retrospective_analysis,56,PCA and within-sample dispersion
+separability,results/metrics/separability.csv,scripts/report.py,retrospective_analysis,2,PCA and within-sample dispersion
+Historical costs,docs/R4_AUDIT.md,,supporting record,,"Supplied PDF Table V and REPORTE.md, different baskets"
+Geometry and material budget,cad_stl/PRINTING_GUIDE.md,,supporting record,,Preparation profile and estimated mass
+Prototype and projected posture,articulo/EMG_Articulo_R4/manuscrito/figures/original/figure_manifest.csv,,supporting record,,Documentary evidence and original provenance
+Source identity and publication,docs/DATA_RELEASE.md,,supporting record,,Owner statement only
+Filter constants and thresholds,control/arduino/mano_emg_control/control_emg.h,,supporting record,,Adaptive RMS controller
+Module interconnections,hardware/wiring/kicad_pin_trace.csv,,supporting record,,Pin-to-label trace for both KiCad records. Figure 3 depicts historical LED roles.
+LED calibration and mapping,firmware/esp32/hand_control/Mano_EMG_Original_LEDS.ino,,supporting record,,Historical gesture program
+Physiological interpretation,docs/REFERENCE_AUDIT_R4.md,,supporting record,,Literature and local feature descriptions
+Finger-specific errors,results/metrics/confusion_matrices.csv,,supporting record,,Out-of-fold row counts
+Mesh properties,results/metrics/mesh_geometry.csv,,supporting record,,"STL file properties, no manufacturing inference"
+Distance and overlap,results/metrics/class_distances.csv,,supporting record,,Within-sample descriptive contrasts
+Control tests,results/metrics/controller_tests.csv,,supporting record,,Software-only tests
+Source inclusion,results/metrics/source_alignment.csv,,supporting record,,Exact row checks and source hashes
+Energy sensitivity,results/metrics/energy_sensitivity.csv,,supporting record,,Explicit hypothetical scenarios
+Storage trade-offs,results/metrics/pareto.csv,,supporting record,,Conditional two-objective comparison

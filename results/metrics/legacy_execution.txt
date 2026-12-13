@@ -1,0 +1,113 @@
+Grupos fuente de entrenamiento: R01 (56 intentos), R02 (56 intentos), R03 (56 intentos)
+Otra persona (solo variante extra): R04, R05, R06
+
+Acierto esperado en una sesion nueva (%):
+  7 movimientos      crudo: 61.9   normalizado: 65.5
+  5 dedos            crudo: 60.0   normalizado: 61.7
+  puno vs apertura   crudo: 97.9   normalizado: 97.9   crudo + otra persona: 97.9
+  4 gestos           crudo: 93.8   normalizado: 88.5
+
+Guardado: build\r4\p1.json
+
+Grupos fuente de entrenamiento: R04 (56 intentos), R05 (56 intentos), R06 (56 intentos)
+Otra persona (solo variante extra): R01, R02, R03
+
+Acierto esperado en una sesion nueva (%):
+  7 movimientos      crudo: 50.6   normalizado: 55.4
+  5 dedos            crudo: 59.2   normalizado: 55.8
+  puno vs apertura   crudo: 87.5   normalizado: 91.7   crudo + otra persona: 95.8
+  4 gestos           crudo: 71.9   normalizado: 77.1
+
+Guardado: build\r4\p2.json
+
+
+=== emg_dual_20261207_221121.csv: 56 intentos ===
+           tarea             variante  intentos  acierto  esperado  azar
+   7 movimientos                crudo        56     53.6      36.6  14.3
+   7 movimientos          normalizado        56     53.6      45.5  14.3
+         5 dedos                crudo        40     55.0      42.5  20.0
+         5 dedos          normalizado        40     52.5      47.5  20.0
+puno vs apertura                crudo        16     87.5      87.5  50.0
+puno vs apertura          normalizado        16     87.5      93.8  50.0
+puno vs apertura crudo + otra persona        16     87.5     100.0  50.0
+        4 gestos                crudo        32     68.8      62.5  25.0
+        4 gestos          normalizado        32     84.4      70.3  25.0
+Guardado: build\r4\v2.png
+
+R01
+Calibración: puño -> flexores (GPIO34) (selectividad 12.5 vs 2.3); abrir -> extensores (GPIO35)
+   cierre: reposo 1.9±0.3, al abrir 6.6, puño 60.8 -> umbral 33.7
+   apertura: reposo 6.4±0.8, puño 28.0, al abrir 15.9 -> umbral 12.1
+Puños: cierra el dedo 6/6 (abre por error 0) | Aperturas: abre 6/6 (cierra por error 0)
+Movimientos de un dedo (40): cierran el dedo robot 0, lo abren 37
+Órdenes en los reposos (desde 1 s tras relajar): 14 en 2.8 min | en los 10 s de calibración: 0 ticks
+Posición del dedo 0.5 s después de terminar el movimiento: cerrado tras el puño 6/6 | abierto tras abrir 6/6
+
+R02
+Calibración: puño -> flexores (GPIO34) (selectividad 4.0 vs 0.9); abrir -> extensores (GPIO35)
+   cierre: reposo 3.5±0.4, al abrir 11.3, puño 34.9 -> umbral 23.1
+   apertura: reposo 1.9±0.2, puño 18.3, al abrir 20.2 -> umbral 12.9
+Puños: cierra el dedo 6/6 (abre por error 1) | Aperturas: abre 5/6 (cierra por error 2)
+Movimientos de un dedo (40): cierran el dedo robot 2, lo abren 19
+Órdenes en los reposos (desde 1 s tras relajar): 15 en 2.8 min | en los 10 s de calibración: 0 ticks
+Posición del dedo 0.5 s después de terminar el movimiento: cerrado tras el puño 5/6 | abierto tras abrir 6/6
+
+R03
+Calibración: puño -> flexores (GPIO34) (selectividad 2.8 vs 0.5); abrir -> extensores (GPIO35)
+   cierre: reposo 2.1±0.3, al abrir 9.7, puño 23.2 -> umbral 16.4
+   apertura: reposo 3.5±0.8, puño 13.9, al abrir 23.2 -> umbral 15.3
+Puños: cierra el dedo 6/6 (abre por error 0) | Aperturas: abre 1/6 (cierra por error 5)
+Movimientos de un dedo (40): cierran el dedo robot 10, lo abren 20
+Órdenes en los reposos (desde 1 s tras relajar): 3 en 2.8 min | en los 10 s de calibración: 0 ticks
+Posición del dedo 0.5 s después de terminar el movimiento: cerrado tras el puño 6/6 | abierto tras abrir 1/6
+
+R04
+Calibración: puño -> flexores (GPIO34) (selectividad 2.6 vs 0.6); abrir -> extensores (GPIO35)
+   cierre: reposo 1.5±0.2, al abrir 4.4, puño 9.2 -> umbral 6.8
+   apertura: reposo 1.7±0.2, puño 9.6, al abrir 16.0 -> umbral 10.3
+Puños: cierra el dedo 6/6 (abre por error 0) | Aperturas: abre 1/6 (cierra por error 4)
+Movimientos de un dedo (40): cierran el dedo robot 24, lo abren 15
+Órdenes en los reposos (desde 1 s tras relajar): 11 en 2.8 min | en los 10 s de calibración: 0 ticks
+Posición del dedo 0.5 s después de terminar el movimiento: cerrado tras el puño 6/6 | abierto tras abrir 3/6
+
+R05
+Calibración: puño -> flexores (GPIO34) (selectividad 1.9 vs 0.5); abrir -> extensores (GPIO35)
+   cierre: reposo 1.1±0.2, al abrir 7.9, puño 14.1 -> umbral 11.0
+   apertura: reposo 1.4±0.4, puño 13.4, al abrir 24.1 -> umbral 15.0
+Puños: cierra el dedo 6/6 (abre por error 0) | Aperturas: abre 3/6 (cierra por error 5)
+Movimientos de un dedo (40): cierran el dedo robot 22, lo abren 18
+Órdenes en los reposos (desde 1 s tras relajar): 6 en 2.8 min | en los 10 s de calibración: 0 ticks
+Posición del dedo 0.5 s después de terminar el movimiento: cerrado tras el puño 6/6 | abierto tras abrir 2/6
+
+R06
+Calibración: puño -> flexores (GPIO34) (selectividad 2695.1 vs 0.8); abrir -> extensores (GPIO35)
+   cierre: reposo 6.4±1.1, al abrir 4.2, puño 9.1 -> umbral 10.9
+   apertura: reposo 3.7±0.4, puño 10.1, al abrir 11.7 -> umbral 8.5
+Puños: cierra el dedo 6/6 (abre por error 1) | Aperturas: abre 4/6 (cierra por error 6)
+Movimientos de un dedo (40): cierran el dedo robot 25, lo abren 26
+Órdenes en los reposos (desde 1 s tras relajar): 21 en 2.8 min | en los 10 s de calibración: 99 ticks
+Posición del dedo 0.5 s después de terminar el movimiento: cerrado tras el puño 6/6 | abierto tras abrir 2/6
+
+| Participante | Grabación | Intentos | Saturación GPIO34 (%) | Saturación GPIO35 (%) | 60 Hz GPIO34 (mV) | 60 Hz GPIO35 (mV) | Ruido GPIO34 (mV) | Ruido GPIO35 (mV) | SNR puño (dB) | Puños ≥ 8 dB | SNR apertura (dB) | Aperturas ≥ 8 dB | Puño sostenido (s de 3) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| participante1 | emg_dual_20261207_170911.csv | 56 | 0.0 | 0.01 | 1.6 | 3.3 | 2.4 | 6.7 | 25.1 | 7/8 | 11.3 | 6/8 | 2.3 |
+| participante1 | emg_dual_20261207_173318.csv | 56 | 0.0 | 0.1 | 2.7 | 2.8 | 6.1 | 6.3 | 16.6 | 7/8 | 11.8 | 6/8 | 2.2 |
+| participante1 | emg_dual_20261207_174924.csv | 56 | 0.02 | 0.0 | 1.5 | 2.5 | 2.0 | 5.9 | 21.6 | 8/8 | 10.5 | 5/8 | 2.0 |
+| participante2 | emg_dual_20261207_213845.csv | 56 | 0.14 | 0.23 | 8.8 | 8.6 | 1.6 | 5.2 | 13.3 | 8/8 | 8.1 | 4/8 | 1.8 |
+| participante2 | emg_dual_20261207_215027.csv | 56 | 0.19 | 0.46 | 5.3 | 11.5 | 2.1 | 5.9 | 13.7 | 6/8 | 10.3 | 7/8 | 1.5 |
+| participante2 | emg_dual_20261207_221121.csv | 56 | 0.42 | 0.91 | 5.3 | 14.2 | 1.5 | 5.2 | 17.6 | 7/8 | 13.7 | 5/8 | 2.2 |
+| participante2 | emg_dual_20261207_211708.csv | 56 | 0.24 | 2.99 | 15.2 | 44.3 | 4.9 | 5.5 | 3.6 | 2/8 | 6.3 | 3/8 | 0.6 |
+
+{
+  "csv_count": 24,
+  "rows": 2352000,
+  "trial_count": 336,
+  "predictions": 1008,
+  "primary_correct": 130,
+  "block_correct": 77,
+  "within_correct": 163,
+  "references": 32,
+  "labels": 20,
+  "figures": 9,
+  "status": "PASS (local consistency and compilation logs; not external scientific validation)"
+}

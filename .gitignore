@@ -22,3 +22,14 @@ models/private/
 
 # Binarios de las pruebas del control (se recompilan)
 control/pruebas/compilado/
+
+# Local-only R4 recordings, caches and release archives
+grabaciones_emg*/
+grabaciones_emg*.zip
+DELIVERY_R4/
+EMG_Robotic_Hand*zip
+*.aux
+*.blg
+*.bbl
+*.out
+*.synctex.gz

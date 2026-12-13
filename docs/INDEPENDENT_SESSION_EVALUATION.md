@@ -1,0 +1,11 @@
+# Independent logs and estimable outcomes
+
+The private archive contains five distinct CSV byte streams, one PNG and macOS resource entries. Only CSV data tables enter the analysis. T01 through T05 are archive-order codes, not people. The source is described as an author. Identity relative to P1/P2 and subject independence cannot be inferred. Each member hash is retained locally under ignored build/r4. No private rows, original filenames or packet timestamps are published.
+
+The 21 fields include t_s, GPIO34/35, two thresholds, RELAX, PUNO, ABRIR, MEDIO, LISTO, segundos, estado_EMG, mano_robot, MODO, QC/QA/QM, ABORTO and three decoded text fields. These are consistent with envelope and controller telemetry. The LED source emits additional thumb and device-time fields absent here. Exact firmware provenance is unresolved. Calibration prompts, predictions and commanded poses do not supply independent movement labels.
+
+The observed logging rate is (rows minus one) divided by elapsed seconds. Durations hold each row to the next timestamp and assign zero duration to the final row. This matters for the last active prediction in T02. A gap indicator above 100 ms cannot diagnose packet loss. Calibration occupancy uses a nonempty phase field. Segments at file boundaries may be censored. Blank prediction strings during calibration remain unreported. Active printed predictions comprise fist, opening, middle and thumb. Code 5 is a candidate ambiguity flag in the LED source, not proof of a rejection protocol here. Transitions include self-transitions. Threshold and activation summaries preserve logger units.
+
+Only T05 contains an enabled code. No row contains both active prediction and enabled command. Disagreement time has an empty risk set and no estimable rate. T02 and T04 start with abort already high. Only T04 has an observed rising edge. LISTO transitions do not prove successful physical calibration. No interpolation, frozen-model inference, movement-accuracy scoring or participant transfer claim is justified.
+
+Recompute locally with `python scripts/reproduce_r4.py telemetry --archive PATH`. See independent_session_metrics, telemetry_calibration, telemetry_fields, telemetry_phase_statistics, telemetry_state_statistics and telemetry_transitions in results/metrics.
