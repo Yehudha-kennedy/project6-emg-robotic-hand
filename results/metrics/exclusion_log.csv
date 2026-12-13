@@ -1,0 +1,11 @@
+recording,reason
+pilot,outside November 24 and December study sets
+short,incomplete start
+lowSNR,"previously excluded for weak fist activation, stress replay retained"
+D01,constant 3155 mV
+D03,short final rest only
+emg_20261124_133418.csv,"empty in historical index, absent"
+emg_20261124_133449.csv,"empty in historical index, absent"
+emg_20261124_133512.csv,"empty in historical index, absent"
+emg_20261124_133603.csv,"empty in historical index, absent"
+emg_20261124_133738.csv,"empty in historical index, absent"
