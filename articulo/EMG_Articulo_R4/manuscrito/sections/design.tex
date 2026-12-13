@@ -1,0 +1,76 @@
+\section{Introduction}
+A user who closes a robotic hand needs one reliable change of state. A user who points must also keep the other digits in the intended posture. This difference places a demand on the sensing interface that a count of servo channels cannot capture. Two surface electrode pairs simplify preparation, but each pair samples electrical activity over a region of the forearm \cite{merletti}. Which actions remain distinguishable when the recording changes?
+
+We studied this question in a low-cost hand developed for a biomechanics course. A trial classifier can use an entire contraction before it returns a label. A controller must decide whether to act while the signal is still changing, stay quiet at rest and avoid releasing a grasp during relaxation. The photographs of a completed grasp provide evidence of a third outcome, the response of the physical mechanism.
+
+We therefore evaluated recognition on held-out recordings, command timing under software replay and posture in the assembled prototype separately. We examine how the task vocabulary and sensing region affect prediction, how calibration affects the interpretation of commands, and what the geometry permits us to infer about movement. We also quantify the memory cost of the firmware that implements the control rules.
+
+\section{Related Work}
+Two-channel systems have distinguished selected hand and wrist actions with engineered features and support vector machines \cite{yu,tavakoli}. Shaw et al. compared classifiers for six actions in nine participants \cite{shaw}. An action set containing wrist motion poses a different discrimination problem from one consisting entirely of fingers. A single-channel neural classifier on an ESP32 illustrates how sensing and inference can share a processor \cite{marban}.
+
+Electrode reduction also changes which muscles contribute information. Pel\'aez Murciego et al. examined online gesture classification across wrist positions \cite{pelaez}. Celadon et al. used high-density recordings and isometric force targets to evaluate proportional finger control \cite{celadon}. A force target can reveal unwanted output even when the most likely class is correct. Table~\ref{tab:prior} identifies differences that preclude numerical ranking across these studies.
+
+\begin{table*}[!t]
+\caption{Experimental context for low-channel sensing and tendon actuation}\label{tab:prior}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}p{.225\textwidth}p{.33\textwidth}X@{}}\toprule
+Study & Design or task & Implication for this evaluation\\\midrule
+Yu et al. \cite{yu} & Two channels, six hand and wrist gestures & Repertoire composition affects separation.\\
+Tavakoli et al. \cite{tavakoli} & Armband, SVM and five actions & Wrist actions contribute to the available contrasts.\\
+Shaw et al. \cite{shaw} & Two electrodes, six actions, nine participants & Match the held-out unit before comparing classifiers.\\
+Marb\'an Salgado et al. \cite{marban} & One channel, neural inference on ESP32 & Target inference requires a separate implementation.\\
+Pel\'aez Murciego et al. \cite{pelaez} & Electrode reduction across wrist positions & Online completion tests placement robustness.\\
+Celadon et al. \cite{celadon} & High-density sensing and force tracking & Proportional output requires a continuous reference.\\
+Li et al. \cite{li} & Underactuated, printed tendon-driven hand & Coupled motion can simplify grasp production.\\
+This study & Two regions, six grouped sources and replay & Report class, command and posture outcomes separately.\\\bottomrule
+\end{tabularx}
+\end{table*}
+\section{Physiological and Biomechanical Foundations}
+\subsection{Recruitment across digits}
+Flexor digitorum superficialis contributes to flexion of the proximal interphalangeal joints. Flexor digitorum profundus runs deeper and sends tendons to the distal phalanges. Extensor digitorum transmits force through the extensor apparatus. These extrinsic muscles have regions with different digit preferences. Their recruitment overlaps, and stabilization can recruit muscles whose visible action is small \cite{xu}. Flexor-region amplitude can rise both during a grasp and during an effort to move one digit while restraining its neighbors.
+
+The lumbricals and interossei act within the hand. Thenar muscles, dedicated extrinsic thumb muscles and the thumb's joint geometry allow movements outside a simple flexion--extension contrast. The sites in Fig.~\ref{fig:electrodes} provide limited access to these intrinsic contributions. Wrist stabilization and antagonist co-contraction add a second ambiguity. Similar movement labels can involve different balances of muscle activity, while similar forearm signals can accompany different digit configurations.
+
+\subsection{Volume conduction and finger enslaving}
+A useful local approximation is
+\begin{equation}
+\mathbf{x}(t)=\mathbf{A}\mathbf{s}(t)+\boldsymbol{\epsilon}(t),
+\quad \mathbf{A}\in\mathbb{R}^{2\times m}.
+\end{equation}
+Here $\mathbf{s}$ collects effective sources and $\mathbf{A}$ summarizes the detection geometry. Tissue conduction, depth, electrode spacing and orientation influence the weights. Displacement can change them between recordings. With $m>2$, arbitrary simultaneous source amplitudes cannot be uniquely recovered from two observations. Several gestures can nevertheless occupy distinct regions of a feature space built from both channels over time.
+
+Crosstalk is one mechanism for shared electrical content. Common activation also arises when different motor pools receive correlated input. Mogk and Keir found that common signal depended on spacing and recording sites during gripping \cite{mogk}. Channel correlation here cannot isolate either mechanism. Finger enslaving describes unintended force or motion of neighboring digits. Passive intertendinous connections and shared neural drive both contribute \cite{lang,xu}. We assess distinguishability without assigning individual errors to a specific tendon or motor unit.
+
+\section{System Architecture}
+\subsection{Electrodes, acquisition and circuit}
+Bipolar pairs target the volar flexor and dorsal extensor regions. Figure~\ref{fig:electrodes} shows the intended spacing of approximately 2--3 cm. Individual displacement was not measured. We use volar and dorsal as nominal channel names. The initial dual-channel file has a documented possibility of reversed placement.
+\input{sections/original1}
+\input{sections/original2}
+\input{sections/original3}
+
+Two AD8232 front ends connect to GPIO34 and GPIO35. The chip was designed for cardiac biopotentials. Circuit configuration affects its suitability for sEMG \cite{ad,mendes}. The historical sketches request 12-bit conversion and 11-dB attenuation. The ESP32 reads the inputs sequentially in ADC-derived millivolts. Reference calibration and analog component values limit the interpretation of voltage \cite{adc}. The nominal rate is 1000 pairs/s. A later acquisition program, D3, uses a one-shot driver with 12-dB attenuation and includes fields for raw codes, skew, deadlines and a frame checksum. These diagnostics are absent from the analyzed voltage files.
+
+\subsection{Firmware lineages}
+Figures~\ref{fig:workflow} and \ref{fig:modules} describe the historical LED controller. GPIO23, 22, 21, 19 and 18 serve the thumb through little finger at 50 Hz with programmed limits of 500--2400~$\mu$s. GPIO0 requests a software stop. The indicators on GPIO32, 33, 26, 27 and 14 cue calibration. The two binary sketches instead monitor lead-off on GPIO32, 33, 25 and 26. The baseline KiCad file assigns the extensor negative lead-off signal to GPIO27, whereas both sketches use GPIO26. The alternate file omits lead-off labels \cite{repo}. The drawings establish neither physical continuity nor safe operation. The depicted LEDs require verified current limiting.
+
+The LED program estimates a resting level over the last five seconds of a seven-second interval. It collects three examples each of fist, opening and middle-finger activation, then three of thumb activation. Every example includes 3 s preparation, 3 s contraction and 2.5 s relaxation. The nominal sequence spans 109 s after startup. Decisions use amplitude thresholds and distances to calibrated patterns. A separate thumb check leaves the original scale intact. The 0.05 margin in Fig.~\ref{fig:workflow} concerns competing normalized activations. A sustained candidate requires 100 ms for fist, 120 ms for opening and 200 ms for either individual digit. A 350-ms interval limits successive pose changes.
+
+An earlier binary sketch smooths rectified samples and accepts closing or opening. The updated controller implements a two-channel decision mode and a proportional mode. It estimates resting noise, adapts thresholds during sustained rest, rejects ambiguous coactivation and checks for persistent flat or saturated inputs. Its guided calibration collects three contractions per direction. Discrete control uses a 100-ms RMS window, decisions every 10 ms, persistence of 100 and 200 ms for closure and opening, and a 1-s post-closure refractory period.
+
+\subsection{Mechanical output}
+The assembly uses an InMoov-derived printed structure \cite{hand}, nylon tendons and five servo channels. Reported digit lengths were 65, 80, 78, 75 and 70 mm from thumb to little finger. The LED program reverses the thumb target from $150^\circ$ to $30^\circ$ during closure. The other four targets move from $30^\circ$ to $150^\circ$. The updated configuration gives all five the latter polarity. This difference requires mechanical verification before comparing poses.
+\input{sections/original4}
+\input{sections/original5}
+
+Relative to the open command, closure, middle flexion and thumb flexion give a matrix of target differences of rank three. The updated scalar closure command traces one direction. Joint mobility also depends on articulation and tendon routing. For constant winding radius $r_s$, shaft angle change $\Delta\phi_s$ in radians and transmission efficiency $\eta_t$,
+\begin{align}
+\Delta l &= r_s\Delta\phi_s,\qquad \tau_s=T_s r_s,\\
+\tau_j(q)&=\eta_t T_s r_j(q).
+\end{align}
+The moment arm $r_j(q)$ depends on posture. A $120^\circ$ target change gives ideal travel $2.094r_s$. The specified 5.10-mm shaft cavity does not determine $r_s$. Backlash, tendon slack and friction change displacement and tension \cite{daemi}. A stall rating of 1.8 kgf\,cm at 4.8 V for a comparable SG90 Analog corresponds to about 0.177 N\,m \cite{sg}. The historical parts list identifies SG90N units. The comparison rating cannot establish their torque or fingertip force.
+
+We recomputed the projected bends in Fig.~\ref{fig:geometry} using the archived pivot coordinates. For consecutive projected vectors $\mathbf{u}$ and $\mathbf{v}$ we used
+\begin{equation}
+\theta=\operatorname{atan2}(|u_xv_y-u_yv_x|,\mathbf{u}^{\mathsf T}\mathbf{v}).
+\end{equation}
+Figure~\ref{fig:prototype} documents the assembly. The team reported qualitative operation with the LED controller. The photographs do not time actuator motion, and the archived repeatability worksheet contains no recorded outcomes.

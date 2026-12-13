@@ -1,0 +1,110 @@
+\documentclass[conference,a4paper,onecolumn]{IEEEtran}
+\usepackage{amsmath,graphicx,booktabs,tabularx,siunitx,cite,url,stfloats,placeins}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}{figures/generated/}}
+\usepackage[top=29mm,bottom=25mm,left=19mm,right=19mm]{geometry}
+\usepackage{eso-pic}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\includegraphics[width=\paperwidth,height=\paperheight]{institutional_background.png}}}
+\input{tables/metrics}
+\setlength{\emergencystretch}{1em}
+\newcommand{\sheet}[2]{\par\noindent{\small\textsc{Two-channel sEMG control of a printed robotic hand \hfill Supplement S#1}}\par\smallskip\hrule\medskip{\Large\bfseries #2\par}\medskip}
+\newcommand{\panel}[3]{\par\medskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=#2\linewidth]{#1.pdf}\par\smallskip\raggedright\small\textbf{#3}\end{minipage}\par\medskip}
+\newcommand{\stats}[1]{\begin{center}\small\setlength{\tabcolsep}{5pt}\input{tables/#1}\end{center}}
+\begin{document}
+\onecolumn
+\sheet{1}{The same cue can contain different activation histories}
+\noindent Isaac M. Gavilanes-Chavez, Ethan Aaron Guevara Lopez, and Yehudhah Kennedy Rodriguez Moran\\
+Yachay Tech University, Ecuador \hfill Biomechanics of Gait
+\medskip
+
+The illustration follows the original manuscript's selection of the first fist in D05. Its 8,001 samples advance in 1-ms steps. The filter starts at 14.504 s, leaving 496 samples before the display begins. The shading follows the recorded cue. Nominal site labels are retained despite possible reversal in this early recording.
+\panel{waveform}{.86}{S1. Historical trace and reconstruction with the LED controller's digital filter.}
+The volar standard deviation changed from 29.5 mV before movement to 114.8 mV during the cue, then 98.9 mV after it. The corresponding dorsal values were 136.2, 185.7 and 256.8 mV. The high last value illustrates why a cue for rest alone cannot establish a quiet physiological baseline.
+\panel{spectra}{.93}{S2. Unfiltered D05 spectrum and December contrasts. Navy circles are volar and teal triangles are dorsal.}
+The contrast uses the preceding rest in the same trial. A different electrode placement or grip effort can alter both numerator and denominator. The frequency plot is descriptive and uses a 512-sample Welch segment.
+
+\clearpage
+\sheet{2}{Signal conditioning and the historical benchmark}
+The controller uses the four biquads in the control header. Its maximum pole radius is 0.963. The offline digital design has a maximum one-way pole radius of 0.994. A numerical frequency grid with 0.1-Hz spacing gives embedded intervals above $-3$ dB of 70.4--113.9 and 127.0--148.3 Hz. Very deep notch values depend on arithmetic precision. The reported floor of $-320$ dB in the numerical offline response is a plotting and tabulation limit.
+\panel{transients}{.94}{S3. Digital test inputs. Negative-time output in the offline trace arises from backward filtering.}
+\begin{center}\small
+\begin{tabular}{lrrrl}\toprule
+File & Rows & Nonzero pairs & Scored & Reason for difference\\\midrule
+D01 & 9,740 & 2 & 0 & Constant first channel\\
+D02 & 296,860 & 96 & 96 & All eligible\\
+D03 & 72,083 & 23 & 22 & Final rest too short\\
+D04 & 296,875 & 96 & 96 & Split at timing breaks\\
+D05 & 405,905 & 112 & 112 & Two channels, includes opening\\\bottomrule
+\end{tabular}
+\end{center}
+\noindent\begin{minipage}[c]{.49\linewidth}
+\centering\includegraphics[width=\linewidth]{confusion_november.pdf}
+\end{minipage}\hfill\begin{minipage}[c]{.46\linewidth}
+\textbf{S4. Historical row percentages.}\par\medskip
+The \reshistN{} predictions are made within source, withholding a complete repetition identifier. The eight-class totals pool files with different feature dimensions after classification. Class supports in row order are 163, 26, 8, 28, 24, 27, 26 and 24.\par\medskip
+Only 33 rest segments were correctly assigned. The model recognized 38 active segments. Low overall accuracy and severe imbalance limit any interpretation of opening recall in isolation. Each cell is rounded independently.
+\end{minipage}
+
+\clearpage
+\sheet{3}{Finger-class structure}
+PCA uses standardized features of all five digit cues within each participant code. No PCA coordinate enters the supervised test. Each point represents one trial. Axis scales and principal directions are specific to each fit.
+\panel{pca}{.85}{S5. The leading directions do not isolate all five digits.}
+\panel{distances}{.84}{S6. Mahalanobis distance of class centroids with shrinkage of the within-class covariance.}
+The smallest distances are 1.94 for middle versus ring in P1 and 1.60 for ring versus little in P2. The fraction falling on the other side of the equal-prior centroid midpoint along the regularized discriminant direction was 16.7\% and 20.8\%, respectively. This is an in-sample overlap descriptor.
+\panel{activation}{.78}{S7. Trial RMS on a log scale. Boxes span the middle half. Whiskers follow the 1.5-IQR convention. Extreme points are hidden only in this display.}
+
+\clearpage
+\sheet{4}{Feature dependence and movement errors}
+The feature indices within each channel follow the manuscript order. V and D identify the nominal volar and dorsal sites. Entries are within-code Pearson correlations over all 168 active trials. Shared variation may reflect common task demand or repeated mathematical transformations of the same signal.
+\panel{correlations}{.93}{S8. Correlation structure across the 20 features. Thin lines separate channels.}
+Hjorth mobility and complexity describe ratios of successive differences. RMS and peak-envelope ratios share a denominator. The resulting dependencies help explain the use of regularization. They cannot quantify tissue-level crosstalk.
+\panel{confusion_seven}{.94}{S9. Source-held-out LDA for all seven actions. Rows sum to 100\% before rounding.}
+Each row has support 24. The seven-class model can assign a digit cue to a coordinated action. Removing two competing classes changes which errors are possible, so the five-digit confusion matrix in the article is a separate fit.
+
+\clearpage
+\sheet{5}{Model comparison and recording transfer}
+\noindent\begin{minipage}[c]{.47\linewidth}
+\small\setlength{\tabcolsep}{4pt}\input{tables/models}
+\end{minipage}\hfill\begin{minipage}[c]{.50\linewidth}\small
+\textbf{S10. Seven-class comparison in percent.} BA1 and BA2 denote P1 and P2 balanced accuracy. F1 is the macro mean. All methods use the same training-fold scaler. Ties in the majority baseline follow the software class ordering. The random baseline samples training priors with seed 4107.\par\smallskip
+Both support vector machines and logistic regression use $C=1$. The radial kernel scales its width using training variance. The forest has 100 trees and maximum depth six. The neural network has 16 hidden ReLU units, L-BFGS, penalty 0.1 and an iteration cap of 5000. We used Euclidean centroid and five-neighbor rules.
+\end{minipage}
+\panel{per_class}{.91}{S11. Per-class precision, recall and F1 for personalized seven-class LDA.}
+\panel{transfer}{.93}{S12. The target participant is held fixed within each panel. The transfer model uses the other participant for all training.}
+One-versus-rest ranking uses the decision function or predicted probability, as available. Average precision sums precision weighted by positive recall increments. The multiclass Brier score sums squared class errors per trial before averaging. Log loss uses natural logarithms. For model outputs with probabilities, coverage is the fraction above a specified maximum-probability threshold. This is an offline diagnostic without a calibrated rejection guarantee.
+
+\clearpage
+\sheet{6}{Feature and resource trade-offs}
+\noindent\begin{minipage}[c]{.54\linewidth}
+\footnotesize\setlength{\tabcolsep}{3pt}\input{tables/ablation}
+\end{minipage}\hfill\begin{minipage}[c]{.435\linewidth}\small
+\textbf{S13. LDA sensitivity in percent.} All rows except the last use seven active classes. The last includes one same-length rest window per movement and removes the two rest-relative features per channel to prevent self-reference. Rest then occupies half the trials.\par\smallskip
+Short windows begin 0.5 s after cue. Window averages use five disjoint or nine half-overlapping 500-ms windows within the same 2.5-s span. They produce one feature vector per trial. Time-domain features exclude the three spectral terms. The reduced set uses RMS, waveform length, crossing fraction and mean frequency per channel.
+\end{minipage}
+\panel{pareto}{.90}{S14. Seven-class trade-offs. Dashed lines join nondominated configurations for each pair of objectives.}
+Each point combines held-out performance and a separate cost profile of a full-task fit. The axes use logarithmic cost scales. The front depends on the host environment and on the included classifiers.
+\panel{timing}{.90}{S15. Timing for one scaled prediction and idealized LDA parameter storage. The export retains a zero score row for the binary case.}
+
+\clearpage
+\sheet{7}{Compiled resources and mechanical geometry}
+\panel{memory}{.98}{S16. ESP32 build reports. The updated build uses a renamed local constant to avoid a macro conflict.}
+The application statistic adds executable and loadable data sections according to the core's size recipe. Static RAM includes initialized and uninitialized global data. The binary also includes packaging. These measurements do not yield heap peaks or the stack high-water mark. The updated image contains 15,624 initialized bytes and 14,800 BSS bytes. The maximum sketch frame cannot bound the whole call chain.
+
+The signal path runs four biquads per channel with five multiplications per section. At a nominal 1000 paired samples per second that corresponds to 40,000 coefficient multiplications per second before envelope processing. The moving sums cost constant work per sample except for periodic window recomputation. Full-window storage scales with channels and window length. For the classifier, a direct neighbor scan scales with training count times features. A kernel SVM evaluates support-vector distances, a forest visits nodes along tree paths, and a dense network performs a matrix product per layer.
+\panel{mechanics}{.95}{S17. Projected vertices of one connected pulley component and recalculated photographic bends.}
+The vertex projection uses the primary InMoov-derived mesh attributed to Ga\"el Langevin, CC BY-NC 3.0. Coordinates assume millimeters with the projected minima subtracted. Repeated rings in projection represent different surface heights. They do not establish an effective tendon radius.
+
+The historical half-turn calculation with an assumed 5-mm radius would give 15.71 mm of ideal travel. Substituting the actual programmed span of 120 degrees would give 10.47 mm under that same assumption. Neither value comes from tracking the tendon. The separately reported 100-mm tendon length also does not determine its excursion.
+
+\clearpage
+\sheet{8}{Order reliability, telemetry and energy sensitivity}
+\noindent\begin{minipage}[c]{.50\linewidth}
+\footnotesize\setlength{\tabcolsep}{3.3pt}\input{tables/replay}
+\end{minipage}\hfill\begin{minipage}[c]{.465\linewidth}
+\small\textbf{S18. Controller replay.} Cal. is the selected calibration attempt. Rest counts orders. D-C and D-O count digit windows with closing or opening commands. A window can contain both. Calibration retry shifts the selected pair by one contraction. The primary resting denominator sums six rounded file durations.
+\end{minipage}
+\panel{telemetry}{.93}{S19. Independent logs in archive order. Colored phases are controller prompts. The right panel shows observed time with a nonnegative hand code.}
+In T05 the two threshold fields ranged from zero to 7.19 and 12.71 logger units. Its open command changes to disabled without any paired active prediction during the enabled interval. A high state in the first row has an unknown start time. We therefore count rising edges separately from high-state runs.
+\panel{energy}{.94}{S20. Hypothetical actuator comparison. Both panels use the lower 240-MHz logic reference. The right panel varies current between unloaded and stall endpoints.}
+Only the separate FS90-C comparator supplies these current references. Sensitivity calculations cover 4.8 and 6 V, one and five active servos, conversion efficiency from 75 to 100\%, duty factors from 5 to 100\% and illustrative capacities of 1, 5 and 10 Wh. The high-current endpoint is a sensitivity bound. Sustained operation there is not assumed.
+\end{document}
