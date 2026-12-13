@@ -1,0 +1,3 @@
+pipeline,passes,one_way_order,max_pole_radius,max_zero_radius,stable,gain60_dB,gain120_dB,delay100_ms,passband_Hz
+controller,1,8,0.9629682072,1,True,-165.6876505,-165.9338946,8.031245773,70.4-113.9 127.0-148.3
+offline,2,12,0.9937363483,1,True,-320,-320,-0,21.8-58.4 61.6-116.6 123.8-138.9

@@ -1,0 +1,12 @@
+result,check
+PASA,"Anti-cocontraccion: patron ambiguo -> la mano no se mueve  3 s de cocontraccion: 298 pasos en COCONTRACCION de 300, 0 ordenes, posicion 0.50"
+PASA,Refractario de 1 s tras el puno                            rebote a los 0.2 s: posicion 1.00; apertura 1.5 s despues: 0.00
+PASA,Timeout: 15 s de actividad continua congela la mano        timeout a los 15.01 s; quieta 1; sigue tras 0.5 s de reposo 1; sale tras 1.2 s 1; vuelve a cerrar 1
+PASA,"Parada segura por boton: abre, suelta los servos y se reanuda abre en 0.50 s, suelta servos a 0.99 s, ignora punos 1, reanuda 1, exige reposo 1, obedece 1"
+PASA,Parada segura por electrodo suelto (0.3 s)                 suelto 0.2 s: sigue 1; 0.4 s: parada 1; no reanuda suelto 1; reanuda 1
+PASA,Parada segura por senal en el tope (1.5 s)                 5 toques de 0.3 s: sigue 1; en el tope fijo: parada a los 1.49 s (senal en el tope)
+PASA,Parada segura por senal plana (sensor apagado)             senal fija en 1650 mV: parada a los 5.59 s (senal plana)
+PASA,Parada segura por muestreo atrasado (watchdog 50 ms)       atraso de 30 ms: sigue 1; atraso de 80 ms: parada 1
+PASA,Calibracion no valida -> la mano no arranca                puno casi igual al reposo: el puno casi no se distingue del reposo
+PASA,"BOOT: parada segura (abre y suelta) y reanudar       parada si, ignora el puno si, reanuda si, obedece si"
+PASA,Electrodo suelto: parada con aviso; 'r' reanuda      aviso impreso

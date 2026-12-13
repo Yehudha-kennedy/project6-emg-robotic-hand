@@ -1,0 +1,157 @@
+FQBN: esp32:esp32:esp32
+python3 $R4_ARDUINO/data/packages/esp32/hardware/esp32/3.2.1/tools/gen_esp32part.py -q $R4_ARDUINO/builds/D3/partitions.csv $R4_ARDUINO/builds/D3/emg_grabar_v3.ino.partitions.bin
+/usr/bin/env bash -c "[ ! -d \"$R4_ARDUINO/builds/D3\"/libraries/Insights ] || python3 \"$R4_ARDUINO/data/packages/esp32/hardware/esp32/3.2.1\"/tools/gen_insights_package.py $R4_ARDUINO/builds/D3 emg_grabar_v3.ino \"$R4_ARDUINO/source/emg_grabar_v3\""
+/usr/bin/env bash -c "[ ! -d \"$R4_ARDUINO/builds/D3\"/libraries/ESP_SR ] || [ ! -f \"$R4_ARDUINO/data/packages/esp32/tools/esp32-arduino-libs/idf-release_v5.4-858a988d-v1/esp32\"/esp_sr/srmodels.bin ] || cp -f \"$R4_ARDUINO/data/packages/esp32/tools/esp32-arduino-libs/idf-release_v5.4-858a988d-v1/esp32\"/esp_sr/srmodels.bin \"$R4_ARDUINO/builds/D3\"/srmodels.bin"
+$R4_ARDUINO/data/packages/esp32/tools/esptool_py/5.0.dev1/esptool --chip esp32 merge-bin -o $R4_ARDUINO/builds/D3/emg_grabar_v3.ino.merged.bin --pad-to-size 4MB --flash-mode keep --flash-freq keep --flash-size keep 0x1000 $R4_ARDUINO/builds/D3/emg_grabar_v3.ino.bootloader.bin 0x8000 $R4_ARDUINO/builds/D3/emg_grabar_v3.ino.partitions.bin 0xe000 $R4_ARDUINO/data/packages/esp32/hardware/esp32/3.2.1/tools/partitions/boot_app0.bin 0x10000 $R4_ARDUINO/builds/D3/emg_grabar_v3.ino.bin
+esptool.py v4.8.1
+Wrote 0x400000 bytes to file '$R4_ARDUINO/builds/D3/emg_grabar_v3.ino.merged.bin', ready to flash to offset 0x0.
+$R4_ARDUINO/data/packages/esp32/tools/esp-x32/2411/bin/xtensa-esp32-elf-size -A $R4_ARDUINO/builds/D3/emg_grabar_v3.ino.elf
+Sketch uses 302890 bytes (23%) of program storage space. Maximum is 1310720 bytes.
+Global variables use 20744 bytes (6%) of dynamic memory, leaving 306936 bytes for local variables. Maximum is 327680 bytes.
+
+[92mUsed platform[0m [92mVersion[0m [90mPath[0m
+[93mesp32:esp32[0m   3.2.1   [90m$R4_ARDUINO/data/packages/esp32/hardware/esp32/3.2.1[0m
+$R4_ARDUINO/builds/D3/emg_grabar_v3.ino.elf  :
+section                 size         addr
+.rtc.text                  0   1074528256
+.rtc.dummy                 0   1073217536
+.rtc.force_fast           28   1073217536
+.rtc_noinit                0   1342177792
+.rtc.force_slow            0   1342177792
+.rtc_fast_reserved        16   1073225712
+.rtc_slow_reserved        24   1342185448
+.iram0.vectors          1027   1074266112
+.iram0.text            62023   1074267140
+.dram0.data            15456   1073470304
+.ext_ram_noinit            0   1065353216
+.noinit                    0   1073485760
+.ext_ram.bss               0   1065353216
+.dram0.bss              5288   1073485760
+.flash.appdesc           256   1061158944
+.flash.rodata          74072   1061159200
+.flash.text           150056   1074593824
+.iram0.text_end            1   1074329163
+.iram0.data                0   1074329164
+.iram0.bss                 0   1074329164
+.dram0.heap_start          0   1073491048
+.debug_aranges         35032            0
+.debug_info          2270915            0
+.debug_abbrev         290169            0
+.debug_line          1387046            0
+.debug_frame           88000            0
+.debug_str            369299            0
+.debug_loc            452516            0
+.debug_ranges          70672            0
+.debug_line_str        12599            0
+.debug_loclists       113566            0
+.debug_rnglists        10220            0
+.comment                 169            0
+.xtensa.info              56            0
+.xt.prop                2244            0
+.xt.lit                   80            0
+Total                5410830
+
+
+
+$R4_ARDUINO/builds/D3/emg_grabar_v3.ino.elf:     file format elf32-xtensa-le
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .rtc.text     00000000  400c0000  400c0000  0004da48  2**0
+                  CONTENTS
+  1 .rtc.dummy    00000000  3ff80000  3ff80000  0004da48  2**0
+                  CONTENTS
+  2 .rtc.force_fast 0000001c  3ff80000  3ff80000  00014000  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .rtc_noinit   00000000  50000200  50000200  0004da48  2**0
+                  CONTENTS
+  4 .rtc.force_slow 00000000  50000200  50000200  0004da48  2**0
+                  CONTENTS
+  5 .rtc_fast_reserved 00000010  3ff81ff0  3ff81ff0  00014ff0  2**2
+                  ALLOC
+  6 .rtc_slow_reserved 00000018  50001fe8  50001fe8  0004dfe8  2**3
+                  ALLOC
+  7 .iram0.vectors 00000403  40080000  40080000  00019000  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  8 .iram0.text   0000f247  40080404  40080404  00019404  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  9 .dram0.data   00003c60  3ffbdb60  3ffbdb60  00014b60  2**4
+                  CONTENTS, ALLOC, LOAD, DATA
+ 10 .ext_ram_noinit 00000000  3f800000  3f800000  0004da48  2**0
+                  CONTENTS
+ 11 .noinit       00000000  3ffc17c0  3ffc17c0  00000000  2**0
+                  ALLOC
+ 12 .ext_ram.bss  00000000  3f800000  3f800000  0004da48  2**0
+                  CONTENTS
+ 13 .dram0.bss    000014a8  3ffc17c0  3ffc17c0  000187c0  2**3
+                  ALLOC
+ 14 .flash.appdesc 00000100  3f400020  3f400020  00001020  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 15 .flash.rodata 00012158  3f400120  3f400120  00001120  2**4
+                  CONTENTS, ALLOC, LOAD, DATA
+ 16 .flash.text   00024a28  400d0020  400d0020  00029020  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+ 17 .iram0.text_end 00000001  4008f64b  4008f64b  0002864b  2**0
+                  ALLOC
+ 18 .iram0.data   00000000  4008f64c  4008f64c  0004da48  2**0
+                  CONTENTS
+ 19 .iram0.bss    00000000  4008f64c  4008f64c  0004da48  2**0
+                  CONTENTS
+ 20 .dram0.heap_start 00000000  3ffc2c68  3ffc2c68  0004da48  2**0
+                  CONTENTS
+ 21 .debug_aranges 000088d8  00000000  00000000  0004da48  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 22 .debug_info   0022a6c3  00000000  00000000  00056320  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 23 .debug_abbrev 00046d79  00000000  00000000  002809e3  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 24 .debug_line   00152a26  00000000  00000000  002c775c  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 25 .debug_frame  000157c0  00000000  00000000  0041a184  2**2
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 26 .debug_str    0005a293  00000000  00000000  0042f944  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 27 .debug_loc    0006e7a4  00000000  00000000  00489bd7  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 28 .debug_ranges 00011410  00000000  00000000  004f8380  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 29 .debug_line_str 00003137  00000000  00000000  00509790  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 30 .debug_loclists 0001bb9e  00000000  00000000  0050c8c7  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 31 .debug_rnglists 000027ec  00000000  00000000  00528465  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 32 .comment      000000a9  00000000  00000000  0052ac51  2**0
+                  CONTENTS, READONLY
+ 33 .xtensa.info  00000038  00000000  00000000  0052acfa  2**0
+                  CONTENTS, READONLY
+ 34 .xt.prop      000008c4  00000000  00000000  0052ad32  2**0
+                  CONTENTS, READONLY
+ 35 .xt.lit       00000050  00000000  00000000  0052b5f6  2**0
+                  CONTENTS, READONLY
+
+400dd97c 00000341 T nvs::Page::mLoadEntryTable()
+3f40a418 00000370 D soc_memory_regions
+400d8700 0000039a T esp_intr_alloc_intrstatus
+400f3e38 000003a3 T rtc_init
+400e1f40 000003b2 T esp_mmu_map
+4008d9cc 000003cd T tlsf_realloc
+3f40a8f4 000003f0 D rtc_io_desc
+400e0eb4 00000486 T esp_core_dump_get_task_regs_dump
+400d37cc 0000048d T printBeforeSetupInfo()
+400e7a0c 000004be t get_arg$isra$0
+400e9c84 000004be t get_arg$isra$0
+400ecca8 000004be t get_arg$isra$0
+400efe60 000004be t get_arg$isra$0
+4008d4dc 000004ef T tlsf_memalign_offs
+400e13b4 0000063f t diag_log_add
+400e04b4 00000652 t esp_core_dump_do_write_elf_pass
+3f409a78 00000708 d esp_err_msg_table
+400e34fc 00000807 t mbedtls_sha256_software_process
+400d9de0 00000842 t uart_rx_intr_handler_default
+400f2224 00000c9e T _dtoa_r
+3ffbeac0 00001060 D port_IntStack
+400f0344 00001c61 T _vfiprintf_r
+400e7fd8 00001ca9 T _svfiprintf_r
+400ea144 00002b62 T _svfprintf_r
+400ed168 00002c3d T _vfprintf_r

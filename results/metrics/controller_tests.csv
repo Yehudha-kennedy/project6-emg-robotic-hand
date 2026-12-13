@@ -1,0 +1,29 @@
+result,check
+PASA,Envolvente RMS y MAV en ventana deslizante de 100 ms       error maximo frente al calculo directo: 6.3e-08
+PASA,RMS y MAV coinciden con la teoria                          RMS/MAV con un seno de 100 Hz = 1.121 (teorico 1.111)
+PASA,"Filtro: quita la red (60/120 Hz) y el movimiento (10 Hz)   60 Hz -92 dB, 120 Hz -92 dB, 10 Hz -41 dB respecto de 100 Hz"
+PASA,Normalizacion: reposo = 0 y MVC = 1 en cada canal          reposo -0.00 / 0.00; percentil 90 en el puno (flexor) 0.91 y en la apertura (extensor) 1.01
+PASA,"Umbral adaptativo: sigue al ruido de reposo sin dar ordenes linea base x1.90, umbral 0.15 -> 0.15 (min 0.15), ordenes 0"
+PASA,"Umbral adaptativo: no se adapta durante la actividad       linea base antes 2.12, despues de 5 s de puno 2.12 mV"
+PASA,"Abrir/cerrar con dos canales (puno cierra, apertura abre)  tras 1 s de puno 1.00, en reposo 1.00, tras 1 s de apertura 0.00, en reposo 0.00; ordenes 2"
+PASA,"Reposo: 5 min sin activaciones falsas, la mano no se mueve 5 min de reposo: 0 ordenes, posicion 0.50 (empezo en 0.50)"
+PASA,"Anti-cocontraccion: patron ambiguo -> la mano no se mueve  3 s de cocontraccion: 298 pasos en COCONTRACCION de 300, 0 ordenes, posicion 0.50"
+PASA,Refractario de 1 s tras el puno                            rebote a los 0.2 s: posicion 1.00; apertura 1.5 s despues: 0.00
+PASA,Una orden por contraccion                                  puno de 2.8 s con 6 caidas breves: 1 orden(es)
+PASA,Timeout: 15 s de actividad continua congela la mano        timeout a los 15.01 s; quieta 1; sigue tras 0.5 s de reposo 1; sale tras 1.2 s 1; vuelve a cerrar 1
+PASA,"Parada segura por boton: abre, suelta los servos y se reanuda abre en 0.50 s, suelta servos a 0.99 s, ignora punos 1, reanuda 1, exige reposo 1, obedece 1"
+PASA,Parada segura por electrodo suelto (0.3 s)                 suelto 0.2 s: sigue 1; 0.4 s: parada 1; no reanuda suelto 1; reanuda 1
+PASA,Parada segura por senal en el tope (1.5 s)                 5 toques de 0.3 s: sigue 1; en el tope fijo: parada a los 1.49 s (senal en el tope)
+PASA,Parada segura por senal plana (sensor apagado)             senal fija en 1650 mV: parada a los 5.59 s (senal plana)
+PASA,Parada segura por muestreo atrasado (watchdog 50 ms)       atraso de 30 ms: sigue 1; atraso de 80 ms: parada 1
+PASA,Calibracion no valida -> la mano no arranca                puno casi igual al reposo: el puno casi no se distingue del reposo
+PASA,Apertura proporcional con un canal (y veto del extensor)   26%->0.24 34%->0.42 43%->0.58 59%->0.96 76%->1.00 | reposo 0.00 | apertura 0.00 | error 0.06
+PASA,"Calibracion robusta a picos sueltos en el reposo           con picos: mediana 10.14 y DE robusta 1.10 (media 12.09, DE 8.80); real 10 y 1"
+PASA,Sensores cruzados: la calibracion los asigna sola          sensor que cierra = 2; puno -> 1.00; apertura -> 0.00
+PASA,Calibracion guiada por el Monitor Serie              valida; duro 62 s; cierra el sensor 1
+PASA,Empieza con la mano abierta y los 5 servos conectados
+PASA,"Puno cierra los 5 dedos, reposo los deja, abrir los abre cerro si, se mantuvo si, abrio si"
+PASA,"BOOT: parada segura (abre y suelta) y reanudar       parada si, ignora el puno si, reanuda si, obedece si"
+PASA,Electrodo suelto: parada con aviso; 'r' reanuda      aviso impreso
+PASA,"Orden 'm': modo proporcional (sigue la fuerza)       puno -> 150 grados, reposo -> 30 grados"
+PASA,"Mueve un dedo por ciclo de 10 ms (reparte la corriente) 442 escrituras; en el ciclo normal, la mas cercana a 10.0 ms de la anterior"

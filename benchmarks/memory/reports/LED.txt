@@ -1,0 +1,157 @@
+FQBN: esp32:esp32:esp32
+esptool.py v4.8.1
+Wrote 0x400000 bytes to file '$R4_ARDUINO/builds/LED/Mano_EMG_Original_LEDS.ino.merged.bin', ready to flash to offset 0x0.
+Using library ESP32Servo at version 3.0.8 in folder: $R4_ARDUINO/user/libraries/ESP32Servo
+$R4_ARDUINO/data/packages/esp32/tools/esp-x32/2411/bin/xtensa-esp32-elf-size -A $R4_ARDUINO/builds/LED/Mano_EMG_Original_LEDS.ino.elf
+Sketch uses 328510 bytes (25%) of program storage space. Maximum is 1310720 bytes.
+Global variables use 21880 bytes (6%) of dynamic memory, leaving 305800 bytes for local variables. Maximum is 327680 bytes.
+
+[92mUsed library[0m [92mVersion[0m [90mPath[0m
+[93mESP32Servo[0m   3.0.8   [90m$R4_ARDUINO/user/libraries/ESP32Servo[0m
+
+[92mUsed platform[0m [92mVersion[0m [90mPath[0m
+[93mesp32:esp32[0m   3.2.1   [90m$R4_ARDUINO/data/packages/esp32/hardware/esp32/3.2.1[0m
+$R4_ARDUINO/builds/LED/Mano_EMG_Original_LEDS.ino.elf  :
+section                 size         addr
+.rtc.text                  0   1074528256
+.rtc.dummy                 0   1073217536
+.rtc.force_fast           28   1073217536
+.rtc_noinit                0   1342177792
+.rtc.force_slow            0   1342177792
+.rtc_fast_reserved        16   1073225712
+.rtc_slow_reserved        24   1342185448
+.iram0.vectors          1027   1074266112
+.iram0.text            62955   1074267140
+.dram0.data            15624   1073470304
+.ext_ram_noinit            0   1065353216
+.noinit                    0   1073485928
+.ext_ram.bss               0   1065353216
+.dram0.bss              6256   1073485928
+.flash.appdesc           256   1061158944
+.flash.rodata          77804   1061159200
+.flash.text           170844   1074593824
+.iram0.text_end            1   1074330095
+.iram0.data                0   1074330096
+.iram0.bss                 0   1074330096
+.dram0.heap_start          0   1073492184
+.debug_aranges         37416            0
+.debug_info          2404602            0
+.debug_abbrev         309071            0
+.debug_line          1490249            0
+.debug_frame           93544            0
+.debug_str            383464            0
+.debug_loc            484968            0
+.debug_ranges          76432            0
+.debug_line_str        13751            0
+.debug_loclists       117395            0
+.debug_rnglists        10459            0
+.comment                 169            0
+.xtensa.info              56            0
+.xt.prop                2328            0
+.xt.lit                   88            0
+Total                5758827
+
+
+
+$R4_ARDUINO/builds/LED/Mano_EMG_Original_LEDS.ino.elf:     file format elf32-xtensa-le
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .rtc.text     00000000  400c0000  400c0000  00053b7c  2**0
+                  CONTENTS
+  1 .rtc.dummy    00000000  3ff80000  3ff80000  00053b7c  2**0
+                  CONTENTS
+  2 .rtc.force_fast 0000001c  3ff80000  3ff80000  00015000  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .rtc_noinit   00000000  50000200  50000200  00053b7c  2**0
+                  CONTENTS
+  4 .rtc.force_slow 00000000  50000200  50000200  00053b7c  2**0
+                  CONTENTS
+  5 .rtc_fast_reserved 00000010  3ff81ff0  3ff81ff0  00015ff0  2**2
+                  ALLOC
+  6 .rtc_slow_reserved 00000018  50001fe8  50001fe8  00053fe8  2**3
+                  ALLOC
+  7 .iram0.vectors 00000403  40080000  40080000  0001a000  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  8 .iram0.text   0000f5eb  40080404  40080404  0001a404  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  9 .dram0.data   00003d08  3ffbdb60  3ffbdb60  00015b60  2**4
+                  CONTENTS, ALLOC, LOAD, DATA
+ 10 .ext_ram_noinit 00000000  3f800000  3f800000  00053b7c  2**0
+                  CONTENTS
+ 11 .noinit       00000000  3ffc1868  3ffc1868  00000000  2**0
+                  ALLOC
+ 12 .ext_ram.bss  00000000  3f800000  3f800000  00053b7c  2**0
+                  CONTENTS
+ 13 .dram0.bss    00001870  3ffc1868  3ffc1868  00019868  2**3
+                  ALLOC
+ 14 .flash.appdesc 00000100  3f400020  3f400020  00001020  2**4
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+ 15 .flash.rodata 00012fec  3f400120  3f400120  00001120  2**4
+                  CONTENTS, ALLOC, LOAD, DATA
+ 16 .flash.text   00029b5c  400d0020  400d0020  0002a020  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+ 17 .iram0.text_end 00000001  4008f9ef  4008f9ef  000299ef  2**0
+                  ALLOC
+ 18 .iram0.data   00000000  4008f9f0  4008f9f0  00053b7c  2**0
+                  CONTENTS
+ 19 .iram0.bss    00000000  4008f9f0  4008f9f0  00053b7c  2**0
+                  CONTENTS
+ 20 .dram0.heap_start 00000000  3ffc30d8  3ffc30d8  00053b7c  2**0
+                  CONTENTS
+ 21 .debug_aranges 00009228  00000000  00000000  00053b80  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 22 .debug_info   0024b0fa  00000000  00000000  0005cda8  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 23 .debug_abbrev 0004b74f  00000000  00000000  002a7ea2  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 24 .debug_line   0016bd49  00000000  00000000  002f35f1  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 25 .debug_frame  00016d68  00000000  00000000  0045f33c  2**2
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 26 .debug_str    0005d9e8  00000000  00000000  004760a4  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 27 .debug_loc    00076668  00000000  00000000  004d3a8c  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 28 .debug_ranges 00012a90  00000000  00000000  0054a0f8  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 29 .debug_line_str 000035b7  00000000  00000000  0055cb88  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 30 .debug_loclists 0001ca93  00000000  00000000  0056013f  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 31 .debug_rnglists 000028db  00000000  00000000  0057cbd2  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 32 .comment      000000a9  00000000  00000000  0057f4ad  2**0
+                  CONTENTS, READONLY
+ 33 .xtensa.info  00000038  00000000  00000000  0057f556  2**0
+                  CONTENTS, READONLY
+ 34 .xt.prop      00000918  00000000  00000000  0057f58e  2**0
+                  CONTENTS, READONLY
+ 35 .xt.lit       00000058  00000000  00000000  0057fea6  2**0
+                  CONTENTS, READONLY
+
+3f40acd8 00000370 D soc_memory_regions
+400db048 0000039a T esp_intr_alloc_intrstatus
+400f8de0 000003a3 T rtc_init
+400e5ccc 000003b2 T esp_mmu_map
+4008dd6c 000003cd T tlsf_realloc
+3f40b204 000003f0 D rtc_io_desc
+400e4c40 00000486 T esp_core_dump_get_task_regs_dump
+400d5bf8 0000048d T printBeforeSetupInfo()
+400ec8bc 000004be t get_arg$isra$0
+400eeb34 000004be t get_arg$isra$0
+400f1b58 000004be t get_arg$isra$0
+400f4d10 000004be t get_arg$isra$0
+4008d87c 000004ef T tlsf_memalign_offs
+400e5140 0000063f t diag_log_add
+400e4240 00000652 t esp_core_dump_do_write_elf_pass
+3f40a338 00000708 d esp_err_msg_table
+400e72f8 00000807 t mbedtls_sha256_software_process
+400dc728 00000842 t uart_rx_intr_handler_default
+400e87b4 00000aa3 T __ieee754_pow
+400f70d4 00000c9e T _dtoa_r
+3ffbeb20 00001060 D port_IntStack
+400f51f4 00001c61 T _vfiprintf_r
+400ece88 00001ca9 T _svfiprintf_r
+400eeff4 00002b62 T _svfprintf_r
+400f2018 00002c3d T _vfprintf_r

@@ -1,0 +1,79 @@
+variant,function,frame_bytes,allocation
+acquisition,$R4_ARDUINO/source/emg_grabar/emg_grabar.ino:22:6:void setup(),48,static
+acquisition,$R4_ARDUINO/source/emg_grabar/emg_grabar.ino:38:6:void loop(),32,static
+D3,"$R4_ARDUINO/source/emg_grabar_v3/emg_grabar_v3.ino:39:10:uint16_t crc16_ccitt_false(const char*, size_t)",32,static
+D3,$R4_ARDUINO/source/emg_grabar_v3/emg_grabar_v3.ino:51:6:void add_missed_frames(uint32_t),32,static
+D3,$R4_ARDUINO/source/emg_grabar_v3/emg_grabar_v3.ino:60:6:void reject_current_sample(),32,static
+D3,"$R4_ARDUINO/source/emg_grabar_v3/emg_grabar_v3.ino:103:6:bool read_raw(adc_channel_t, int&)",32,static
+D3,"$R4_ARDUINO/source/emg_grabar_v3/emg_grabar_v3.ino:108:6:bool convert_to_millivolts(int, int32_t&)",48,static
+D3,"$R4_ARDUINO/source/emg_grabar_v3/emg_grabar_v3.ino:65:6:void stop_on_setup_error(const char*, esp_err_t)",32,static
+D3,"$R4_ARDUINO/source/emg_grabar_v3/emg_grabar_v3.ino:73:6:void check_setup(esp_err_t, const char*)",32,static
+D3,$R4_ARDUINO/source/emg_grabar_v3/emg_grabar_v3.ino:79:6:void configure_adc(),80,static
+D3,$R4_ARDUINO/source/emg_grabar_v3/emg_grabar_v3.ino:183:6:void setup(),48,static
+D3,$R4_ARDUINO/source/emg_grabar_v3/emg_grabar_v3.ino:117:6:void emit_sample(),368,static
+D3,$R4_ARDUINO/source/emg_grabar_v3/emg_grabar_v3.ino:196:6:void loop(),32,static
+LED,"$R4_ARDUINO/source/Mano_EMG_Original_LEDS/Mano_EMG_Original_LEDS.ino:15:6:void indicadoresLED(int, bool)",32,static
+LED,$R4_ARDUINO/source/Mano_EMG_Original_LEDS/Mano_EMG_Original_LEDS.ino:46:6:void detener(),32,static
+LED,$R4_ARDUINO/source/Mano_EMG_Original_LEDS/Mano_EMG_Original_LEDS.ino:51:6:void mover(),32,static
+LED,$R4_ARDUINO/source/Mano_EMG_Original_LEDS/Mano_EMG_Original_LEDS.ino:59:6:void habilitar(),32,static
+LED,$R4_ARDUINO/source/Mano_EMG_Original_LEDS/Mano_EMG_Original_LEDS.ino:67:6:void boton(),32,static
+LED,$R4_ARDUINO/source/Mano_EMG_Original_LEDS/Mano_EMG_Original_LEDS.ino:77:6:void emitir(),208,static
+LED,"$R4_ARDUINO/source/Mano_EMG_Original_LEDS/Mano_EMG_Original_LEDS.ino:124:7:float distancia(const float*, const float*)",48,static
+LED,$R4_ARDUINO/source/Mano_EMG_Original_LEDS/Mano_EMG_Original_LEDS.ino:128:6:void ajustar(),80,static
+LED,"$R4_ARDUINO/source/Mano_EMG_Original_LEDS/Mano_EMG_Original_LEDS.ino:158:6:bool coincidePulgar(const float*, const float*, float)",48,static
+LED,$R4_ARDUINO/source/Mano_EMG_Original_LEDS/Mano_EMG_Original_LEDS.ino:166:6:void ajustarPulgar(),64,static
+LED,$R4_ARDUINO/source/Mano_EMG_Original_LEDS/Mano_EMG_Original_LEDS.ino:209:5:int clasificar2(const float*),48,static
+LED,$R4_ARDUINO/source/Mano_EMG_Original_LEDS/Mano_EMG_Original_LEDS.ino:220:5:int clasificarOriginal(),80,static
+LED,$R4_ARDUINO/source/Mano_EMG_Original_LEDS/Mano_EMG_Original_LEDS.ino:240:5:int clasificar(),48,static
+LED,$R4_ARDUINO/source/Mano_EMG_Original_LEDS/Mano_EMG_Original_LEDS.ino:247:6:void setup(),48,static
+LED,$R4_ARDUINO/source/Mano_EMG_Original_LEDS/Mano_EMG_Original_LEDS.ino:88:6:void tick1ms(),32,static
+LED,"$R4_ARDUINO/source/Mano_EMG_Original_LEDS/Mano_EMG_Original_LEDS.ino:108:6:bool faseMedir(int, int, int, float*, float*)",96,static
+LED,$R4_ARDUINO/source/Mano_EMG_Original_LEDS/Mano_EMG_Original_LEDS.ino:189:6:void calibrar(),48,static
+LED,$R4_ARDUINO/source/Mano_EMG_Original_LEDS/Mano_EMG_Original_LEDS.ino:255:6:void loop(),32,static
+LED,$R4_ARDUINO/source/Mano_EMG_Original_LEDS/Mano_EMG_Original_LEDS.ino:283:1:ino),32,static
+LED,$R4_ARDUINO/source/Mano_EMG_Original_LEDS/Mano_EMG_Original_LEDS.ino:35:7:void __tcf_0(void*),32,static
+binary,"$R4_ARDUINO/source/mano_abrir_cerrar/mano_abrir_cerrar.ino:69:7:float filtrar(Canal&, float)",32,static
+binary,$R4_ARDUINO/source/mano_abrir_cerrar/mano_abrir_cerrar.ino:79:6:void tick_1ms(),48,static
+binary,$R4_ARDUINO/source/mano_abrir_cerrar/mano_abrir_cerrar.ino:88:6:void esperar(int),32,static
+binary,"$R4_ARDUINO/source/mano_abrir_cerrar/mano_abrir_cerrar.ino:90:6:void medir(float*, float*, int)",96,static
+binary,$R4_ARDUINO/source/mano_abrir_cerrar/mano_abrir_cerrar.ino:107:5:int angulo(int),32,static
+binary,$R4_ARDUINO/source/mano_abrir_cerrar/mano_abrir_cerrar.ino:109:6:void mover_un_dedo(),32,static
+binary,$R4_ARDUINO/source/mano_abrir_cerrar/mano_abrir_cerrar.ino:116:6:void mover_todos(),32,static
+binary,$R4_ARDUINO/source/mano_abrir_cerrar/mano_abrir_cerrar.ino:120:6:void conectar_servos(),32,static
+binary,"$R4_ARDUINO/source/mano_abrir_cerrar/mano_abrir_cerrar.ino:131:6:void movimiento(const char*, float*)",48,static
+binary,$R4_ARDUINO/source/mano_abrir_cerrar/mano_abrir_cerrar.ino:143:6:void calibrar(),80,static
+binary,$R4_ARDUINO/source/mano_abrir_cerrar/mano_abrir_cerrar.ino:180:6:void leer_boton(),32,static
+binary,$R4_ARDUINO/source/mano_abrir_cerrar/mano_abrir_cerrar.ino:200:6:void setup(),48,static
+binary,$R4_ARDUINO/source/mano_abrir_cerrar/mano_abrir_cerrar.ino:218:6:void loop(),48,static
+binary,$R4_ARDUINO/source/mano_abrir_cerrar/mano_abrir_cerrar.ino:259:1:ino),32,static
+binary,$R4_ARDUINO/source/mano_abrir_cerrar/mano_abrir_cerrar.ino:62:7:void __tcf_0(void*),32,static
+updated_compat,"$R4_ARDUINO/source/mano_emg_control/control_emg.h:79:8:void emg::Canal::iniciar(int, float)",32,static
+updated_compat,"$R4_ARDUINO/source/mano_emg_control/control_emg.h:97:8:void emg::Canal::muestra(float, const emg::Config&)",48,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/control_emg.h:117:9:float emg::Canal::envolvente(bool) const,32,static
+updated_compat,"$R4_ARDUINO/source/mano_emg_control/control_emg.h:136:14:float emg::percentil(float*, int, float)",48,static
+updated_compat,"$R4_ARDUINO/source/mano_emg_control/control_emg.h:150:13:void emg::estadisticas_reposo(const float*, int, float*, float&, float&)",48,static
+updated_compat,"$R4_ARDUINO/source/mano_emg_control/control_emg.h:157:14:float emg::nivel_contraccion(const float*, int, float*)",32,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/control_emg.h:258:8:void emg::Control::parar(emg::Motivo),32,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/control_emg.h:284:8:void emg::Control::actualizar_umbrales(),64,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/control_emg.h:333:8:bool emg::Control::actividad(),48,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/control_emg.h:400:8:void emg::Control::mover(),32,static
+updated_compat,"$R4_ARDUINO/source/mano_emg_control/control_emg.h:240:8:void emg::Control::paso(bool, uint32_t)",64,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/mano_emg_control.ino:60:10:uint32_t muestrear(),48,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/mano_emg_control.ino:73:6:bool electrodo_suelto(),32,static
+updated_compat,"$R4_ARDUINO/source/mano_emg_control/mano_emg_control.ino:79:5:int esperar_guardando(int, float*, float*, int)",48,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/mano_emg_control.ino:91:6:void esperar(int),32,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/mano_emg_control.ino:94:5:int angulo(int),32,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/mano_emg_control.ino:96:6:void conectar_servos(),32,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/mano_emg_control.ino:106:6:void soltar_servos(),32,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/mano_emg_control.ino:112:6:void mover_un_dedo(),48,static
+updated_compat,"$R4_ARDUINO/source/mano_emg_control/mano_emg_control.ino:124:7:float contraccion(const char*, int, float*)",32,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/mano_emg_control.ino:158:6:void imprimir_calibracion(),80,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/mano_emg_control.ino:137:6:void calibrar(),96,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/mano_emg_control.ino:185:6:void reanudar(),32,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/mano_emg_control.ino:173:6:void leer_boton(),32,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/mano_emg_control.ino:204:6:void graficar_linea(),64,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/mano_emg_control.ino:210:6:void setup(),64,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/mano_emg_control.ino:190:6:void leer_serie(),32,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/mano_emg_control.ino:224:6:void loop(),32,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/mano_emg_control.ino:241:1:ino),32,static
+updated_compat,$R4_ARDUINO/source/mano_emg_control/mano_emg_control.ino:50:7:void __tcf_0(void*),32,static
